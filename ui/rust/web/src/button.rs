@@ -29,6 +29,6 @@ pub fn button<M: Clone + std::fmt::Debug + 'static>(
         .prop("disabled", !enabled || busy)
         .attr("aria-busy", busy.then_some("true"))
         .on(leptos::ev::click, move |_| send(tap.clone()))
-        .child((g.map(|g| crate::glyph(g, 13)), html::span().child(title.to_string())))
+        .child((g.map(|g| crate::glyph(g, 13)), title.to_string()))
         .into_any()
 }
