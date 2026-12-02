@@ -177,8 +177,9 @@ A button is one control, `button(title, look, tap)` (`Part::Button`):
 `Destructive`. `form_button`, `capsule_button` and `wide_button` are
 shorthands for it.
 
-`when(cond, yes)` and `when_some(opt, item, yes)` are a component's own
-`if` and `if let` over what it was handed: the value itself when it is
+`when(cond, yes)`, `either(cond, yes, no)` and `when_some(opt, item,
+yes)` are a component's own `if`, `if … else` and `if let` over what it
+was handed: the value itself when it is
 drawn, `View::When`/`WhenSome` when it is recorded, so a composition that
 shows a part only sometimes (`status_line`'s spinner) is written once.
 
@@ -193,14 +194,19 @@ of its own, named after it:
   (`title_stack.rs`, `dialog_face.rs`, `form_sheet.rs`, `tile.rs`, …);
 - the native parts a composition is built on:
   `ui/rust/app/src/view/native/<name>.rs` (`overlay.rs`, `button.rs`,
-  `form.rs`, `spinner.rs`, `when.rs`), and each toolkit's own drawing of
+  `form.rs`, `spinner.rs`, `when.rs`, `adaptive.rs`, `mark.rs`,
+  `sparkline.rs`, `qr_picture.rs`), and each toolkit's own drawing of
   them beside its others: `Overlay.swift`, `ArkButton.swift`,
   `Spinner.swift`; `Overlay.kt`, `ArkButton.kt`, `Spinner.kt`;
   `arkui/src/view/overlay.rs`, `ark_button.rs`; `web/src/overlay.rs`,
   `button.rs`.
 
 The rest of ArkUI's native parts are still `Part` variants built in
-`view.rs`, drawn in each toolkit's parts files.
+`view.rs`, drawn in each toolkit's parts files. Still hand-drawn per
+toolkit and not yet compositions: the first run's page (its mark is the
+app's own icon, an asset on the phones, not a glyph), the account's
+face in a toolbar, and long-form writing (it needs words with links and
+emphasis inside one line, which `text` has not).
 
 ## The Boundary
 
@@ -328,15 +334,17 @@ the primitives — moved, or still to move.
 | `action_bar` (`Part::ActionBar`) | `ActionBar` (ActionBar.swift, ActionBar.kt), iced's and the browser's column of bar buttons, the watch's `ActionBarLayer` | native control | the watch (ui/docs/pebble.md) |
 | `clock_words` (`Part::ClockWords`) | `ClockWords` | native control (the timeline's clock) | harken |
 | `photo`, `zoom_photo` (`Part::Photo`) | `Photo`, `Zoomed` | native control (decoding, pinch to zoom) | money (a receipt) |
-| `code_image` (`Part::CodeImage`) | `QrCode` | native (drawn) | the first run's pairing |
-| `bar_chart`, `data_table`, `table_row`, `table_heading` (`Part::BarChart`, `Table`, `TableRow`, `TableHeading`) | `Charts`, `TableParts` | native (drawn; the table that becomes a list) | money |
+| `qr_picture` (a code as a PNG `data:` URL, made in Rust) shown by `image` | — (`CodeImage` and its wrappers are gone; `QrCode` stays for the phones' own sign-in) | primitive (`image`) | the first run's pairing |
+| `data_table`, `table_row`, `table_heading` (`Part::Table`, `TableRow`, `TableHeading`) | `TableParts` | native (the table that becomes a list) | money |
+| `adaptive` (`Part::Adaptive`), `mark` (`Part::Mark`), `sparkline` (`Part::Sparkline`) | `Adaptive`, `MarkTile`, `Sparkline` | native container (the size class) and leaves drawn from the theme, as `swatch` | money |
 | `writing`, `specimen` (`Part::Writing`, `Specimen`) | the markdown and the toolkit's specimens | native | the docs |
 | `first_run_page` (`Part::FirstRunPage`) | `FirstRunParts` | native container (the first run's page) | every app's first run |
 | `title_stack`, `empty_state` | — | shared composition | harken, money |
 | `artwork`, `artwork_tile`, `artwork_shelf`, `artwork_grid`, `media_row`, `media_header`, `play_shuffle`, `glyph_button`, `transport`, `figure_label` | — (the hand-written `Artwork`, `ArtworkGrid`, `ArtSize`, `artWidth`, `ArtworkCache`, `LocalGridCell`, `art::picture` callers and `.ark-art*` are gone) | one app's: **moved**, `harken-app`'s `parts` | harken |
 | `header_card` (`Part::Section` of a composed face), `goal_progress` | — | one app's: **moved**, `money-app`'s `parts` | money |
 | `headline` | — (`Headline`, `HeadlineAction` and the hero figure, `HeroFigure`/`Part::Hero`, which nothing used, are gone) | one app's: **moved**, `money-app`'s `parts`: a card of a quiet label, the figure in its tint (one line), a caption, and a `capsule_button` | money |
-| `summary_card` (`Part::Summary`), `meter_row` (`Part::MeterRow`), `paper` (`Part::Paper`), `amount_entry` (`Part::AmountEntry`'s face) | `SummaryCard`, `MeterRow`, `Paper`, `AmountEntry` (FigureParts, PhotoParts, Parts, ScreenParts) | one app's, hand-written per toolkit: **still to move** to money-app as compositions; each needs a primitive not built yet: a figure formatted from cents (`ark-format`), "fits" (beside, else under), parallel lists (a receipt's names, figures and notes), a sparkline leaf, and a row's columns on a regular width | money |
+| `summary_card`, `goal_row`, `spent_bar`, `receipt_paper`/`receipt_line` | — (`SummaryCard`, `MeterRow`, `LabelledBars`, `Paper` are gone) | one app's: **moved**, money's `components` (a file each): its records say their figures as words (money's formatter), give one list where there were parallel ones, and `adaptive` says beside or under | money |
+| `amount_entry` (`Part::AmountEntry`) | `AmountEntry` (the iPhone's keypad) | native control: a field, as the other fields | money |
 | `Cover`, `CoverLoader`, `HeroBanner`/`HeroHeading`/`HeroEntry`/`HeroMore`, `Components.kt`'s `CoverCard`, `Shelf`, `Heading`, `Empty`, `Fetching`, `SheetRow`, `MoreButton` | — | one app's (harken's old native screens'): **deleted**, nothing called them | — |
 | `MarkTile`, the account face (`Part::Account`) | `MarkTile`, `AccountFace` | native (the shell's mark and account) | every app |
 
