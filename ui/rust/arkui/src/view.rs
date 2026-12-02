@@ -433,14 +433,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             .width(Length::Fill)
             .into()
         }
-        Part::Paper {
-            heading,
-            date,
-            names,
-            figures,
-            notes,
-            total,
-        } => paper(heading.get(), date.get(), names.get(), figures.get(), notes.get(), total.get()),
         Part::DateField { label, day, typed } => column![
             text(label).size(12).style(style::dim),
             text_input("2026-11-11", &day.get())
@@ -451,7 +443,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         .spacing(4)
         .into(),
         Part::Table { columns, rows } => data_table(columns, *rows),
-        Part::BarChart { labels, values, said } => crate::figures::labelled_bars(&bars(labels.get(), values.get(), said.get())),
         // A table's rows are its own (`data_table`): alone, as a list's.
         Part::TableRow(r) => table_row(&[], *r, 0),
         Part::TableHeading { title } => crate::table::section(title.get(), 0.0),
@@ -1607,77 +1598,4 @@ fn table_row<M: Clone + 'static>(columns: &[TableColumn], r: TableRow<M>, odd: u
     let body = crate::table::row(line, selected || keyed == Keyed::Here, true, odd % 2 == 1);
     let b = button(body).width(Length::Fill).padding(0).style(style::bare).on_press_maybe(r.tap);
     row_menu(b, title, menu_of(r.menu), keyed)
-}
-
-/// A bar chart's three lists as its bars.
-fn bars(labels: Vec<String>, values: Vec<i64>, said: Vec<String>) -> Vec<crate::figures::Bar> {
-    labels
-        .into_iter()
-        .zip(values)
-        .zip(said)
-        .map(|((label, value), said)| crate::figures::Bar { label, value, said })
-        .collect()
-}
-
-/// A slip of paper ([`Part::Paper`]): white whatever the theme, so drawn in
-/// the light side's colours — the theme's text colour is the page's, light
-/// on a dark one, which white paper would hide.
-fn paper<M: 'static>(
-    heading: String,
-    date: String,
-    names: Vec<String>,
-    figures: Vec<String>,
-    notes: Vec<String>,
-    total: String,
-) -> Element<'static, M> {
-    use crate::tokens::light;
-    let mono = |s: String, size: u32, c: iced::Color, bold: bool| {
-        text(s)
-            .font(iced::Font {
-                weight: if bold { iced::font::Weight::Bold } else { iced::font::Weight::Normal },
-                ..crate::fonts::MONO
-            })
-            .size(size)
-            .style(move |_| iced::widget::text::Style {
-                color: Some(c),
-                ..Default::default()
-            })
-    };
-    let rule = || mono("-".repeat(36), 12, light::QUIET, false);
-    let mut slip: Column<'static, M> = column![
-        container(mono(heading, 13, light::INK, true)).center_x(Length::Fill),
-        container(mono(date, 12, light::INK, false)).center_x(Length::Fill),
-        rule(),
-    ]
-    .spacing(3);
-    for (i, name) in names.into_iter().enumerate() {
-        let figure = figures.get(i).cloned().unwrap_or_default();
-        slip = slip.push(row![mono(name, 12, light::INK, false).width(Length::Fill), mono(figure, 12, light::INK, false)].spacing(8));
-        if let Some(n) = notes.get(i).filter(|n| !n.is_empty()) {
-            slip = slip.push(mono(format!("  {n}"), 11, light::QUIET, false));
-        }
-    }
-    slip = slip.push(rule()).push(row![
-        mono("TOTAL".into(), 12, light::INK, true).width(Length::Fill),
-        mono(total, 12, light::INK, true)
-    ]);
-    container(slip)
-        .padding(14)
-        .width(Length::Fill)
-        .style(|_| container::Style {
-            background: Some(iced::Background::Color(light::SURFACE)),
-            text_color: Some(light::INK),
-            border: iced::Border {
-                color: light::HAIRLINE,
-                width: 1.0,
-                radius: 8.0.into(),
-            },
-            shadow: iced::Shadow {
-                color: iced::Color::from_rgba8(0, 0, 0, 0.18),
-                offset: iced::Vector::new(0.0, 2.0),
-                blur_radius: 6.0,
-            },
-            ..Default::default()
-        })
-        .into()
 }

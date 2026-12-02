@@ -490,6 +490,7 @@ impl Em<'_> {
                     let color = match s {
                         Surface::Card => "CONTAINER_LOW",
                         Surface::Raised => "CONTAINER_HIGH",
+                        Surface::Paper => "PAPER",
                     };
                     self.build.push(format!("ui.rect({id}, {}, {color}, {corner});", f.frame()));
                 }
@@ -682,6 +683,7 @@ impl Em<'_> {
             Ink::Accent => format!("{}_ACCENT_TEXT", screaming(self.s.accent)),
             Ink::Tint(t) => self.tint(t, "words"),
             Ink::Figure(t) => self.tint(t, "figure"),
+            Ink::OnPaper => "ON_PAPER".into(),
         }
     }
 

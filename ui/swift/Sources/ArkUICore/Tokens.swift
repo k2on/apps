@@ -48,6 +48,10 @@ public enum Tokens {
     public static let disabled = Sides(light: 0x9E9E9E, dark: 0x6E6E6E)
     /// What dims the page under a dialog.
     public static let scrim = Sides(light: 0x000000, dark: 0x000000)
+    /// A slip of paper (a receipt as it was printed): white on either side.
+    public static let paper = Sides(light: 0xFFFFFF, dark: 0xFFFFFF)
+    /// What is printed on paper.
+    public static let onPaper = Sides(light: 0x1C1C1C, dark: 0x1C1C1C)
     /// A snackbar: the other side's surface.
     public static let inverseSurface = Sides(light: 0x2E2E2E, dark: 0xE8E8E8)
     /// Text on the inverse surface.

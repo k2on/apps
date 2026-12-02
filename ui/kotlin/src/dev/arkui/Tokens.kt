@@ -43,6 +43,10 @@ public class Neutrals internal constructor(
     public val disabled: Color,
     /** What dims the page under a dialog. */
     public val scrim: Color,
+    /** A slip of paper (a receipt as it was printed): white on either side. */
+    public val paper: Color,
+    /** What is printed on paper. */
+    public val onPaper: Color,
     /** A snackbar: the other side's surface. */
     public val inverseSurface: Color,
     /** Text on the inverse surface. */
@@ -85,6 +89,8 @@ public object Tokens {
             quiet = Color(0xFF5E5E5E),
             disabled = Color(0xFF9E9E9E),
             scrim = Color(0xFF000000),
+            paper = Color(0xFFFFFFFF),
+            onPaper = Color(0xFF1C1C1C),
             inverseSurface = Color(0xFF2E2E2E),
             inverseInk = Color(0xFFF2F2F2),
             error = Color(0xFFB3261E),
@@ -114,6 +120,8 @@ public object Tokens {
             quiet = Color(0xFFB0B0B0),
             disabled = Color(0xFF6E6E6E),
             scrim = Color(0xFF000000),
+            paper = Color(0xFFFFFFFF),
+            onPaper = Color(0xFF1C1C1C),
             inverseSurface = Color(0xFFE8E8E8),
             inverseInk = Color(0xFF262626),
             error = Color(0xFFF2B8B5),

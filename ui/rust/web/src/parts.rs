@@ -363,46 +363,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
                 ))
                 .into_any()
         }
-        Part::Paper {
-            heading,
-            date,
-            names,
-            figures,
-            notes,
-            total,
-        } => {
-            let (figures, notes) = (figures.get(), notes.get());
-            let lines: Vec<AnyView> = names
-                .get()
-                .into_iter()
-                .enumerate()
-                .map(|(i, name)| {
-                    let note = notes.get(i).filter(|n| !n.is_empty()).cloned();
-                    html::div()
-                        .class("ark-paper-item")
-                        .child((
-                            html::div()
-                                .class("ark-paper-line")
-                                .child((html::span().child(name), html::span().child(figures.get(i).cloned().unwrap_or_default()))),
-                            note.map(|n| html::div().class("ark-paper-note").child(n)),
-                        ))
-                        .into_any()
-                })
-                .collect();
-            html::div()
-                .class("ark-paper")
-                .child((
-                    html::div().class("ark-paper-heading").child(heading.get()),
-                    html::div().class("ark-paper-date").child(date.get()),
-                    html::hr().class("ark-paper-rule"),
-                    lines,
-                    html::hr().class("ark-paper-rule"),
-                    html::div()
-                        .class("ark-paper-line ark-paper-total")
-                        .child((html::span().child("TOTAL"), html::span().child(total.get()))),
-                ))
-                .into_any()
-        }
         Part::BarItem {
             title,
             glyph: g,
@@ -414,16 +374,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         Part::Specimen { name } => return crate::specimens::draw(name),
         Part::DateField { label, day, typed } => crate::fields::date_field(label, label, day.get(), Rc::new(move |s| send(typed.call(s)))),
         Part::Table { columns, rows } => data_table(columns, *rows),
-        Part::BarChart { labels, values, said } => {
-            let bars: Vec<crate::figures::Bar> = labels
-                .get()
-                .into_iter()
-                .zip(values.get())
-                .zip(said.get())
-                .map(|((label, value), said)| crate::figures::Bar { label, value, said })
-                .collect();
-            crate::figures::labelled_bars(&bars)
-        }
         Part::TableRow(r) => data_table(vec![], View::Part(Part::TableRow(r))),
         Part::TableHeading { title } => html::div().class("ark-caption").child(title.get()).into_any(),
         p @ Part::Overlay { .. } => dialog(p),

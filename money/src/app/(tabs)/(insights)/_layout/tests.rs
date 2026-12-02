@@ -15,10 +15,10 @@ fn where_the_months_money_went() {
     d.run(&mut rt, [InsightsMsg::Month { month: "2026-10".into() }]);
     let p = rt.screen(&d);
     assert!(p.spent_any, "the demo spends in October");
-    assert_eq!(p.labels.len(), p.values.len());
-    assert!(p.values.windows(2).all(|w| w[0] >= w[1]), "the most first");
-    assert!(!p.labels.iter().any(|l| l == "Credit Card Payments"));
-    assert_eq!(p.spent, -p.values.iter().sum::<i64>());
+    assert!(p.bars.iter().all(|b| (0.0..=1.0).contains(&b.fraction)));
+    assert!(p.bars.windows(2).all(|w| w[0].fraction >= w[1].fraction), "the most first");
+    assert!(!p.bars.iter().any(|b| b.label == "Credit Card Payments"));
+    assert_eq!(p.spent, p.groups.iter().map(|g| g.cents).sum::<i64>());
     assert_eq!(p.left, p.income + p.spent);
     assert_eq!(p.month, "October 2026");
     assert!(p.has_plans && p.plans.iter().all(|g| g.title != "Credit Card Payments"));

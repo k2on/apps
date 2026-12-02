@@ -467,6 +467,15 @@ pub struct PhotoSheet {
 }
 
 /// A transaction's receipt section, as its form draws it.
+/// One line of a receipt as it was printed: what it was, its figure
+/// against the right, and a note under it (a quantity) when it has one.
+#[derive(Clone, Debug, PartialEq, ark::twin::Twin)]
+pub struct PrintedLine {
+    pub name: String,
+    pub figure: String,
+    pub note: Option<String>,
+}
+
 #[derive(Clone, Debug, PartialEq, ark::twin::Twin)]
 pub struct ReceiptSection {
     /// No receipt, no photo of one.
@@ -478,9 +487,8 @@ pub struct ReceiptSection {
     pub check: bool,
     pub heading: String,
     pub date: String,
-    pub names: Vec<String>,
-    pub figures: Vec<String>,
-    pub notes: Vec<String>,
+    /// Its lines, as they were printed.
+    pub lines: Vec<PrintedLine>,
     pub total: String,
     /// The photo it was read from, by its file's hash.
     pub has_photo: bool,
@@ -533,20 +541,24 @@ pub fn section(s: &State, about: About<'_>, data: &Data<'_, MoneyView>, style: &
     let photo = receipt.and_then(|r| photos.iter().find(|p| p.receipt_id == r.id));
     let items: &[ItemLine] = receipt.map_or(&[], |r| data.rows(&MoneyView::Items { receipt: r.id.clone() }));
     let unmatched = words::unmatched_for(data.rows(&MoneyView::Receipts), about.amount, about.day);
-    let mut names: Vec<String> = items.iter().map(|i| i.name.clone()).collect();
-    let mut figures: Vec<String> = items.iter().map(|i| printed(i.amount, style)).collect();
-    let mut notes: Vec<String> = items
+    let mut lines: Vec<PrintedLine> = items
         .iter()
-        .map(|i| match i.quantity {
-            q if q == 1000 || q <= 0 => String::new(),
-            q => crate::words::quantity(q, &i.unit),
+        .map(|i| PrintedLine {
+            name: i.name.clone(),
+            figure: printed(i.amount, style),
+            note: match i.quantity {
+                q if q == 1000 || q <= 0 => None,
+                q => Some(crate::words::quantity(q, &i.unit)),
+            },
         })
         .collect();
     // Its items not here yet: a line that says so.
     if items.is_empty() && receipt.is_some_and(|r| r.items > 0) {
-        names.push("\u{2026}".into());
-        figures.push(String::new());
-        notes.push(String::new());
+        lines.push(PrintedLine {
+            name: "\u{2026}".into(),
+            figure: String::new(),
+            note: None,
+        });
     }
     ReceiptSection {
         none: receipt.is_none() && reading.is_empty(),
@@ -554,9 +566,7 @@ pub fn section(s: &State, about: About<'_>, data: &Data<'_, MoneyView>, style: &
         check: photo.is_some_and(|p| p.state == "check"),
         heading: receipt.map(heading).unwrap_or_default(),
         date: receipt.map(|r| ark_format::day_long(&r.date)).unwrap_or_default(),
-        names,
-        figures,
-        notes,
+        lines,
         total: receipt.map(|r| printed(r.total, style)).unwrap_or_default(),
         has_photo: photo.is_some(),
         photo: photo.map(|p| p.file.hash.clone()).unwrap_or_default(),

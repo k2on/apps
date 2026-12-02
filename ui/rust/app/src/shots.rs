@@ -427,11 +427,9 @@ impl<M: Clone + Debug + 'static> Walk<M> {
             | P::Volume { .. }
             | P::Meter { .. }
             | P::Choice { .. }
-            | P::BarChart { .. }
             | P::Spinner
             | P::CodeImage { .. }
             | P::Photo { .. }
-            | P::Paper { .. }
             | P::Writing { .. } => {}
         }
     }

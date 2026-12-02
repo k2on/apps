@@ -83,6 +83,7 @@ LAYOUT = {
     "type-footnote": "The desktop's footnote: a note under a part.",
     "type-caption": "The desktop's caption: the smallest words.",
     "type-figure": "The desktop's large figure: a card's amount, bold.",
+    "type-mono": "The desktop's monospaced words: a receipt as it was printed.",
 }
 
 # Pebble's own layout tokens ([layout]'s `pebble-*`), in the order they are
@@ -182,6 +183,8 @@ NEUTRAL = {
     "quiet": "Secondary text: a subtitle, a count, a caption.",
     "disabled": "What cannot be pressed.",
     "scrim": "What dims the page under a dialog.",
+    "paper": "A slip of paper (a receipt as it was printed): white on either side.",
+    "on-paper": "What is printed on paper.",
     "inverse-surface": "A snackbar: the other side's surface.",
     "inverse-ink": "Text on the inverse surface.",
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,9 @@ public enum class ArkType {
     Subheadline,
     Footnote,
     Caption,
-    Figure;
+    Figure,
+    Mono,
+    MonoBold;
 
     public val style: TextStyle
         @Composable @ReadOnlyComposable
@@ -43,6 +46,9 @@ public enum class ArkType {
                     Caption -> labelSmall
                     // A card's figure: large and bold, its digits in columns.
                     Figure -> displaySmall.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+                    // A receipt as it was printed.
+                    Mono -> bodySmall.copy(fontFamily = FontFamily.Monospace)
+                    MonoBold -> bodySmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                 }
             }
 }
@@ -60,6 +66,9 @@ public object ArkInk {
     @Composable
     public fun tint(name: String): Color = tintInk(tintNamed(name))
 
+    /** What is printed on paper: dark whatever the appearance. */
+    public val onPaper: Color = Tokens.Light.onPaper
+
     /** A figure in a tint a view names; neutral is the words' colour. */
     @Composable
     public fun figure(name: String): Color = tintNamed(name).let { if (it == Tint.Neutral) ink else tintInk(it) }
@@ -71,6 +80,8 @@ public object ArkSurface {
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceContainerLow
     public val raised: Color
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceContainerHigh
+    /** A slip of paper: white whatever the appearance. */
+    public val paper: Color = Tokens.Light.paper
 }
 
 /** A primitive's corners (`Corner`): `card-corner` and `corner`. */

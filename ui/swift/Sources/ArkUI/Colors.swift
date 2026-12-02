@@ -43,6 +43,8 @@ private enum Made {
     static let quiet = Color(Tokens.quiet)
     static let disabled = Color(Tokens.disabled)
     static let scrim = Color(Tokens.scrim)
+    static let paper = Color(Tokens.paper)
+    static let onPaper = Color(Tokens.onPaper)
     static let inverseSurface = Color(Tokens.inverseSurface)
     static let inverseInk = Color(Tokens.inverseInk)
     static let error = Color(Tokens.error)
@@ -85,6 +87,10 @@ extension ShapeStyle where Self == Color {
     public static var disabled: Color { Made.disabled }
     /// What dims the page under a dialog.
     public static var scrim: Color { Made.scrim }
+    /// A slip of paper (a receipt as it was printed): white on either side.
+    public static var paper: Color { Made.paper }
+    /// What is printed on paper.
+    public static var onPaper: Color { Made.onPaper }
     /// A snackbar: the other side's surface.
     public static var inverseSurface: Color { Made.inverseSurface }
     /// Text on the inverse surface.

@@ -4,6 +4,8 @@
 use ark_app::view;
 use ark_app::view::*;
 
+use crate::components::spent_bar;
+
 use super::{InsightsMsg, InsightsPage};
 
 /// The month's spending by group, the month as a whole, and each group's
@@ -18,7 +20,9 @@ pub fn insights(p: &InsightsPage) -> View<InsightsMsg> {
             },
             if p.spent_any {
                 card_section((
-                    bar_chart(p.labels, p.values, p.said),
+                    for b in p.bars {
+                        spent_bar(b.label, b.fraction, b.said)
+                    },
                     for g in p.groups {
                         list_row(g.title).value(g.share).amount(g.cents)
                     },

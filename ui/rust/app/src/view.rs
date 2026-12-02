@@ -732,13 +732,6 @@ pub enum Part<M> {
         busy: Val<bool>,
         tap: M,
     },
-    /// Bars against the largest, each its label over it and its figure said
-    /// at its end, in the chart's first colour (ArkUI's `LabelledBars`).
-    BarChart {
-        labels: Val<Vec<String>>,
-        values: Val<Vec<i64>>,
-        said: Val<Vec<String>>,
-    },
     /// A day chosen (`2026-11-11`): the system's date picker in a form's
     /// row on the phones, a date field on the desktop and in the browser.
     DateField {
@@ -875,19 +868,6 @@ pub enum Part<M> {
     ActionBar {
         items: Vec<ActionItem<M>>,
         content: Box<View<M>>,
-    },
-    /// A slip of paper (a receipt as it was printed): monospace, dark on
-    /// white whatever the appearance; its heading bold and the line under
-    /// it centred, then a rule, each of `names` with its `figures` against
-    /// the right and its `notes` (empty for none) under it, a rule, and
-    /// `total` bold against the right of TOTAL.
-    Paper {
-        heading: Val<String>,
-        date: Val<String>,
-        names: Val<Vec<String>>,
-        figures: Val<Vec<String>>,
-        notes: Val<Vec<String>>,
-        total: Val<String>,
     },
 
     // The shell (ui/docs/design.md): what a standard Mac app is made of,
@@ -1969,17 +1949,6 @@ pub fn switch<M: 'static>(title: &'static str, on: impl Into<Val<bool>>, change:
     .into()
 }
 
-/// Bars of `values` against the largest, each `labels`' over it and
-/// `said`'s at its end ([`Part::BarChart`]).
-pub fn bar_chart<M>(labels: impl Into<Val<Vec<String>>>, values: impl Into<Val<Vec<i64>>>, said: impl Into<Val<Vec<String>>>) -> View<M> {
-    Part::BarChart {
-        labels: labels.into(),
-        values: values.into(),
-        said: said.into(),
-    }
-    .into()
-}
-
 /// A day chosen, as `2026-11-11` ([`Part::DateField`]).
 pub fn date_field<M: 'static>(label: &'static str, day: impl Into<Val<String>>, typed: fn(String) -> M) -> View<M> {
     Part::DateField {
@@ -2591,26 +2560,6 @@ impl<M> From<ActionBar<M>> for View<M> {
     }
 }
 
-/// A slip of paper: a receipt as it was printed ([`Part::Paper`]).
-pub fn paper<M>(
-    heading: impl Into<Val<String>>,
-    date: impl Into<Val<String>>,
-    names: impl Into<Val<Vec<String>>>,
-    figures: impl Into<Val<Vec<String>>>,
-    notes: impl Into<Val<Vec<String>>>,
-    total: impl Into<Val<String>>,
-) -> View<M> {
-    Part::Paper {
-        heading: heading.into(),
-        date: date.into(),
-        names: names.into(),
-        figures: figures.into(),
-        notes: notes.into(),
-        total: total.into(),
-    }
-    .into()
-}
-
 // * Each part's call, by rule
 
 /// What a part is handed, as the phones' code spells it.
@@ -3110,31 +3059,6 @@ impl<M> Part<M> {
                     ("onChange", G::Counted(change)),
                     ("onMute", G::Act(mute)),
                 ],
-                vec![],
-            ),
-            Part::Paper {
-                heading,
-                date,
-                names,
-                figures,
-                notes,
-                total,
-            } => c(
-                "Paper",
-                Some(G::Val(lit(heading))),
-                vec![
-                    ("date", G::Val(lit(date))),
-                    ("names", G::Val(lit(names))),
-                    ("figures", G::Val(lit(figures))),
-                    ("notes", G::Val(lit(notes))),
-                    ("total", G::Val(lit(total))),
-                ],
-                vec![],
-            ),
-            Part::BarChart { labels, values, said } => c(
-                "BarChart",
-                Some(G::Val(lit(labels))),
-                vec![("values", G::Val(lit(values))), ("said", G::Val(lit(said)))],
                 vec![],
             ),
             Part::DateField { label, day, typed } => c(
@@ -3712,22 +3636,6 @@ impl<M: 'static> Part<M> {
                 change: input(change, f),
                 mute: f(mute),
             },
-            Part::Paper {
-                heading,
-                date,
-                names,
-                figures,
-                notes,
-                total,
-            } => Part::Paper {
-                heading,
-                date,
-                names,
-                figures,
-                notes,
-                total,
-            },
-            Part::BarChart { labels, values, said } => Part::BarChart { labels, values, said },
             Part::DateField { label, day, typed } => Part::DateField {
                 label,
                 day,

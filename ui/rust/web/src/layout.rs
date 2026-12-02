@@ -66,6 +66,9 @@ pub(crate) fn layout<M: Clone + std::fmt::Debug + 'static>(l: Layout<M>) -> Opti
         }
         Prim::Text(w) => {
             let mut c = format!("ark-text ark-type-{} {}", w.style.token().trim_start_matches("type-"), ink(&w.ink));
+            if w.style == ark_app::view::TextStyle::MonoBold {
+                c.push_str(" ark-bold");
+            }
             if w.lines == Some(1) {
                 c.push_str(" ark-one-line");
             }
@@ -178,6 +181,7 @@ fn ink(i: &Ink) -> String {
         Ink::Accent => "ark-ink-accent".into(),
         Ink::Tint(t) => format!("ark-ink-tint {}", Tint::named(&t.get()).class()),
         Ink::Figure(t) => format!("ark-ink-figure {}", Tint::named(&t.get()).class()),
+        Ink::OnPaper => "ark-ink-on-paper".into(),
     }
 }
 

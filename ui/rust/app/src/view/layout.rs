@@ -137,6 +137,10 @@ pub enum TextStyle {
     Caption,
     /// A card's large figure: bold, rounded on Apple's, its digits in columns.
     Figure,
+    /// Monospaced, a footnote's size: a receipt as it was printed.
+    Mono,
+    /// The same, bold.
+    MonoBold,
 }
 
 impl TextStyle {
@@ -152,6 +156,8 @@ impl TextStyle {
             TextStyle::Footnote => "footnote",
             TextStyle::Caption => "caption",
             TextStyle::Figure => "figure",
+            TextStyle::Mono => "mono",
+            TextStyle::MonoBold => "monoBold",
         }
     }
 
@@ -166,13 +172,17 @@ impl TextStyle {
             TextStyle::Footnote => "type-footnote",
             TextStyle::Caption => "type-caption",
             TextStyle::Figure => "type-figure",
+            TextStyle::Mono | TextStyle::MonoBold => "type-mono",
         }
     }
 
     /// Set bold on the desktop and in the browser (the phones' styles say
     /// their own weight).
     pub fn bold(self) -> bool {
-        matches!(self, TextStyle::LargeTitle | TextStyle::Title | TextStyle::Headline | TextStyle::Figure)
+        matches!(
+            self,
+            TextStyle::LargeTitle | TextStyle::Title | TextStyle::Headline | TextStyle::Figure | TextStyle::MonoBold
+        )
     }
 }
 
@@ -191,6 +201,8 @@ pub enum Ink {
     Tint(Val<String>),
     /// A figure in a tint by name: `neutral` is the words' colour.
     Figure(Val<String>),
+    /// What is printed on paper ([`Surface::Paper`]), whatever the appearance.
+    OnPaper,
 }
 
 /// What is behind a primitive: one of the theme's containers.
@@ -200,6 +212,9 @@ pub enum Surface {
     Card,
     /// A container above a card (`container-high`): a chip, a well.
     Raised,
+    /// A slip of paper (`paper`): white whatever the appearance, a
+    /// receipt as it was printed.
+    Paper,
 }
 
 impl Surface {
@@ -207,6 +222,7 @@ impl Surface {
         match self {
             Surface::Card => "card",
             Surface::Raised => "raised",
+            Surface::Paper => "paper",
         }
     }
 }

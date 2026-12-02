@@ -100,3 +100,5 @@ pub const TYPE_FOOTNOTE: f32 = 12.0;
 pub const TYPE_CAPTION: f32 = 11.0;
 /// The desktop's large figure: a card's amount, bold.
 pub const TYPE_FIGURE: f32 = 28.0;
+/// The desktop's monospaced words: a receipt as it was printed.
+pub const TYPE_MONO: f32 = 12.0;

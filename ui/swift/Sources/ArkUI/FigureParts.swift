@@ -215,56 +215,6 @@ public struct ChartCard<Chart: View>: View {
     }
 }
 
-/// One bar of `LabelledBars`.
-public struct LabelledBar: Identifiable {
-    public let label: String
-    public let value: Int64
-    public let said: String
-    public var id: String { label }
-
-    public init(_ label: String, value: Int64, said: String) {
-        self.label = label
-        self.value = value
-        self.said = said
-    }
-}
-
-/// Bars against the largest, each its label over it and its value at its
-/// end: one hue for magnitude (the chart's first), largest first as given.
-public struct LabelledBars: View {
-    let bars: [LabelledBar]
-
-    public init(_ bars: [LabelledBar]) { self.bars = bars }
-
-    /// Each bar's label over it and its figure just past its end, as the
-    /// desktop's, the browser's and Android's are: a chart's axis labels
-    /// drew over the bars on the Mac. The bars are shares of the width
-    /// less a figure's column (`amount-column-width`).
-    public var body: some View {
-        let most = Double(max(bars.map(\.value).max() ?? 1, 1))
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(bars) { b in
-                let share = min(max(Double(b.value) / most, 0), 1)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(b.label).font(.caption2).foregroundStyle(.quiet).lineLimit(1)
-                    GeometryReader { box in
-                        HStack(spacing: 6) {
-                            Capsule()
-                                .fill(Color.chart[0])
-                                .frame(width: max((box.size.width - CGFloat(LayoutTokens.amountColumnWidth)) * share, 6), height: 6)
-                            Text(b.said).font(.caption2).monospacedDigit().foregroundStyle(.quiet).lineLimit(1).fixedSize()
-                        }
-                        .frame(maxHeight: .infinity)
-                    }
-                    .frame(height: 14)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(.vertical, Space.xs)
-    }
-}
-
 /// One group of `ColumnChart`: its label and a value per series.
 public struct ColumnGroup: Identifiable {
     public let label: String

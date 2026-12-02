@@ -14,7 +14,7 @@ import ImageIO
 /// The face words are set in: SwiftUI's text styles, so Dynamic Type grows
 /// them (`ark_app::view::TextStyle`; Compose's `ArkType`).
 public enum ArkType: Sendable {
-    case largeTitle, title, headline, body, subheadline, footnote, caption, figure
+    case largeTitle, title, headline, body, subheadline, footnote, caption, figure, mono, monoBold
 
     public var font: Font {
         switch self {
@@ -27,6 +27,9 @@ public enum ArkType: Sendable {
         case .caption: return .caption
         // A card's figure: large, bold and rounded, its digits in columns.
         case .figure: return .system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit()
+        // A receipt as it was printed.
+        case .mono: return .system(.footnote, design: .monospaced)
+        case .monoBold: return .system(.footnote, design: .monospaced, weight: .bold)
         }
     }
 }
@@ -45,6 +48,8 @@ extension Tint {
 public enum ArkSurface {
     public static var card: Color { .containerLow }
     public static var raised: Color { .containerHigh }
+    /// A slip of paper: white whatever the appearance.
+    public static var paper: Color { .paper }
 }
 
 /// A primitive's corners (`Corner`): `card-corner` and `corner`.

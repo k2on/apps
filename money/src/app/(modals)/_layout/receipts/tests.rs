@@ -124,8 +124,8 @@ fn a_receipt_typed_pays_for_it_and_is_put_right_taken_off_and_matched() {
     let s = section(&d, &rt);
     assert!(s.form.is_none(), "put away once taken");
     assert!(s.has_paper && !s.can_add, "drawn as its paper");
-    assert_eq!(s.names, ["Eggs", "Tax", "Coupon"]);
-    assert_eq!(s.figures[2], "-0.50", "a discount below zero");
+    assert_eq!(s.lines.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), ["Eggs", "Tax", "Coupon"]);
+    assert_eq!(s.lines[2].figure, "-0.50", "a discount below zero");
     assert_eq!(s.total, amount_editable(-t.amount, &us));
     let receipts = d.rows::<ReceiptLine>(&MoneyView::Receipts).len();
     d.run(&mut rt, [SheetsMsg::EditReceipt]);
@@ -139,7 +139,7 @@ fn a_receipt_typed_pays_for_it_and_is_put_right_taken_off_and_matched() {
             SheetsMsg::SaveReceipt,
         ],
     );
-    assert_eq!(section(&d, &rt).names[0], "Brown Eggs");
+    assert_eq!(section(&d, &rt).lines[0].name, "Brown Eggs");
     assert_eq!(d.rows::<ReceiptLine>(&MoneyView::Receipts).len(), receipts, "put right, not doubled");
     d.run(&mut rt, [SheetsMsg::TakeReceiptOff]);
     let s = section(&d, &rt);

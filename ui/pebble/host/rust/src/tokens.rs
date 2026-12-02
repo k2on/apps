@@ -120,6 +120,10 @@ pub const QUIET: u8 = 0xea;
 pub const DISABLED: u8 = 0xd5;
 /// What dims the page under a dialog.
 pub const SCRIM: u8 = 0xc0;
+/// A slip of paper (a receipt as it was printed): white on either side.
+pub const PAPER: u8 = 0xff;
+/// What is printed on paper.
+pub const ON_PAPER: u8 = 0xc0;
 /// A snackbar: the other side's surface.
 pub const INVERSE_SURFACE: u8 = 0xff;
 /// Text on the inverse surface.

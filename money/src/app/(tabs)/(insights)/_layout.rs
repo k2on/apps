@@ -39,6 +39,17 @@ pub enum InsightsMsg {
     Refresh,
 }
 
+/// A group's bar: its name over a bar of its spending against the most
+/// any group spent, the amount at its end.
+#[derive(Clone, Debug, PartialEq, ark::twin::Twin)]
+pub struct SpentBar {
+    pub label: String,
+    /// Its spending over the most any group spent, 0 to 1.
+    pub fraction: f64,
+    /// "$120.00".
+    pub said: String,
+}
+
 /// A group's spending.
 #[derive(Clone, Debug, PartialEq, ark::twin::Twin)]
 pub struct SpentGroup {
@@ -68,9 +79,7 @@ pub struct InsightsPage {
     pub spent_any: bool,
     pub nothing_spent: bool,
     /// The bars: a group each, the most first.
-    pub labels: Vec<String>,
-    pub values: Vec<i64>,
-    pub said: Vec<String>,
+    pub bars: Vec<SpentBar>,
     pub groups: Vec<SpentGroup>,
     pub income: i64,
     pub spent: i64,
@@ -144,9 +153,17 @@ impl App for Insights {
         InsightsPage {
             spent_any: !spending.is_empty(),
             nothing_spent: spending.is_empty(),
-            labels: spending.iter().map(|g| g.group.clone()).collect(),
-            values: spending.iter().map(|g| g.spent).collect(),
-            said: spending.iter().map(|g| amount(g.spent, style)).collect(),
+            bars: {
+                let most = spending.iter().map(|g| g.spent).max().unwrap_or(1).max(1);
+                spending
+                    .iter()
+                    .map(|g| SpentBar {
+                        label: g.group.clone(),
+                        fraction: (g.spent.max(0) as f64 / most as f64).min(1.0),
+                        said: amount(g.spent, style),
+                    })
+                    .collect()
+            },
             groups: spending
                 .iter()
                 .map(|g| SpentGroup {

@@ -101,4 +101,6 @@ public object LayoutTokens {
     public const val TYPE_CAPTION: Float = 11.0f
     /** The desktop's large figure: a card's amount, bold. */
     public const val TYPE_FIGURE: Float = 28.0f
+    /** The desktop's monospaced words: a receipt as it was printed. */
+    public const val TYPE_MONO: Float = 12.0f
 }

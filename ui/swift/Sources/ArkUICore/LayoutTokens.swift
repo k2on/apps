@@ -101,4 +101,6 @@ public enum LayoutTokens {
     public static let typeCaption: Double = 11.0
     /// The desktop's large figure: a card's amount, bold.
     public static let typeFigure: Double = 28.0
+    /// The desktop's monospaced words: a receipt as it was printed.
+    public static let typeMono: Double = 12.0
 }

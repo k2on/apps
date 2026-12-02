@@ -130,28 +130,6 @@ public fun ChartCard(title: String, chart: @Composable () -> Unit) {
     }
 }
 
-/** One bar of [LabelledBars]. */
-public class LabelledBar(public val label: String, public val value: Long, public val said: String)
-
-/** Bars against the largest, each its label over it and its value at its end, in the chart's first colour. */
-@Composable
-public fun LabelledBars(bars: List<LabelledBar>) {
-    val most = (bars.maxOfOrNull { it.value } ?: 1L).coerceAtLeast(1L).toFloat()
-    val colour = chartPalette().first()
-    // The width it is given: the bars are shares of it, so a column as wide
-    // as its longest label drew them a few points long, the labels crowded.
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        bars.forEach { b ->
-            Text(b.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val share = (b.value / most).coerceIn(0.01f, 1f)
-                Box(Modifier.weight(share).height(6.dp).clip(CircleShape).background(colour))
-                Text(b.said, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f - share + 0.35f).padding(start = 6.dp))
-            }
-        }
-    }
-}
-
 /** One group of [ColumnChart]: its label and a value per series. */
 public class ColumnGroup(public val label: String, public val values: List<Long>)
 

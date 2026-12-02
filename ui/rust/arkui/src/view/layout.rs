@@ -84,9 +84,15 @@ pub(super) fn layout<M: Clone + 'static>(l: Layout<M>, axis: Option<Axis>) -> Op
                 color: Some(ink(th)),
                 ..Default::default()
             });
-            if w.style.bold() {
-                t = t.font(crate::hero::BOLD);
-            }
+            t = match w.style {
+                TextStyle::Mono => t.font(iced::Font::MONOSPACE),
+                TextStyle::MonoBold => t.font(iced::Font {
+                    weight: iced::font::Weight::Bold,
+                    ..iced::Font::MONOSPACE
+                }),
+                s if s.bold() => t.font(crate::hero::BOLD),
+                _ => t,
+            };
             // Kept to its lines, cut short with an ellipsis: a tile's
             // caption stays inside its cover's width.
             if let Some(n) = w.lines {
@@ -266,6 +272,7 @@ fn size(s: TextStyle) -> f32 {
         TextStyle::Footnote => tokens::TYPE_FOOTNOTE,
         TextStyle::Caption => tokens::TYPE_CAPTION,
         TextStyle::Figure => tokens::TYPE_FIGURE,
+        TextStyle::Mono | TextStyle::MonoBold => tokens::TYPE_MONO,
     }
 }
 
@@ -305,6 +312,8 @@ fn surface(s: Surface, th: &Theme) -> Color {
     match s {
         Surface::Card => crate::style::surface_color(th),
         Surface::Raised => of(th).background.strong.color,
+        // Paper is white on either side.
+        Surface::Paper => crate::tokens::light::PAPER,
     }
 }
 
@@ -317,12 +326,14 @@ fn colour(i: Ink) -> impl Fn(&Theme) -> Color + Copy + 'static {
         Ink::Accent => (2, Tint::Accent),
         Ink::Tint(v) => (3, tint(v)),
         Ink::Figure(v) => (4, tint(v)),
+        Ink::OnPaper => (5, Tint::Neutral),
     };
     move |th: &Theme| {
         let p = of(th);
         match (kind, t) {
             (1, _) => p.background.base.text.scale_alpha(crate::style::DIM),
             (2, _) => p.primary.base.color,
+            (5, _) => crate::tokens::light::ON_PAPER,
             (3, t) => t.color(th),
             (4, Tint::Neutral) | (0, _) => p.background.base.text,
             (_, t) => t.color(th),

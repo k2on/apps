@@ -45,6 +45,10 @@ pub mod light {
     pub const DISABLED: Color = rgb(0x9E, 0x9E, 0x9E);
     /// What dims the page under a dialog.
     pub const SCRIM: Color = rgb(0x00, 0x00, 0x00);
+    /// A slip of paper (a receipt as it was printed): white on either side.
+    pub const PAPER: Color = rgb(0xFF, 0xFF, 0xFF);
+    /// What is printed on paper.
+    pub const ON_PAPER: Color = rgb(0x1C, 0x1C, 0x1C);
     /// A snackbar: the other side's surface.
     pub const INVERSE_SURFACE: Color = rgb(0x2E, 0x2E, 0x2E);
     /// Text on the inverse surface.
@@ -103,6 +107,10 @@ pub mod dark {
     pub const DISABLED: Color = rgb(0x6E, 0x6E, 0x6E);
     /// What dims the page under a dialog.
     pub const SCRIM: Color = rgb(0x00, 0x00, 0x00);
+    /// A slip of paper (a receipt as it was printed): white on either side.
+    pub const PAPER: Color = rgb(0xFF, 0xFF, 0xFF);
+    /// What is printed on paper.
+    pub const ON_PAPER: Color = rgb(0x1C, 0x1C, 0x1C);
     /// A snackbar: the other side's surface.
     pub const INVERSE_SURFACE: Color = rgb(0xE8, 0xE8, 0xE8);
     /// Text on the inverse surface.

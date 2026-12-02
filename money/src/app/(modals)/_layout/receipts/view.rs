@@ -7,6 +7,7 @@ use ark_app::view;
 use ark_app::view::*;
 
 use super::{ReceiptForm, ReceiptSection};
+use crate::components::{receipt_line, receipt_paper};
 use crate::sheets::SheetsMsg;
 
 /// The receipt as the paper is, with a word when its reading did not add
@@ -30,7 +31,14 @@ pub fn receipt_section(r: &ReceiptSection) -> View<SheetsMsg> {
                     list_row("Check This").subtitle("It doesn't add up as read.").glyph("triangle-alert")
                 },
                 if r.has_paper {
-                    paper(r.heading, r.date, r.names, r.figures, r.notes, r.total)
+                    receipt_paper(
+                        r.heading,
+                        r.date,
+                        for l in r.lines {
+                            receipt_line(l.name, l.figure, l.note)
+                        },
+                        r.total,
+                    )
                 },
                 if r.has_photo {
                     list_row("Photo").glyph("image").on_tap(SheetsMsg::ShowPhoto { hash: r.photo })

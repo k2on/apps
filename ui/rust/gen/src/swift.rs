@@ -278,6 +278,7 @@ fn ink(i: &Ink) -> String {
         Ink::Accent => "Color.accentText".into(),
         Ink::Tint(t) => format!("Tint(named: {}).color", value(&lit(t), "nil")),
         Ink::Figure(t) => format!("Tint(named: {}).figure", value(&lit(t), "nil")),
+        Ink::OnPaper => "Color.onPaper".into(),
     }
 }
 
@@ -300,6 +301,7 @@ fn modifier(m: &Modifier) -> String {
         Modifier::FillHeight => ".frame(maxHeight: .infinity)".into(),
         Modifier::Background(Surface::Card) => ".background(ArkSurface.card)".into(),
         Modifier::Background(Surface::Raised) => ".background(ArkSurface.raised)".into(),
+        Modifier::Background(Surface::Paper) => ".background(ArkSurface.paper)".into(),
         // Half the side: a circle of a square, a capsule of anything else.
         Modifier::Corner(Corner::Circle) => ".clipShape(Capsule())".into(),
         Modifier::Wash(t) => format!(

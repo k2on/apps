@@ -11,7 +11,7 @@
 
 use crate::text::{self, text};
 use iced::widget::{column, container, row, svg, Space};
-use iced::{Alignment, Background, Border, Element, Length, Padding, Theme};
+use iced::{Alignment, Background, Border, Element, Length, Theme};
 
 use crate::layout_tokens::PROGRESS_WIDTH;
 use crate::parts::{progress_bar, Tint};
@@ -197,45 +197,6 @@ pub fn grid<'a, M: 'a>(items: Vec<Element<'a, M>>, columns: usize, gap: f32) -> 
         rows = rows.push(line);
     }
     rows.width(Length::Fill).into()
-}
-
-/// One bar of [`labelled_bars`]: its label, its value and how it is said.
-pub struct Bar {
-    pub label: String,
-    pub value: i64,
-    pub said: String,
-}
-
-/// Bars against the largest, each its label over it and its value said at
-/// its end: one hue for magnitude (the chart's first), largest first as given.
-pub fn labelled_bars<'a, M: 'a>(bars: &[Bar]) -> Element<'a, M> {
-    let most = bars.iter().map(|b| b.value).max().unwrap_or(1).max(1) as f32;
-    column(bars.iter().map(|b| {
-        let share = (b.value as f32 / most).clamp(0.0, 1.0);
-        column![
-            text(b.label.clone()).size(11).style(style::dim),
-            row![
-                container(Space::new().width(Length::Fill).height(6))
-                    .style(|t: &Theme| container::Style {
-                        background: Some(Background::Color(crate::theme::chart(t, 0))),
-                        border: Border {
-                            radius: 3.0.into(),
-                            ..Border::default()
-                        },
-                        ..container::Style::default()
-                    })
-                    .width(Length::FillPortion((share * 1000.0).max(1.0) as u16)),
-                container(text(b.said.clone()).size(11).style(style::dim))
-                    .padding(Padding::ZERO.left(6))
-                    .width(Length::FillPortion(((1.0 - share) * 1000.0).max(1.0) as u16 + 260)),
-            ]
-            .align_y(Alignment::Center),
-        ]
-        .spacing(1)
-        .into()
-    }))
-    .spacing(6)
-    .into()
 }
 
 /// A series of [`column_chart`]: its name in the legend; it is drawn in
