@@ -6,9 +6,9 @@ import SwiftUI
 
 /// How an `Overlay` is presented (ark_app's `OverlayKind`).
 public enum OverlayKind {
-    /// A form to fill in: the system's sheet, as tall as the screen allows.
+    /// A form to fill in: the system's sheet, as tall as what it holds.
     case sheet
-    /// A question or a notice: the system's sheet at its medium detent.
+    /// A question or a notice: the same sheet, as tall as what it holds.
     case dialog
 }
 
@@ -19,12 +19,15 @@ public enum OverlayKind {
 /// and moves as the system's does (ui/docs/motion.md: "use the platform's
 /// sheet wherever it exists"). What it holds is the composed face every
 /// toolkit draws alike (`dialog_face`: its title, its body, its buttons at
-/// its foot), at the top of the sheet. On the Mac a sheet is a window over
-/// the window, at least `LayoutTokens.sheetWidth` wide.
+/// its foot), and the sheet is as tall as that face, as the desktop's and
+/// the browser's panels are: a detent of its height on the iPhone, the
+/// form sheet fitted to it on the iPad and the Mac (`sheet-width` wide).
 public struct Overlay<Content: View>: View {
     let kind: OverlayKind
     let onDismiss: () -> Void
     let content: Content
+    /// The face's height, as it was last laid out: the iPhone's detent.
+    @State private var height: CGFloat = 0
 
     public init(kind: OverlayKind, onDismiss: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.kind = kind
@@ -38,35 +41,37 @@ public struct Overlay<Content: View>: View {
             .listRowBackground(Color.clear)
             .accessibilityHidden(true)
             .sheet(isPresented: Binding(get: { true }, set: { if !$0 { onDismiss() } })) {
-                #if os(macOS)
-                content
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .frame(minWidth: CGFloat(LayoutTokens.sheetWidth), idealWidth: CGFloat(LayoutTokens.sheetWidth),
-                           minHeight: kind == .sheet ? CGFloat(LayoutTokens.sheetHeight) : nil)
+                face
+                    #if os(macOS)
+                    .frame(width: CGFloat(LayoutTokens.sheetWidth))
                     .onExitCommand(perform: onDismiss)
-                #else
-                content
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .presentationDetents(kind == .sheet ? [.large] : [.medium])
+                    #else
+                    .presentationDetents(height > 0 ? [.height(height)] : [.medium])
                     .presentationDragIndicator(.visible)
-                #endif
+                    #endif
+                    .presentationSizing(.form.fitted(horizontal: false, vertical: true))
             }
+    }
+
+    /// The face at its own height, measured.
+    private var face: some View {
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
     }
 }
 
-/// A form's fields as the system holds them (ark_app's `Part::Form`): a
-/// grouped `Form`, its rows the fields' own, on the sheet's ground. It
-/// takes the room the sheet leaves between the face's title and its
-/// buttons, and scrolls in it.
+/// A form's fields (ark_app's `Part::Form`): one under another a section's
+/// gap apart, each text field the system's rounded one, as the desktop's
+/// and the browser's forms draw theirs.
 public struct FormBody<Content: View>: View {
     let content: Content
 
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
-        Form { content }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .frame(maxHeight: .infinity)
+        VStack(alignment: .leading, spacing: Space.l) { content }
+            .textFieldStyle(.roundedBorder)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
