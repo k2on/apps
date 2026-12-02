@@ -385,7 +385,12 @@ fn call<M: Debug>(o: &mut Out, c: &Call<'_, M>, ty: &str) {
                 let open = if args.is_empty() { format!("{head} {{") } else { format!("{head}) {{") };
                 o.block(open, "}", |o| node(o, content, ty, None));
             } else {
-                o.line(format!("{head},"));
+                // `Name(` alone when it takes no arguments: its slots are its
+                // arguments, `Name(, slot = …` is not Kotlin.
+                match args.is_empty() {
+                    true => o.line(format!("{}(", c.name)),
+                    false => o.line(format!("{head},")),
+                }
                 for (name, v) in rest {
                     o.indent += 1;
                     o.block(format!("{name} = {{"), "},", |o| node(o, v, ty, None));

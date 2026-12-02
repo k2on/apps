@@ -34,6 +34,17 @@ struct MediaView: View {
             }
                 .padding(.horizontal, Space.page)
                 .listRowInsets(EdgeInsets())
+            Adaptive {
+                Text(p.by)
+                    .arkType(.body)
+                    .foregroundStyle(Color.ink)
+                    .listRowInsets(EdgeInsets())
+            } compact: {
+                Text(p.title)
+                    .arkType(.body)
+                    .foregroundStyle(Color.ink)
+                    .listRowInsets(EdgeInsets())
+            }
             CardSection {
                 ForEach(p.tracks, id: \.self) { t in
                     Pressable(t.title, press: .highlight, menu: [MenuAction("Play Next", glyph: "list-start", destructive: false, onTap: { screen.send(.open(id: t.id)) })], onTap: { screen.send(.open(id: t.id)) }) {

@@ -18,10 +18,28 @@ pub fn register(p: &RegisterPage) -> View<RegisterMsg> {
         p.title,
         (
             if p.owed {
-                summary_card("Working Balance", p.balance_said, p.balance_tint, "Cleared", p.cleared_said, "Uncleared", p.uncleared_said, p.trend)
+                summary_card(
+                    "Working Balance",
+                    p.balance_said,
+                    p.balance_tint,
+                    "Cleared",
+                    p.cleared_said,
+                    "Uncleared",
+                    p.uncleared_said,
+                    p.trend,
+                )
             },
             if p.owes {
-                summary_card("Balance Owed", p.balance_said, p.balance_tint, "Cleared", p.cleared_said, "Uncleared", p.uncleared_said, p.trend)
+                summary_card(
+                    "Balance Owed",
+                    p.balance_said,
+                    p.balance_tint,
+                    "Cleared",
+                    p.cleared_said,
+                    "Uncleared",
+                    p.uncleared_said,
+                    p.trend,
+                )
             },
             if p.one {
                 card_section((

@@ -56,6 +56,13 @@ fun MediaScreen(screen: MediaHolder) {
                 }
             }
         }
+        Adaptive(
+            compact = {
+                Text(p.title, style = ArkType.Body.style, color = ArkInk.ink)
+            },
+        ) {
+            Text(p.by, style = ArkType.Body.style, color = ArkInk.ink)
+        }
         CardSection {
             for (t in p.tracks) {
                 ArkId("list.row:" + arkSlug(t.title)) {

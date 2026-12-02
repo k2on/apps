@@ -236,14 +236,19 @@ pub struct MediaPage {
 #[view]
 pub fn media(p: &MediaPage) -> View<ListMsg> {
     detail_page((
-        hstack((
-            zstack((swatch(p.title), image(p.art, p.title).fill().decode(Measure::ArtHeader)))
-                .side(Measure::ArtHeader)
-                .corner(Corner::Small),
-            title_stack(p.title).over("Album").under(p.by).under_ink(Ink::Accent),
-        ))
-        .spacing(Space::L)
-        .padding(Edges::Horizontal, Space::Page),
+        (
+            hstack((
+                zstack((swatch(p.title), image(p.art, p.title).fill().decode(Measure::ArtHeader)))
+                    .side(Measure::ArtHeader)
+                    .corner(Corner::Small),
+                title_stack(p.title).over("Album").under(p.by).under_ink(Ink::Accent),
+            ))
+            .spacing(Space::L)
+            .padding(Edges::Horizontal, Space::Page),
+            // A part with no arguments and a second slot: `Adaptive(` alone in
+            // Kotlin, its slots its arguments.
+            adaptive(text(p.by), text(p.title)),
+        ),
         card_section(for t in p.tracks {
             press_row(
                 t.title,

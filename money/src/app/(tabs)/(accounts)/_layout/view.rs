@@ -20,7 +20,16 @@ pub fn accounts(p: &AccountsPage) -> View<AccountsMsg> {
     tab_page(
         "Accounts",
         (
-            summary_card("Net Worth", p.net_worth_said, p.net_worth_tint, "Assets", p.assets_said, "Liabilities", p.liabilities_said, p.trend),
+            summary_card(
+                "Net Worth",
+                p.net_worth_said,
+                p.net_worth_tint,
+                "Assets",
+                p.assets_said,
+                "Liabilities",
+                p.liabilities_said,
+                p.trend,
+            ),
             for shelf in p.shelves {
                 card_section(for a in shelf.accounts {
                     account_row(a)
