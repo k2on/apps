@@ -255,7 +255,7 @@ rec {
       (lib.filter (r: isModule r.key) reached));
   # ark-ffi's feature for each module whose device the phone hands the
   # process (module.toml's `[phone]`): `camera` for ark-camera.
-  arkFfiFeatures = a: map (m: lib.removePrefix "ark-" m.name) (lib.filter (m: m.toml ? phone) (modulesOf a));
+  arkFfiFeatures = a: lib.optional (dynamicTheme a) "dynamic-theme" ++ map (m: lib.removePrefix "ark-" m.name) (lib.filter (m: m.toml ? phone) (modulesOf a));
 
   # Whether `c` is the app's demo crate, which every generated target links
   # without its defaults (ui/prebuild.py's `bare`).

@@ -392,7 +392,7 @@ public fun ToolbarAccount(name: String, picture: String, onTap: () -> Unit) {
 }
 
 /** The account item's face in a top app bar: as tall as a bar button's glyph's target. */
-public val ToolbarAccountSide: Dp = LayoutTokens.ACCOUNT_SIZE.dp
+public val ToolbarAccountSide: Dp get() = LayoutTokens.ACCOUNT_SIZE.dp
 
 // * Columns
 
@@ -660,12 +660,12 @@ public fun PanesScope.SettingsPane(title: String, glyph: String, content: @Compo
 }
 
 /** A tab's inset on each side of its title: Material's own, and a scrolling row's tighter one. */
-private val TAB_INSET = Space.l
-private val TAB_INSET_TIGHT = Space.s
+private val TAB_INSET: Dp get() = Space.l
+private val TAB_INSET_TIGHT: Dp get() = Space.s
 
 /** A tab's height with its glyph over its title (Material's), and the glyph's gap to the title. */
 private val TAB_HEIGHT = 72.dp
-private val TAB_GAP = LayoutTokens.POINTER_SPACE_XXS.dp
+private val TAB_GAP: Dp get() = LayoutTokens.POINTER_SPACE_XXS.dp
 
 /**
  * Settings: its panes' tabs across the top, the one titled `selection`

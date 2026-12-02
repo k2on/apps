@@ -52,7 +52,7 @@ public class Press private constructor(private val scale: Float, private val hig
 
     public companion object {
         /** How small a pressed cover or card is drawn. */
-        public const val SCALE: Float = MotionTokens.PRESS
+        public val SCALE: Float get() = MotionTokens.PRESS
 
         /** How strong a pressed row's highlight is, of the content colour. */
         public const val HIGHLIGHT: Float = 0.1f

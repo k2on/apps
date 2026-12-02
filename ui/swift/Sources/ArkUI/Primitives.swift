@@ -54,21 +54,21 @@ public enum ArkSurface {
 
 /// A primitive's corners (`Corner`): `card-corner` and `corner`.
 public enum ArkCorner {
-    public static let card = CGFloat(LayoutTokens.cardCorner)
-    public static let small = CGFloat(LayoutTokens.corner)
+    public static var card: CGFloat { CGFloat(LayoutTokens.cardCorner) }
+    public static var small: CGFloat { CGFloat(LayoutTokens.corner) }
 }
 
 /// A primitive's fixed measures (`Measure`): `[layout]`'s `art-*`.
 public enum ArkMeasure {
-    public static let artRow = CGFloat(LayoutTokens.artRow)
-    public static let artShelf = CGFloat(LayoutTokens.artShelf)
-    public static let artHeader = CGFloat(LayoutTokens.artHeader)
-    public static let tile = CGFloat(LayoutTokens.tileSide)
-    public static let amountColumn = CGFloat(LayoutTokens.amountColumnWidth)
-    public static let sparkline = CGFloat(LayoutTokens.sparklineWidth)
-    public static let code = CGFloat(LayoutTokens.codeSide)
-    public static let progress = CGFloat(LayoutTokens.progressWidth)
-    public static let actionsWidth = CGFloat(LayoutTokens.actionsWidth)
+    public static var artRow: CGFloat { CGFloat(LayoutTokens.artRow) }
+    public static var artShelf: CGFloat { CGFloat(LayoutTokens.artShelf) }
+    public static var artHeader: CGFloat { CGFloat(LayoutTokens.artHeader) }
+    public static var tile: CGFloat { CGFloat(LayoutTokens.tileSide) }
+    public static var amountColumn: CGFloat { CGFloat(LayoutTokens.amountColumnWidth) }
+    public static var sparkline: CGFloat { CGFloat(LayoutTokens.sparklineWidth) }
+    public static var code: CGFloat { CGFloat(LayoutTokens.codeSide) }
+    public static var progress: CGFloat { CGFloat(LayoutTokens.progressWidth) }
+    public static var actionsWidth: CGFloat { CGFloat(LayoutTokens.actionsWidth) }
 }
 
 /// A picture by its URL that is exactly the frame it is given (`image(..)

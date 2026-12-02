@@ -296,6 +296,24 @@ jobs:
       - name: Build ArkUI's Kotlin
         run: nix build --print-build-logs --no-link .#arkui-kotlin-shots .#arkui-kotlin
 
+  # ArkUI's Kotlin built with the dynamic theme (ui/docs/theme.md):
+  # compiled on every run though no app links it yet, so it still builds
+  # when one does. A job of its own, which no APK waits on.
+  arkui-kotlin-dynamic:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - if: vars.CACHIX_NAME != ''
+        uses: cachix/cachix-action@v15
+        with:
+          name: ${{ vars.CACHIX_NAME }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          pushFilter: "(android-sdk-for-gradle|platform-35_r01\\.zip|build-tools_r35_linux\\.zip)"
+      - name: Build ArkUI's Kotlin with the dynamic theme
+        run: nix build --print-build-logs --no-link .#arkui-kotlin-dynamic
+
   # After `crates` too (the crates both apps' libraries and the checks
   # share), or without it if it failed: an APK is not held back by a check.
   apk:

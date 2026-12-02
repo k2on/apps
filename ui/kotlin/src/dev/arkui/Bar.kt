@@ -38,10 +38,10 @@ import androidx.compose.ui.unit.lerp
 
 /** How thick a [Bar]'s track is at rest, and held. */
 public object BarDefaults {
-    public val Thickness: Dp = LayoutTokens.POINTER_SPACE_S.dp
-    public val Held: Dp = LayoutTokens.POINTER_SPACE_M.dp
+    public val Thickness: Dp get() = LayoutTokens.POINTER_SPACE_S.dp
+    public val Held: Dp get() = LayoutTokens.POINTER_SPACE_M.dp
     /** The height the bar takes, for the finger: more than the track. */
-    public val Touch: Dp = LayoutTokens.ACCOUNT_SIZE.dp
+    public val Touch: Dp get() = LayoutTokens.ACCOUNT_SIZE.dp
 }
 
 /**

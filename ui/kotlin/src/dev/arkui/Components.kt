@@ -79,7 +79,7 @@ public object TabTitle {
     public val TOP: Dp = Space.l
 
     /** The title's line, which the face and the actions are centred on. */
-    public val LINE: Dp = LayoutTokens.LARGE_TITLE_HEIGHT.dp
+    public val LINE: Dp get() = LayoutTokens.LARGE_TITLE_HEIGHT.dp
 
     /**
      * Under the line, the row's own foot: with the taller line it puts the title's baseline as far

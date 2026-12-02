@@ -35,6 +35,8 @@ android {
     sourceSets {
         getByName("main") {
             kotlin.srcDir(arkUi)
+            // ArkUI's tokens, the static theme's (ui/docs/theme.md).
+            kotlin.srcDir(rootProject.file("../../ui/kotlin/static"))
             kotlin.srcDir(rootProject.file("../../ui/kotlin/shots"))
         }
     }

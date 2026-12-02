@@ -339,7 +339,7 @@ public class PageMotion(private val tabs: Set<String> = emptySet()) {
         public val PREVIEW_INSET: Dp = Space.s
 
         /** The preview's corners at its limit. */
-        public val PREVIEW_CORNER: Dp = LayoutTokens.ACCOUNT_SIZE.dp
+        public val PREVIEW_CORNER: Dp get() = LayoutTokens.ACCOUNT_SIZE.dp
     }
 }
 

@@ -373,6 +373,13 @@ impl ArkHost {
         }
     }
 
+    /// The shell told something moved, from outside the host's own work
+    /// (a theme the app set).
+    #[cfg(feature = "dynamic-theme")]
+    pub(crate) fn tell_changed(&self) {
+        self.changed()
+    }
+
     fn notice(&self, said: String) {
         self.lock().notice = Some(said);
         self.changed()
@@ -616,6 +623,17 @@ impl ArkHost {
     }
 }
 
+/// The dynamic theme's (ui/docs/theme.md), for an app that takes it.
+#[cfg(feature = "dynamic-theme")]
+#[uniffi::export]
+impl ArkHost {
+    /// The theme the app set since the shell last asked, as its JSON, once:
+    /// what the shell asks each time it is told something moved.
+    pub fn taken_theme(&self) -> Option<String> {
+        crate::theme::taken()
+    }
+}
+
 #[uniffi::export]
 impl ArkHost {
     /// The launch: what was remembered read, and the first run started;
@@ -626,6 +644,10 @@ impl ArkHost {
             s.shell = Some(shell);
             !std::mem::replace(&mut s.started, true)
         };
+        #[cfg(feature = "dynamic-theme")]
+        if let Some(me) = self.me.upgrade() {
+            crate::theme::serve(&me);
+        }
         if !first {
             return self.changed();
         }

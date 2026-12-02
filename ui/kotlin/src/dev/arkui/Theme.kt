@@ -19,36 +19,36 @@ import androidx.compose.ui.unit.dp
 
 /** The spacings, so that every screen has the same rhythm: ui/theme.toml's `[layout]` steps, the iPhone's to the point. */
 public object Space {
-    public val xs: Dp = LayoutTokens.SPACE_XS.dp
-    public val s: Dp = LayoutTokens.SPACE_S.dp
-    public val m: Dp = LayoutTokens.SPACE_M.dp
-    public val l: Dp = LayoutTokens.SPACE_L.dp
-    public val xl: Dp = LayoutTokens.SPACE_XL.dp
-    public val xxl: Dp = LayoutTokens.SPACE_XXL.dp
+    public val xs: Dp get() = LayoutTokens.SPACE_XS.dp
+    public val s: Dp get() = LayoutTokens.SPACE_S.dp
+    public val m: Dp get() = LayoutTokens.SPACE_M.dp
+    public val l: Dp get() = LayoutTokens.SPACE_L.dp
+    public val xl: Dp get() = LayoutTokens.SPACE_XL.dp
+    public val xxl: Dp get() = LayoutTokens.SPACE_XXL.dp
 
     /** Where a page's content starts from its edges. */
-    public val page: Dp = LayoutTokens.PAGE_MARGIN.dp
+    public val page: Dp get() = LayoutTokens.PAGE_MARGIN.dp
 
     /** The least a card's row is tall. */
-    public val row: Dp = LayoutTokens.ROW_HEIGHT.dp
+    public val row: Dp get() = LayoutTokens.ROW_HEIGHT.dp
 
     /** Above a section's heading, from the card before it. */
-    public val section: Dp = LayoutTokens.SECTION_GAP.dp
+    public val section: Dp get() = LayoutTokens.SECTION_GAP.dp
 
     /** A wide button's height. */
-    public val button: Dp = LayoutTokens.WIDE_BUTTON_HEIGHT.dp
+    public val button: Dp get() = LayoutTokens.WIDE_BUTTON_HEIGHT.dp
 
     /** A cover on a shelf, and a card in a grid at its narrowest. */
-    public val shelf: Dp = LayoutTokens.ART_SHELF.dp
+    public val shelf: Dp get() = LayoutTokens.ART_SHELF.dp
 
     /** A cover beside a row. */
-    public val thumb: Dp = LayoutTokens.ART_ROW.dp
+    public val thumb: Dp get() = LayoutTokens.ART_ROW.dp
 
     /** A page's header cover. */
     public val header: Dp = 200.dp
 
     /** Corners: a cover, a card, a sheet's row. */
-    public val corner: Dp = LayoutTokens.CORNER.dp
+    public val corner: Dp get() = LayoutTokens.CORNER.dp
 }
 
 /**

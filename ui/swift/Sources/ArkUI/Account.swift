@@ -46,7 +46,7 @@ public enum AccountSizes {
     /// on, and under it before the page's first row.
     public static let titleTop: CGFloat = 0
     public static let titleLine: CGFloat = 44
-    public static let titleBottom: CGFloat = Space.s
+    public static var titleBottom: CGFloat { Space.s }
     /// From the row's end to the page's first content, on every tab of
     /// every app, Android's too (`TabTitle.BELOW`): a section's own top
     /// margin, the one a heading keeps above itself, so a card, a field, a
@@ -55,10 +55,10 @@ public enum AccountSizes {
     /// anything else that comes first is padded by it, in the title's own
     /// header in a `List` (`TitleSection`, `HeaderRows`), so the list's
     /// section spacing does not add to it.
-    public static let titleBelow: CGFloat = Space.xl
+    public static var titleBelow: CGFloat { Space.xl }
     /// Between the rows under the title in a `TitleSection` (a search field
     /// over a segmented control), unless the tab says otherwise.
-    public static let belowGap: CGFloat = Space.m
+    public static var belowGap: CGFloat { Space.m }
     /// What a screen reader hears of the face, and of what its tap does.
     public static func label(_ name: String) -> String { "Signed in as \(name.isEmpty ? "?" : name)" }
     public static let hint = "Account and settings"

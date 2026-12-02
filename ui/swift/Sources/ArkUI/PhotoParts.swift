@@ -73,7 +73,7 @@ private struct Zoomed: View {
     @GestureState private var pinch: CGFloat = 1
     @GestureState private var drag: CGSize = .zero
 
-    private static let most = CGFloat(MotionTokens.zoomMax)
+    private static var most: CGFloat { CGFloat(MotionTokens.zoomMax) }
 
     /// `s` as drawn: as it is between its least and most, rubber-banded past either.
     private static func banded(_ s: CGFloat) -> CGFloat {

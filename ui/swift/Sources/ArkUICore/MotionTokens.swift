@@ -3,6 +3,92 @@ import Foundation
 
 /// How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md).
 public enum MotionTokens {
+#if ARK_DYNAMIC_THEME
+    /// The one stiffness every move rides: a page, the player, a sheet, a row.
+    public static var stiffness: Double { CurrentTheme.shared.motion.stiffness }
+    /// The damping of a move nothing threw: arrives and stops.
+    public static var move: Double { CurrentTheme.shared.motion.move }
+    /// The damping of a move a flick threw: its momentum spending itself.
+    public static var momentum: Double { CurrentTheme.shared.motion.momentum }
+    /// The damping of how large a thing is and what of it shows: never past its size.
+    public static var size: Double { CurrentTheme.shared.motion.size }
+    /// The stiffness of a fade, a hover, and the stand-in when motion is reduced.
+    public static var fadeStiffness: Double { CurrentTheme.shared.motion.fadeStiffness }
+    /// Where a 0..1 progress counts as there.
+    public static var rest: Double { CurrentTheme.shared.motion.rest }
+    /// Where a move in pixels counts as there.
+    public static var restPx: Double { CurrentTheme.shared.motion.restPx }
+    /// The most a settle may take, in milliseconds.
+    public static var capMs: Int { CurrentTheme.shared.motion.capMs }
+    /// A release at least this fast, a second, was a flick.
+    public static var flick: Double { CurrentTheme.shared.motion.flick }
+    /// How much of its speed a projected release keeps each millisecond.
+    public static var deceleration: Double { CurrentTheme.shared.motion.deceleration }
+    /// The same, for a release that decides an act: a skip, going back.
+    public static var snappy: Double { CurrentTheme.shared.motion.snappy }
+    /// A sideways swipe at least this share of what was swiped, where it was going, skips.
+    public static var skip: Double { CurrentTheme.shared.motion.skip }
+    /// The most a back gesture's preview comes, as a share of what it previews.
+    public static var preview: Double { CurrentTheme.shared.motion.preview }
+    /// How much of the gesture brings the preview 63% of the way.
+    public static var give: Double { CurrentTheme.shared.motion.give }
+    /// How small a pressed cover or chip gives.
+    public static var press: Double { CurrentTheme.shared.motion.press }
+    /// The least a thing scales from when it enters.
+    public static var enterScale: Double { CurrentTheme.shared.motion.enterScale }
+    /// How hard a drag past its edge pulls back: Apple's rubber band's constant.
+    public static var rubberBand: Double { CurrentTheme.shared.motion.rubberBand }
+    /// How large a row held to be dragged grows.
+    public static var lift: Double { CurrentTheme.shared.motion.lift }
+    /// How far open a dialog is when the page under it is all the way dimmed.
+    public static var dimLead: Double { CurrentTheme.shared.motion.dimLead }
+    /// The most a pinched photo grows, as a multiple of the size it is fitted at.
+    public static var zoomMax: Double { CurrentTheme.shared.motion.zoomMax }
+    /// What a double tap zooms a photo to.
+    public static var zoomTap: Double { CurrentTheme.shared.motion.zoomTap }
+    /// How far a page or a step slides as it comes or goes, as a share of its width.
+    public static var shift: Double { CurrentTheme.shared.motion.shift }
+    /// How small a cover is drawn while what it plays is paused.
+    public static var pausedScale: Double { CurrentTheme.shared.motion.pausedScale }
+    /// How far a thing that comes in where it stays rises as it comes: a nudge.
+    public static var rise: Double { CurrentTheme.shared.motion.rise }
+    /// How hard a scroll past its end is pulled: Gecko's resistance, 1/this of a pixel at the edge.
+    public static var bandResistance: Double { CurrentTheme.shared.motion.bandResistance }
+    /// How many of Gecko's pixels of pull one trackpad pixel is.
+    public static var bandGain: Double { CurrentTheme.shared.motion.bandGain }
+    /// The most one move draws a band further, in pixels.
+    public static var bandStep: Double { CurrentTheme.shared.motion.bandStep }
+    /// The stiffness a band springs back on: Firefox's overscroll spring.
+    public static var bandStiffness: Double { CurrentTheme.shared.motion.bandStiffness }
+    /// The damping a band springs back with: a touch over critically damped.
+    public static var bandDamping: Double { CurrentTheme.shared.motion.bandDamping }
+    /// The share of a release's speed a band springs back set off at.
+    public static var bandThrow: Double { CurrentTheme.shared.motion.bandThrow }
+    /// The fastest a band springs back set off, a second.
+    public static var bandFlingMax: Double { CurrentTheme.shared.motion.bandFlingMax }
+    /// Within this of the edge, in pixels, a band has sprung back.
+    public static var bandRest: Double { CurrentTheme.shared.motion.bandRest }
+    /// A coast slower than this, a second, has stopped.
+    public static var coastStop: Double { CurrentTheme.shared.motion.coastStop }
+    /// A release slower than this, a second, does not coast.
+    public static var coastMin: Double { CurrentTheme.shared.motion.coastMin }
+    /// How far back a release's speed is read from its moves, in milliseconds.
+    public static var velocityMs: Int { CurrentTheme.shared.motion.velocityMs }
+    /// A pause this long between a drag's moves, in milliseconds, means it had stopped.
+    public static var velocityGapMs: Int { CurrentTheme.shared.motion.velocityGapMs }
+    /// With no word from the system, a trackpad still this long has been let go, in milliseconds.
+    public static var liftMs: Int { CurrentTheme.shared.motion.liftMs }
+    /// The same, while it is pulled past an end, in milliseconds.
+    public static var bandLiftMs: Int { CurrentTheme.shared.motion.bandLiftMs }
+    /// A lift seen only by its stillness, slower than this share of the gesture's fastest, has run down by itself: no coast after it.
+    public static var coastSpent: Double { CurrentTheme.shared.motion.coastSpent }
+    /// A move's response, Apple's period of the spring: 2π/√stiffness, in seconds.
+    public static var response: Double { 2 * .pi / stiffness.squareRoot() }
+    /// A fade's response.
+    public static var fadeResponse: Double { 2 * .pi / fadeStiffness.squareRoot() }
+    /// A band's response as it springs back.
+    public static var bandResponse: Double { 2 * .pi / bandStiffness.squareRoot() }
+#else
     /// The one stiffness every move rides: a page, the player, a sheet, a row.
     public static let stiffness: Double = 700.0
     /// The damping of a move nothing threw: arrives and stops.
@@ -87,4 +173,135 @@ public enum MotionTokens {
     public static let fadeResponse: Double = 0.125664
     /// A band's response as it springs back.
     public static let bandResponse: Double = 0.444288
+#endif
 }
+
+#if ARK_DYNAMIC_THEME
+/// Every value of `[motion]`, as a theme gives them.
+public struct MotionTheme: Codable, Equatable, Sendable {
+    public var stiffness: Double
+    public var move: Double
+    public var momentum: Double
+    public var size: Double
+    public var fadeStiffness: Double
+    public var rest: Double
+    public var restPx: Double
+    public var capMs: Int
+    public var flick: Double
+    public var deceleration: Double
+    public var snappy: Double
+    public var skip: Double
+    public var preview: Double
+    public var give: Double
+    public var press: Double
+    public var enterScale: Double
+    public var rubberBand: Double
+    public var lift: Double
+    public var dimLead: Double
+    public var zoomMax: Double
+    public var zoomTap: Double
+    public var shift: Double
+    public var pausedScale: Double
+    public var rise: Double
+    public var bandResistance: Double
+    public var bandGain: Double
+    public var bandStep: Double
+    public var bandStiffness: Double
+    public var bandDamping: Double
+    public var bandThrow: Double
+    public var bandFlingMax: Double
+    public var bandRest: Double
+    public var coastStop: Double
+    public var coastMin: Double
+    public var velocityMs: Int
+    public var velocityGapMs: Int
+    public var liftMs: Int
+    public var bandLiftMs: Int
+    public var coastSpent: Double
+
+    enum CodingKeys: String, CodingKey {
+        case stiffness = "stiffness"
+        case move = "move"
+        case momentum = "momentum"
+        case size = "size"
+        case fadeStiffness = "fade_stiffness"
+        case rest = "rest"
+        case restPx = "rest_px"
+        case capMs = "cap_ms"
+        case flick = "flick"
+        case deceleration = "deceleration"
+        case snappy = "snappy"
+        case skip = "skip"
+        case preview = "preview"
+        case give = "give"
+        case press = "press"
+        case enterScale = "enter_scale"
+        case rubberBand = "rubber_band"
+        case lift = "lift"
+        case dimLead = "dim_lead"
+        case zoomMax = "zoom_max"
+        case zoomTap = "zoom_tap"
+        case shift = "shift"
+        case pausedScale = "paused_scale"
+        case rise = "rise"
+        case bandResistance = "band_resistance"
+        case bandGain = "band_gain"
+        case bandStep = "band_step"
+        case bandStiffness = "band_stiffness"
+        case bandDamping = "band_damping"
+        case bandThrow = "band_throw"
+        case bandFlingMax = "band_fling_max"
+        case bandRest = "band_rest"
+        case coastStop = "coast_stop"
+        case coastMin = "coast_min"
+        case velocityMs = "velocity_ms"
+        case velocityGapMs = "velocity_gap_ms"
+        case liftMs = "lift_ms"
+        case bandLiftMs = "band_lift_ms"
+        case coastSpent = "coast_spent"
+    }
+
+    /// The theme's own (ui/theme.toml).
+    public static let own = MotionTheme(
+        stiffness: 700.0,
+        move: 1.0,
+        momentum: 0.8,
+        size: 1.0,
+        fadeStiffness: 2500.0,
+        rest: 0.0005,
+        restPx: 0.5,
+        capMs: 450,
+        flick: 500.0,
+        deceleration: 0.998,
+        snappy: 0.99,
+        skip: 0.25,
+        preview: 0.1,
+        give: 0.12,
+        press: 0.97,
+        enterScale: 0.95,
+        rubberBand: 0.55,
+        lift: 1.02,
+        dimLead: 0.75,
+        zoomMax: 4.0,
+        zoomTap: 2.5,
+        shift: 0.2,
+        pausedScale: 0.9,
+        rise: 8.0,
+        bandResistance: 16.0,
+        bandGain: 4.0,
+        bandStep: 8.0,
+        bandStiffness: 200.0,
+        bandDamping: 1.1,
+        bandThrow: 0.5,
+        bandFlingMax: 10000.0,
+        bandRest: 1.0,
+        coastStop: 10.0,
+        coastMin: 125.0,
+        velocityMs: 100,
+        velocityGapMs: 40,
+        liftMs: 50,
+        bandLiftMs: 800,
+        coastSpent: 0.25
+    )
+}
+#endif

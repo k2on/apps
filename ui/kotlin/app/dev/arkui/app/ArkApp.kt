@@ -133,6 +133,16 @@ public abstract class ArkApplication : Application() {
  * shows moved — the app's screens read again on it ([ArkScreen.reload]).
  */
 public class ArkApp internal constructor(public val host: ArkHost) {
+    public companion object {
+        /**
+         * What reads a theme the app set (ui/docs/theme.md), each time the host says something
+         * moved: set by the Application of an app that takes the dynamic theme, which hands it to
+         * ArkUI built with it (`CurrentTheme`). Null for every other app, whose ArkUI has no theme to
+         * set.
+         */
+        @JvmStatic public var takeTheme: ((ArkHost) -> Unit)? = null
+    }
+
     private val main = Handler(Looper.getMainLooper())
 
     private val _step = MutableStateFlow(host.step())
@@ -206,6 +216,7 @@ public class ArkApp internal constructor(public val host: ArkHost) {
         _step.value = host.step()
         _shows.value = host.showsApp()
         host.takeNotice()?.let { _notices.tryEmit(it) }
+        takeTheme?.invoke(host)
         _moves.value += 1
         Ready.changed()
     }

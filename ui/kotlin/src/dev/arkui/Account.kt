@@ -53,18 +53,18 @@ import kotlinx.coroutines.launch
 /** The account's sizes: its face's target and badge, and the sheet's face and groups. */
 public object Account {
     /** What a finger has of the face: Material's minimum target, the face centred in it. */
-    public val Target: Dp = LayoutTokens.ART_ROW.dp
+    public val Target: Dp get() = LayoutTokens.ART_ROW.dp
 
     /** The dot on the face while something wants a look, and how far it sits out over the face's edge. */
     public val Badge: Dp = Space.s
-    public val BadgeOut: Dp = LayoutTokens.POINTER_SPACE_XXS.dp
+    public val BadgeOut: Dp get() = LayoutTokens.POINTER_SPACE_XXS.dp
 
     /** The face at the top of the sheet. */
     public val SheetFace: Dp = 72.dp
 
     /** A group of the sheet's rows: its corners, and a row's least height. */
     public val Corner: Dp = Space.m
-    public val RowHeight: Dp = LayoutTokens.LARGE_TITLE_HEIGHT.dp
+    public val RowHeight: Dp get() = LayoutTokens.LARGE_TITLE_HEIGHT.dp
 
     /** What the face's tap does, as a screen reader says it: the iPhone's hint. */
     public const val Hint: String = "Account and settings"

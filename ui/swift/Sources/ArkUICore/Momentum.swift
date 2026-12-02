@@ -10,8 +10,8 @@ public enum Momentum {
     /// How fast a projection slows, per millisecond: a scroll view's normal
     /// deceleration, and a snappier one for a throw that should not go far.
     /// arkui's motion tokens (`MotionTokens.deceleration`, `.snappy`).
-    public static let normal: Double = MotionTokens.deceleration
-    public static let snappy: Double = MotionTokens.snappy
+    public static var normal: Double { MotionTokens.deceleration }
+    public static var snappy: Double { MotionTokens.snappy }
 
     /// How much further something let go at `velocity` (points a second)
     /// travels before it stops, decelerating at `rate`: UIScrollView's

@@ -554,8 +554,10 @@ def apple_project(root, a, prefix):
             "SWIFT_VERSION": "5.0",
             "SWIFT_STRICT_CONCURRENCY": "minimal",
         }},
-        # ArkUI for SwiftUI, every Ark app's (ui/swift).
-        "packages": {"ArkUI": {"path": f"{TO_REPO}/ui/swift"}},
+        # ArkUI for SwiftUI, every Ark app's (ui/swift); for an app that takes
+        # the dynamic theme, the same sources as a package of its own built
+        # with it (`swift_dynamic_package`). Under nix it is linked prebuilt.
+        "packages": {"ArkUI": {"path": "ArkUI" if dynamic_theme(root, a) else f"{TO_REPO}/ui/swift"}},
         "targets": targets,
         "schemes": {product: {
             "build": {"targets": {product: "all"}},
@@ -659,7 +661,10 @@ def android_gradle(root, a, ffi_lib_name):
     # ArkUI's screenshot mode and ready signal (ui/kotlin/shots) in every app,
     # one that draws nothing of ArkUI's too.
     # Under nix both are linked as its jars instead (`arkuiLib`, below).
-    arkui_dirs = [f'"{TO_REPO}/ui/kotlin/shots"'] + ([f'"{TO_REPO}/ui/kotlin/src"'] if ark else [])
+    # Its tokens the static theme's, or the dynamic one's for an app that
+    # takes it (`dynamic_theme`, ui/docs/theme.md).
+    theme_dir = "dynamic" if dynamic_theme(root, a) else "static"
+    arkui_dirs = [f'"{TO_REPO}/ui/kotlin/shots"'] + ([f'"{TO_REPO}/ui/kotlin/src"', f'"{TO_REPO}/ui/kotlin/{theme_dir}"'] if ark else [])
     # The app library (ui/kotlin/app) for an app on it, the same way: its jar
     # under nix (`arkAppLib`), its sources otherwise.
     app_dirs = [f'"{TO_REPO}/ui/kotlin/app"'] if ark_entry(a) else []
@@ -1209,7 +1214,7 @@ struct {product}App: App {{
 
     init() {{
         Accent.use(.{a['accent']})
-{hooks}{swift_devices(root, a)}        _app = StateObject(wrappedValue: ArkApp({host}(launch: .current(scan: QrScanner.available), store: {store})))
+{hooks}{swift_theme(root, a)}{swift_devices(root, a)}        _app = StateObject(wrappedValue: ArkApp({host}(launch: .current(scan: QrScanner.available), store: {store})))
     }}
 
     var body: some Scene {{ {'ArkScenes' if 'shell' in a else a['apple'].get('scene', product + 'Scenes')}(app: app) }}
@@ -1219,6 +1224,49 @@ extension {host}: ArkAppHost {{}}
 
 {holders}
 """
+
+
+def write_swift_dynamic_package(a, out):
+    """ArkUI for SwiftUI as a package of an app that takes the dynamic
+    theme (ui/docs/theme.md): ui/swift's sources, linked, built with
+    `ARK_DYNAMIC_THEME`, under ArkUI's names, so the app's Xcode project
+    imports it as any other app imports ui/swift's."""
+    write_file(os.path.join(out, "Package.swift"), f"""// swift-tools-version: 5.9
+// {HEADER.format(app=a["dir"])}
+// ArkUI for SwiftUI (ui/swift) built with the dynamic theme, for an app that
+// takes it (ui/docs/theme.md): its sources, linked, with `ARK_DYNAMIC_THEME`.
+import PackageDescription
+
+let dynamic: [SwiftSetting] = [.define("ARK_DYNAMIC_THEME")]
+
+let package = Package(
+    name: "ArkUI",
+    platforms: [.iOS("26.0"), .macOS("26.0")],
+    products: [
+        .library(name: "ArkUICore", targets: ["ArkUICore"]),
+        .library(name: "ArkUI", targets: ["ArkUI"]),
+    ],
+    targets: [
+        .target(name: "ArkUICore", path: "Sources/ArkUICore", swiftSettings: dynamic),
+        .target(name: "ArkUI", dependencies: ["ArkUICore"], path: "Sources/ArkUI", swiftSettings: dynamic),
+    ]
+)
+""")
+    link = os.path.join(out, "Sources")
+    if os.path.islink(link) or os.path.exists(link):
+        os.remove(link)
+    os.symlink(os.path.relpath(os.path.join(REPO, "ui", "swift", "Sources"), out), link)
+
+
+def swift_theme(root, a):
+    """For an app that takes the dynamic theme (`dynamic_theme`), the app
+    library's hook filled: a theme the app set read into ArkUI's
+    (`CurrentTheme`, ArkUI built with `ARK_DYNAMIC_THEME`). Nothing for any
+    other app."""
+    if not dynamic_theme(root, a):
+        return ""
+    return ("        // It takes the dynamic theme (ui/docs/theme.md): a theme it sets, ArkUI's.\n"
+            "        ArkThemeHook.take = { host in if let theme = host.takenTheme() { try? CurrentTheme.shared.set(json: theme) } }\n")
 
 
 def swift_background(root, a):
@@ -1266,6 +1314,14 @@ def kotlin_app(root, a):
     host = library_host(a)
     store = "dev.arkui.modules.PhoneSecureStore(this)" if "ark-secure-store" in module_names(root, a) else "null"
     bg = background(a)
+    # It takes the dynamic theme (`dynamic_theme`): a theme it sets read into
+    # ArkUI built with it (ui/kotlin/dynamic's `CurrentTheme`).
+    theme = """
+
+    init {
+        // It takes the dynamic theme (ui/docs/theme.md): a theme it sets, ArkUI's.
+        dev.arkui.app.ArkApp.takeTheme = { host -> host.takenTheme()?.let { runCatching { dev.arkui.CurrentTheme.set(it) } } }
+    }""" if dynamic_theme(root, a) else ""
     hooks = ""
     if bg.get("push"):
         hooks = """
@@ -1293,7 +1349,7 @@ class {a['name']}Application : ArkApplication() {{
     /** {a['name']}'s library: its screens' runtimes, what its shell is asked. */
     lateinit var library: {host}
 
-    override fun host(launch: Launch): ArkHost = {host}(launch, {store}).also {{ library = it }}.host(){hooks}{process}
+    override fun host(launch: Launch): ArkHost = {host}(launch, {store}).also {{ library = it }}.host(){hooks}{process}{theme}
 }}
 """
 
@@ -1789,8 +1845,9 @@ def bare(a, crate):
 
 def arkffi_features(root, a):
     """ark-ffi's feature for each module whose device the phone hands the
-    process (module.toml's `[phone]`): `camera` for ark-camera."""
-    return [n.removeprefix("ark-") for n in module_names(root, a) if "phone" in module(root, n)]
+    process (module.toml's `[phone]`): `camera` for ark-camera; and
+    `dynamic-theme` for an app that takes it (`dynamic_theme`)."""
+    return (["dynamic-theme"] if dynamic_theme(root, a) else []) + [n.removeprefix("ark-") for n in module_names(root, a) if "phone" in module(root, n)]
 
 
 # ------------------------------------------------------------- the browser's page
@@ -2193,6 +2250,8 @@ def write(root, app, views=None, icon_png=None, prefix=BUNDLE_PREFIX, out=None, 
             subprocess.run(["rsvg-convert", "-w", "1024", "-h", "1024", "-b", "white", "-o", png, svg], check=True)
         copy_views(views, "swift", os.path.join(ios, "Generated"))
         os.makedirs(os.path.join(ios, "Generated"), exist_ok=True)
+        if dynamic_theme(REPO, a):
+            write_swift_dynamic_package(a, os.path.join(ios, "ArkUI"))
         if ark_entry(a):
             write_file(os.path.join(ios, "Generated", "ArkApp.swift"), swift_main(REPO, a))
             if "shell" in a:

@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -86,16 +87,16 @@ import kotlinx.coroutines.launch
 private const val LIFT_SCALE = 0.02f
 
 /** How far its shadow falls once lifted. */
-private val LIFT_SHADOW = Space.s
+private val LIFT_SHADOW: Dp get() = Space.s
 
 /** How long an order dragged into is drawn ahead of the app's saying so. */
 private const val PENDING_MS = 2000L
 
 /** How near the list's edge a held row scrolls it. */
-private val EDGE = LayoutTokens.SHEET_BAR_HEIGHT.dp
+private val EDGE: Dp get() = LayoutTokens.SHEET_BAR_HEIGHT.dp
 
 /** How far the list scrolls in a frame with the row held at its very edge. */
-private val EDGE_SPEED = Space.m
+private val EDGE_SPEED: Dp get() = Space.m
 
 /** How the rows that make way move: arkui's spring for where a thing is. */
 private val PLACEMENT: FiniteAnimationSpec<IntOffset> = Springs.slide()

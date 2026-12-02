@@ -86,8 +86,8 @@ public object ArkSurface {
 
 /** A primitive's corners (`Corner`): `card-corner` and `corner`. */
 public object ArkCorner {
-    public val card: Dp = LayoutTokens.CARD_CORNER.dp
-    public val small: Dp = LayoutTokens.CORNER.dp
+    public val card: Dp get() = LayoutTokens.CARD_CORNER.dp
+    public val small: Dp get() = LayoutTokens.CORNER.dp
 }
 
 /** A glyph by its Lucide name, as large as `type`'s words, in `color`. Decorative: the words beside it say it. */

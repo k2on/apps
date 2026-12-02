@@ -9,6 +9,7 @@ plugins {
 }
 
 val shotsLib: String? = providers.gradleProperty("shotsLib").orNull
+val arkuiTheme: String? = providers.gradleProperty("arkuiTheme").orNull
 
 android {
     namespace = "dev.arkui"
@@ -21,7 +22,15 @@ android {
     }
     kotlinOptions { jvmTarget = "21" }
     buildFeatures { compose = true }
-    sourceSets { getByName("main") { kotlin.srcDir(rootProject.file("../src")) } }
+    // ArkUI and its tokens: the static theme's (`const val`s, ui/kotlin/static)
+    // unless built for an app that takes the dynamic one (`-ParkuiTheme=dynamic`,
+    // ui/kotlin/dynamic; ui/docs/theme.md).
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDir(rootProject.file("../src"))
+            kotlin.srcDir(rootProject.file(if (arkuiTheme == "dynamic") "../dynamic" else "../static"))
+        }
+    }
 }
 
 dependencies {

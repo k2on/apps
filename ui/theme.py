@@ -23,10 +23,15 @@ KOTLIN = "ui/kotlin/src/dev/arkui/Tokens.kt"
 SWIFT_CORE = "ui/swift/Sources/ArkUICore/Tokens.swift"
 SWIFT_UI = "ui/swift/Sources/ArkUI/Colors.swift"
 RUST = "ui/rust/arkui/src/tokens.rs"
-KOTLIN_MOTION = "ui/kotlin/src/dev/arkui/MotionTokens.kt"
+KOTLIN_MOTION = "ui/kotlin/static/dev/arkui/MotionTokens.kt"
 SWIFT_MOTION = "ui/swift/Sources/ArkUICore/MotionTokens.swift"
 RUST_MOTION = "ui/rust/arkui/src/motion_tokens.rs"
-KOTLIN_LAYOUT = "ui/kotlin/src/dev/arkui/LayoutTokens.kt"
+KOTLIN_LAYOUT = "ui/kotlin/static/dev/arkui/LayoutTokens.kt"
+# The tokens are ArkUI's Kotlin beside ui/kotlin/src, one of two source sets:
+# ui/kotlin/static (the `const val`s, every app's) or, for an app that takes
+# the dynamic theme, ui/kotlin/dynamic (ui/docs/theme.md).
+KOTLIN_DYNAMIC_MOTION = "ui/kotlin/dynamic/dev/arkui/MotionTokens.kt"
+KOTLIN_DYNAMIC_LAYOUT = "ui/kotlin/dynamic/dev/arkui/LayoutTokens.kt"
 SWIFT_LAYOUT = "ui/swift/Sources/ArkUICore/LayoutTokens.swift"
 RUST_LAYOUT = "ui/rust/arkui/src/layout_tokens.rs"
 CSS = "ui/rust/web/theme.css"
@@ -787,38 +792,106 @@ def motion_values(t):
     return m
 
 
-def kotlin_motion(t):
+def motion_fields(t):
+    """`[motion]` as (name, value, sentence), a value an int or a float."""
     m = motion_values(t)
-    out = [f"// {HEADER}", "package dev.arkui", "", "/** How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md). */", "public object MotionTokens {"]
-    for k, doc in MOTION.items():
-        v = m[k]
+    return [(k, m[k] if isinstance(m[k], int) and not isinstance(m[k], bool) else float(m[k]), doc) for k, doc in MOTION.items()]
+
+
+def layout_fields(t):
+    m = layout_values(t)
+    return [(k, float(m[k]), doc) for k, doc in LAYOUT.items()]
+
+
+# The springs' responses, Apple's period of the spring (2π/√stiffness, in
+# seconds): worked out from their stiffness, in a dynamic theme as it is set.
+RESPONSES = [("response", "stiffness", "A move's response, Apple's period of the spring: 2π/√stiffness, in seconds."),
+             ("fade-response", "fade-stiffness", "A fade's response."),
+             ("band-response", "band-stiffness", "A band's response as it springs back.")]
+
+
+def kotlin_tokens(kind, title, fields, dynamic):
+    """One section of the theme as Kotlin. Static: `const val`s, as every
+    app has them. Dynamic (`ui/kotlin/dynamic`, ui/docs/theme.md): each a
+    getter over the current theme (`CurrentTheme`), Compose state, so what reads
+    one is drawn again when a theme is set; and the section as a class a
+    theme's JSON is read into."""
+    obj, cls = f"{kind.capitalize()}Tokens", f"{kind.capitalize()}Theme"
+    kt = lambda v: "Int" if isinstance(v, int) else "Float"
+    lit = lambda v: str(v) if isinstance(v, int) else f"{v!r}f"
+    out = [f"// {HEADER}", "package dev.arkui", ""]
+    if dynamic:
+        out += ["import org.json.JSONObject", ""]
+    out += [f"/** {title} */", f"public object {obj} {{"]
+    for k, v, doc in fields:
         out.append(f"    /** {doc} */")
-        if isinstance(v, int) and not isinstance(v, bool):
-            out.append(f"    public const val {screaming(k)}: Int = {v}")
+        if dynamic:
+            out.append(f"    public val {screaming(k)}: {kt(v)} get() = CurrentTheme.{kind}.{camel(k)}")
         else:
-            out.append(f"    public const val {screaming(k)}: Float = {float(v)!r}f")
+            out.append(f"    public const val {screaming(k)}: {kt(v)} = {lit(v)}")
     out.append("}")
+    if dynamic:
+        out += ["", f"/** Every value of `[{kind}]`, as a theme gives them: the theme's own by default. */",
+                f"public data class {cls}("]
+        out += [f"    val {camel(k)}: {kt(v)} = {lit(v)}," for k, v, _ in fields]
+        out += [") {", "    public companion object {",
+                f"        /** The section of a theme's JSON (`ui/theme.py json`): each value by its Rust name. */",
+                f"        public fun of(o: JSONObject): {cls} = {cls}("]
+        for k, v, _ in fields:
+            key = k.replace("-", "_")
+            read = f'o.getInt("{key}")' if isinstance(v, int) else f'o.getDouble("{key}").toFloat()'
+            out.append(f"            {camel(k)} = {read},")
+        out += ["        )", "    }", "}"]
+    return "\n".join(out) + "\n"
+
+
+def kotlin_motion(t, dynamic=False):
+    return kotlin_tokens("motion", "How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md).", motion_fields(t), dynamic)
+
+
+def kotlin_layout(t, dynamic=False):
+    return kotlin_tokens("layout", "How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md).", layout_fields(t), dynamic)
+
+
+def swift_tokens(kind, title, fields, responses=()):
+    """One section of the theme as Swift: `static let`s, as every app has
+    them, and under `ARK_DYNAMIC_THEME` (ArkUI built with its dynamic theme,
+    ui/docs/theme.md) each a getter over the current theme (`CurrentTheme`), an
+    observable, so what reads one is drawn again when a theme is set; with
+    the section as a type a theme's JSON is read into."""
+    enum, ty = f"{kind.capitalize()}Tokens", f"{kind.capitalize()}Theme"
+    st = lambda v: "Int" if isinstance(v, int) else "Double"
+    lit = lambda v: str(v) if isinstance(v, int) else repr(v)
+    out = [f"// {HEADER}", "import Foundation", "", f"/// {title}", f"public enum {enum} {{", "#if ARK_DYNAMIC_THEME"]
+    for k, v, doc in fields:
+        out += [f"    /// {doc}", f"    public static var {camel(k)}: {st(v)} {{ CurrentTheme.shared.{kind}.{camel(k)} }}"]
+    for k, of, doc, _ in responses:
+        out += [f"    /// {doc}", f"    public static var {camel(k)}: Double {{ 2 * .pi / {camel(of)}.squareRoot() }}"]
+    out.append("#else")
+    for k, v, doc in fields:
+        out += [f"    /// {doc}", f"    public static let {camel(k)}: {st(v)} = {lit(v)}"]
+    for k, of, doc, v in responses:
+        out += [f"    /// {doc}", f"    public static let {camel(k)}: Double = {v!r}"]
+    out += ["#endif", "}", "", "#if ARK_DYNAMIC_THEME",
+            f"/// Every value of `[{kind}]`, as a theme gives them.",
+            f"public struct {ty}: Codable, Equatable, Sendable {{"]
+    out += [f"    public var {camel(k)}: {st(v)}" for k, v, _ in fields]
+    out += ["", "    enum CodingKeys: String, CodingKey {"]
+    out += [f'        case {camel(k)} = "{k.replace("-", "_")}"' for k, _, _ in fields]
+    out += ["    }", "", "    /// The theme's own (ui/theme.toml).", f"    public static let own = {ty}("]
+    out += [f"        {camel(k)}: {lit(v)}{',' if i < len(fields) - 1 else ''}" for i, (k, v, _) in enumerate(fields)]
+    out += ["    )", "}", "#endif"]
     return "\n".join(out) + "\n"
 
 
 def swift_motion(t):
     m = motion_values(t)
-    out = [f"// {HEADER}", "import Foundation", "", "/// How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md).", "public enum MotionTokens {"]
-    for k, doc in MOTION.items():
-        v = m[k]
-        out.append(f"    /// {doc}")
-        if isinstance(v, int) and not isinstance(v, bool):
-            out.append(f"    public static let {camel(k)}: Int = {v}")
-        else:
-            out.append(f"    public static let {camel(k)}: Double = {float(v)!r}")
-    out.append("    /// A move's response, Apple's period of the spring: 2π/√stiffness, in seconds.")
-    out.append(f"    public static let response: Double = {round(response(m['stiffness']), 6)!r}")
-    out.append("    /// A fade's response.")
-    out.append(f"    public static let fadeResponse: Double = {round(response(m['fade-stiffness']), 6)!r}")
-    out.append("    /// A band's response as it springs back.")
-    out.append(f"    public static let bandResponse: Double = {round(response(m['band-stiffness']), 6)!r}")
-    out.append("}")
-    return "\n".join(out) + "\n"
+    responses = [(k, of, doc, round(response(m[of]), 6)) for k, of, doc in RESPONSES]
+    return swift_tokens("motion", "How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md).", motion_fields(t), responses)
+
+
+def swift_layout(t):
+    return swift_tokens("layout", "How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md).", layout_fields(t))
 
 
 def rust_tokens(kind, title, fields, docs, derived=()):
@@ -880,26 +953,6 @@ def layout_values(t):
     if missing:
         sys.exit(f"theme.toml [layout] lacks {', '.join(missing)}")
     return m
-
-
-def kotlin_layout(t):
-    m = layout_values(t)
-    out = [f"// {HEADER}", "package dev.arkui", "", "/** How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md). */", "public object LayoutTokens {"]
-    for k, doc in LAYOUT.items():
-        out.append(f"    /** {doc} */")
-        out.append(f"    public const val {screaming(k)}: Float = {float(m[k])!r}f")
-    out.append("}")
-    return "\n".join(out) + "\n"
-
-
-def swift_layout(t):
-    m = layout_values(t)
-    out = [f"// {HEADER}", "import Foundation", "", "/// How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md).", "public enum LayoutTokens {"]
-    for k, doc in LAYOUT.items():
-        out.append(f"    /// {doc}")
-        out.append(f"    public static let {camel(k)}: Double = {float(m[k])!r}")
-    out.append("}")
-    return "\n".join(out) + "\n"
 
 
 def rust_layout(t):
@@ -1225,6 +1278,7 @@ def files(t):
     out = {KOTLIN: kotlin(t), SWIFT_CORE: swift_core(t), SWIFT_UI: swift_ui(t), RUST: rust(t)}
     out |= {KOTLIN_MOTION: kotlin_motion(t), SWIFT_MOTION: swift_motion(t), RUST_MOTION: rust_motion(t)}
     out |= {KOTLIN_LAYOUT: kotlin_layout(t), SWIFT_LAYOUT: swift_layout(t), RUST_LAYOUT: rust_layout(t)}
+    out |= {KOTLIN_DYNAMIC_MOTION: kotlin_motion(t, True), KOTLIN_DYNAMIC_LAYOUT: kotlin_layout(t, True)}
     out[CSS] = css(t)
     out[PEBBLE] = pebble(t)
     for accent in t["accent"].values():

@@ -70,7 +70,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** A card's corners, as the iPhone's grouped lists round theirs. */
-public val CardCorner: Dp = LayoutTokens.CARD_CORNER.dp
+public val CardCorner: Dp get() = LayoutTokens.CARD_CORNER.dp
 
 /**
  * The header of a page that is about one thing: its [cover], what kind of thing it is, its name,

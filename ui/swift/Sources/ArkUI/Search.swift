@@ -22,9 +22,9 @@ public enum SearchSizes {
     /// The capsule's height, at the least: the system's field's, and a touch target's.
     public static let height: CGFloat = 44
     /// From the capsule's ends to the glass and the clear button.
-    public static let inset: CGFloat = Space.m
+    public static var inset: CGFloat { Space.m }
     /// Between the glass, the words and the clear button.
-    public static let gap: CGFloat = Space.s
+    public static var gap: CGFloat { Space.s }
 }
 
 /// A search field as a row of the page: the glass, `prompt` until something

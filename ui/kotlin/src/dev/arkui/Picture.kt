@@ -46,18 +46,18 @@ import kotlinx.coroutines.async
 
 /** A primitive's fixed measures (`Measure`): `[layout]`'s `art-*`. */
 public object ArkMeasure {
-    public val artRow: Dp = LayoutTokens.ART_ROW.dp
-    public val artShelf: Dp = LayoutTokens.ART_SHELF.dp
-    public val artHeader: Dp = LayoutTokens.ART_HEADER.dp
-    public val tile: Dp = LayoutTokens.TILE_SIDE.dp
-    public val amountColumn: Dp = LayoutTokens.AMOUNT_COLUMN_WIDTH.dp
-    public val sparkline: Dp = LayoutTokens.SPARKLINE_WIDTH.dp
-    public val code: Dp = LayoutTokens.CODE_SIDE.dp
-    public val progress: Dp = LayoutTokens.PROGRESS_WIDTH.dp
-    public val actionsWidth: Dp = LayoutTokens.ACTIONS_WIDTH.dp
+    public val artRow: Dp get() = LayoutTokens.ART_ROW.dp
+    public val artShelf: Dp get() = LayoutTokens.ART_SHELF.dp
+    public val artHeader: Dp get() = LayoutTokens.ART_HEADER.dp
+    public val tile: Dp get() = LayoutTokens.TILE_SIDE.dp
+    public val amountColumn: Dp get() = LayoutTokens.AMOUNT_COLUMN_WIDTH.dp
+    public val sparkline: Dp get() = LayoutTokens.SPARKLINE_WIDTH.dp
+    public val code: Dp get() = LayoutTokens.CODE_SIDE.dp
+    public val progress: Dp get() = LayoutTokens.PROGRESS_WIDTH.dp
+    public val actionsWidth: Dp get() = LayoutTokens.ACTIONS_WIDTH.dp
 
     /** The side a filling picture with no measure (a grid's, the player's) is decoded for. */
-    internal val fill: Dp = LayoutTokens.COMPACT_SHEET_WIDTH.dp
+    internal val fill: Dp get() = LayoutTokens.COMPACT_SHEET_WIDTH.dp
 }
 
 /**

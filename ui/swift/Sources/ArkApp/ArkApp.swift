@@ -165,6 +165,7 @@ public final class ArkApp<Library: ArkAppHost>: ObservableObject {
         if shows != showsApp { showsApp = shows }
         if host.scanning() && !scanning { scanning = true }
         if let n = host.takeNotice() { notice = n }
+        ArkThemeHook.take?(host)
         welcome.reload()
         let intro = welcome.page.intro != nil
         if intro != introShown { introShown = intro }
@@ -219,6 +220,14 @@ public final class ArkApp<Library: ArkAppHost>: ObservableObject {
         }.value
     }
 
+}
+
+/// What reads a theme the app set (ui/docs/theme.md), each time the host
+/// says something moved: set by the entry point of an app that takes the
+/// dynamic theme, which hands it to ArkUI built with it (`CurrentTheme`). Nil
+/// for every other app, whose ArkUI has no theme to set.
+public enum ArkThemeHook {
+    @MainActor public static var take: ((ArkHost) -> Void)?
 }
 
 /// What the host tells the app, from any thread: on the main one.

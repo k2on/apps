@@ -34,8 +34,8 @@ toolkit's dynamic theme for that app only.
 | --- | --- | --- |
 | Desktop (iced, `arkui`) | accessors over `DEFAULT`, folded | arkui's `dynamic-theme`: `arkui::dynamic`, the current theme behind one pointer |
 | Browser (`arkui-web`) | theme.css's variables | arkui-web's `dynamic-theme`: a theme set is written on the page's variables, springs resampled as theme.css samples them |
-| iPhone, iPad, Mac (SwiftUI) | `static let` constants | not yet: see below |
-| Android (Compose) | `const val` constants | not yet: see below |
+| iPhone, iPad, Mac (SwiftUI) | `static let` constants | ArkUI built with `ARK_DYNAMIC_THEME`: each token a getter over `CurrentTheme`, an observable |
+| Android (Compose) | `const val` constants (ui/kotlin/static) | ArkUI built with ui/kotlin/dynamic: each token a getter over `CurrentTheme`, Compose state |
 
 ## A Theme's JSON
 
@@ -52,11 +52,32 @@ the toolkits are generated with.
 
 ## The Phones
 
-A token on the phones is a constant the compiler inlines into ArkUI's own
-code (Kotlin's `const val` is copied into every class that reads it), so a
-dynamic theme there is a second build of ArkUI, not a switch at run time: a
-Swift compilation condition (`ARK_DYNAMIC_THEME`) and a Kotlin source set of
-its own, linked only into an app that takes the theme, with the theme handed
-from Rust through the phone's shell. Until that lands, an app that takes the
-dynamic theme is dynamic on the desktop and in the browser, and static on
-its phones.
+A token on the phones is a constant the compiler copies into ArkUI's own
+code (Kotlin's `const val` into every class that reads it), so the dynamic
+theme there is a second build of ArkUI, linked only into an app that takes
+it, never a switch at run time:
+
+- **Swift.** The generated `LayoutTokens` and `MotionTokens`
+  (ui/swift/Sources/ArkUICore) are `static let`s, and under
+  `ARK_DYNAMIC_THEME` getters over `CurrentTheme.shared`, which is
+  observable (Observation's registrar written out, as the nix build runs no
+  macros): a view that read a token in its body is drawn again when a theme
+  is set. Under nix ArkUI is built twice (flake.nix's `arkuiSwiftOf`), and
+  the app links the one its Cargo says; in Xcode, prebuild writes the
+  dynamic app a package of its own over ui/swift's sources with the
+  condition set (`write_swift_dynamic_package`).
+- **Kotlin.** The tokens are a source set of their own beside
+  ui/kotlin/src: ui/kotlin/static (`const val`s) or ui/kotlin/dynamic
+  (getters over `CurrentTheme`, Compose state). nix builds
+  `arkui-kotlin` and `arkui-kotlin-dynamic`; CI builds both on every run.
+
+ArkUI's values made of tokens (`Space.m`, `Springs.STIFFNESS`, `Radius.card`)
+are getters on both, so they follow a theme too; in a static build the
+compiler folds each back to its constant.
+
+From Rust to the phone: ark-ffi's `dynamic-theme` keeps the JSON the app set
+and tells the shell something moved; the app library calls
+`ArkThemeHook.take` (Swift) / `ArkApp.takeTheme` (Kotlin) as it reads the
+host again, which the app's generated entry point fills only for an app that
+takes the theme: it reads `ArkHost.takenTheme()` into `CurrentTheme`. The
+app library itself is the same for every app.

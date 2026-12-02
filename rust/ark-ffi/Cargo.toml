@@ -67,6 +67,10 @@ scanner = ["camera", "dep:ark-scanner"]
 # the page by its bright region, so without it.
 model = ["scanner", "ark-scanner/model"]
 bindgen = ["uniffi/cli", "uniffi/cargo-metadata"]
+# The dynamic theme (`theme`, ui/docs/theme.md): the theme an app sets handed
+# to its shell. On for an app that takes ark-app's `dynamic-theme`
+# (ui/prebuild.py's `dynamic_theme`), with its shell's and ArkUI's halves.
+dynamic-theme = ["ark-app/dynamic-theme"]
 # A push endpoint the notifications hand out written as the session's push
 # row (`session.push`). Off by default: no schema holds the push table
 # (`ark::auth`'s docs; docs/releasing.md says what turns it on again).

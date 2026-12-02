@@ -52,20 +52,20 @@ extension NSColor {
 /// The spacings, so every screen has the same rhythm: ui/theme.toml's
 /// `[layout]` steps (`LayoutTokens`), Android's `Space`.
 public enum Space {
-    public static let xs = CGFloat(LayoutTokens.spaceXs)
-    public static let s = CGFloat(LayoutTokens.spaceS)
-    public static let m = CGFloat(LayoutTokens.spaceM)
-    public static let l = CGFloat(LayoutTokens.spaceL)
-    public static let xl = CGFloat(LayoutTokens.spaceXl)
-    public static let xxl = CGFloat(LayoutTokens.spaceXxl)
+    public static var xs: CGFloat { CGFloat(LayoutTokens.spaceXs) }
+    public static var s: CGFloat { CGFloat(LayoutTokens.spaceS) }
+    public static var m: CGFloat { CGFloat(LayoutTokens.spaceM) }
+    public static var l: CGFloat { CGFloat(LayoutTokens.spaceL) }
+    public static var xl: CGFloat { CGFloat(LayoutTokens.spaceXl) }
+    public static var xxl: CGFloat { CGFloat(LayoutTokens.spaceXxl) }
     /// Where a page's content starts from its edges.
-    public static let page = CGFloat(LayoutTokens.pageMargin)
+    public static var page: CGFloat { CGFloat(LayoutTokens.pageMargin) }
     /// The least a card's row is tall.
-    public static let row = CGFloat(LayoutTokens.rowHeight)
+    public static var row: CGFloat { CGFloat(LayoutTokens.rowHeight) }
     /// Above a section's heading, from the card before it.
-    public static let section = CGFloat(LayoutTokens.sectionGap)
+    public static var section: CGFloat { CGFloat(LayoutTokens.sectionGap) }
     /// A wide button's height.
-    public static let button = CGFloat(LayoutTokens.wideButtonHeight)
+    public static var button: CGFloat { CGFloat(LayoutTokens.wideButtonHeight) }
     /// A picture on a shelf.
     public static let shelf: CGFloat = 148
     /// A picture beside a row.
@@ -73,7 +73,7 @@ public enum Space {
     /// A page's header picture.
     public static let header: CGFloat = 200
     /// Corners: a picture, a card.
-    public static let corner = CGFloat(LayoutTokens.corner)
+    public static var corner: CGFloat { CGFloat(LayoutTokens.corner) }
 }
 
 /// The springs everything moves by, made of arkui's motion tokens
@@ -89,8 +89,8 @@ public enum Space {
 /// Under Reduce Motion (`\.reducesMotion`) each is `reduced(_:)` into
 /// `calm`, a short cross-fade's spring with no overshoot.
 public enum Springs {
-    public static let stiffness: Double = MotionTokens.stiffness
-    public static let response: Double = MotionTokens.response
+    public static var stiffness: Double { MotionTokens.stiffness }
+    public static var response: Double { MotionTokens.response }
     /// Where a thing is. No overshoot: nothing threw it.
     public static var move: Animation { Shots.on ? instant : .spring(response: response, dampingFraction: MotionTokens.move) }
     /// How large a thing is: a scale, a clip, a dim. No overshoot.
@@ -101,10 +101,10 @@ public enum Springs {
     /// so what is drawn never depends on when (ui/docs/shots.md).
     public static let instant = Animation.linear(duration: 0)
     /// What a thrown thing lands on: a whisper of overshoot, the throw's.
-    public static let momentum: Double = MotionTokens.momentum
+    public static var momentum: Double { MotionTokens.momentum }
     /// Let go faster than this, in points a second, a thing was thrown:
     /// the shared flick (`MotionTokens.flick`), Android's `Springs.FLICK`.
-    public static let thrown: Double = MotionTokens.flick
+    public static var thrown: Double { MotionTokens.flick }
     /// What stands in for a move under Reduce Motion: `fade`, Android's
     /// `Springs.fade()` — short, critically damped, so it never passes
     /// where it goes, and a spring, so it turns where it is if sent again.
@@ -112,11 +112,11 @@ public enum Springs {
     /// The most a settle may take, in seconds (`MotionTokens.capMs`). SwiftUI
     /// springs are not cut short; it is here so a caller that waits on a
     /// settle waits no longer than Android's `Capped` would.
-    public static let cap: Double = Double(MotionTokens.capMs) / 1000
+    public static var cap: Double { Double(MotionTokens.capMs) / 1000 }
     /// A back gesture's preview: at most this share of what it previews…
-    public static let preview: Double = MotionTokens.preview
+    public static var preview: Double { MotionTokens.preview }
     /// …and this much of the gesture brings it 63% of the way.
-    public static let give: Double = MotionTokens.give
+    public static var give: Double { MotionTokens.give }
 
     /// What a thing a finger let go of springs on from `from` to `to`, the
     /// finger going at `velocity` (points a second, along the same axis):

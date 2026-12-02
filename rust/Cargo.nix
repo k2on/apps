@@ -1643,6 +1643,7 @@ rec {
           "bindgen" = [ "uniffi/cli" "uniffi/cargo-metadata" ];
           "camera" = [ "dep:ark-camera" ];
           "clipboard" = [ "dep:ark-clipboard" ];
+          "dynamic-theme" = [ "ark-app/dynamic-theme" ];
           "haptics" = [ "dep:ark-haptics" ];
           "media-player" = [ "dep:ark-media-player" ];
           "model" = [ "scanner" "ark-scanner/model" ];
@@ -1650,7 +1651,7 @@ rec {
           "scanner" = [ "camera" "dep:ark-scanner" ];
           "share" = [ "dep:ark-share" ];
         };
-        resolvedDefaultFeatures = [ "bindgen" "camera" "clipboard" "haptics" "media-player" "model" "push" "scanner" "share" ];
+        resolvedDefaultFeatures = [ "bindgen" "camera" "clipboard" "dynamic-theme" "haptics" "media-player" "model" "push" "scanner" "share" ];
       };
       "ark-format" = rec {
         crateName = "ark-format";

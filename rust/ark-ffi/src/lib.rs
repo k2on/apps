@@ -41,6 +41,8 @@ pub mod hosted;
 pub mod keep;
 pub mod process;
 pub mod session;
+#[cfg(feature = "dynamic-theme")]
+mod theme;
 pub mod typed;
 pub mod wake;
 pub use host::{ArkHost, DeviceForm, Handle, HostApp, HostShell, Launch, Opened, ShotsTook};

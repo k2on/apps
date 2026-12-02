@@ -3,6 +3,244 @@ import Foundation
 
 /// How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md).
 public enum LayoutTokens {
+#if ARK_DYNAMIC_THEME
+    /// Narrower than this (dp, pt or logical px) a window is compact: the sidebar is a tab bar, the split view a stack, the inspector a sheet.
+    public static var compactWidth: Double { CurrentTheme.shared.layout.compactWidth }
+    /// At least this wide a window is expanded: the split view shows its sidebar, its content and its detail at once.
+    public static var expandedWidth: Double { CurrentTheme.shared.layout.expandedWidth }
+    /// At least this wide the sections are a sidebar; narrower but regular, a tab bar at the top (an iPad upright).
+    public static var sidebarMinWidth: Double { CurrentTheme.shared.layout.sidebarMinWidth }
+    /// A split view's sidebar, at rest.
+    public static var sidebarWidth: Double { CurrentTheme.shared.layout.sidebarWidth }
+    /// A split view's content column beside a detail, at rest.
+    public static var contentWidth: Double { CurrentTheme.shared.layout.contentWidth }
+    /// An inspector at the trailing edge, at rest.
+    public static var inspectorWidth: Double { CurrentTheme.shared.layout.inspectorWidth }
+    /// A page's readable column on a wide window, centred: its cards, shelves and forms no wider.
+    public static var pageWidth: Double { CurrentTheme.shared.layout.pageWidth }
+    /// A sheet on the Mac, a window over the one that opened it: a grouped form's labels and fields side by side.
+    public static var sheetWidth: Double { CurrentTheme.shared.layout.sheetWidth }
+    /// A sheet on the Mac at its least: it grows to what it holds, up to its window.
+    public static var sheetHeight: Double { CurrentTheme.shared.layout.sheetHeight }
+    /// A dialog in the middle of a wide window: a question, a notice, a form's sheet on the desktop and in the browser.
+    public static var dialogWidth: Double { CurrentTheme.shared.layout.dialogWidth }
+    /// How much of the scrim's colour lies over the page under an overlay, where the toolkit draws its own.
+    public static var scrimOpacity: Double { CurrentTheme.shared.layout.scrimOpacity }
+    /// How much of a tint lies behind what wears it: a tile's ground, a badge's.
+    public static var washOpacity: Double { CurrentTheme.shared.layout.washOpacity }
+    /// A window's toolbar row.
+    public static var toolbarHeight: Double { CurrentTheme.shared.layout.toolbarHeight }
+    /// The search field at a toolbar's trailing end.
+    public static var searchWidth: Double { CurrentTheme.shared.layout.searchWidth }
+    /// A column of figures in a table or a budget's row.
+    public static var amountColumnWidth: Double { CurrentTheme.shared.layout.amountColumnWidth }
+    /// A table's column of one mark: a row's cleared mark, a receipt's.
+    public static var markColumnWidth: Double { CurrentTheme.shared.layout.markColumnWidth }
+    /// The bar under a row's name that fills toward its goal, beside columns.
+    public static var progressWidth: Double { CurrentTheme.shared.layout.progressWidth }
+    /// How thick that bar is: a slim line, on every toolkit.
+    public static var progressHeight: Double { CurrentTheme.shared.layout.progressHeight }
+    /// A line of text as tall as this many times its size (the desktop's: iced's).
+    public static var lineHeight: Double { CurrentTheme.shared.layout.lineHeight }
+    /// The least gap: a figure from its label.
+    public static var spaceXs: Double { CurrentTheme.shared.layout.spaceXs }
+    /// A small gap: a glyph from its words, chips from each other.
+    public static var spaceS: Double { CurrentTheme.shared.layout.spaceS }
+    /// A row's inset above and below its words, and a picture from them.
+    public static var spaceM: Double { CurrentTheme.shared.layout.spaceM }
+    /// A card's inset: from its edges to its rows' words.
+    public static var spaceL: Double { CurrentTheme.shared.layout.spaceL }
+    /// A large gap: inside a header card, a sheet's sides.
+    public static var spaceXl: Double { CurrentTheme.shared.layout.spaceXl }
+    /// The largest gap: a first-run page's mark from its words.
+    public static var spaceXxl: Double { CurrentTheme.shared.layout.spaceXxl }
+    /// From a page's edges to its cards (the iPhone's inset grouped list).
+    public static var pageMargin: Double { CurrentTheme.shared.layout.pageMargin }
+    /// A card's corners.
+    public static var cardCorner: Double { CurrentTheme.shared.layout.cardCorner }
+    /// A cover's corners, a sheet's row's.
+    public static var corner: Double { CurrentTheme.shared.layout.corner }
+    /// The least a card's row is tall.
+    public static var rowHeight: Double { CurrentTheme.shared.layout.rowHeight }
+    /// A page's large title's line, under its toolbar's buttons.
+    public static var largeTitleHeight: Double { CurrentTheme.shared.layout.largeTitleHeight }
+    /// From a large title's foot to the page's first card.
+    public static var titleBelow: Double { CurrentTheme.shared.layout.titleBelow }
+    /// Above a section's heading, from the card before it.
+    public static var sectionGap: Double { CurrentTheme.shared.layout.sectionGap }
+    /// A wide button's height: Continue, Sign In, a form's confirm.
+    public static var wideButtonHeight: Double { CurrentTheme.shared.layout.wideButtonHeight }
+    /// A sheet's bar: its close, its title, its confirm.
+    public static var sheetBarHeight: Double { CurrentTheme.shared.layout.sheetBarHeight }
+    /// A searchable dropdown's panel: its search field over its list.
+    public static var dropdownWidth: Double { CurrentTheme.shared.layout.dropdownWidth }
+    /// The tallest a searchable dropdown's list grows before it scrolls.
+    public static var dropdownHeight: Double { CurrentTheme.shared.layout.dropdownHeight }
+    /// Artwork beside a row's words: a track's cover, a person's face.
+    public static var artRow: Double { CurrentTheme.shared.layout.artRow }
+    /// Artwork on a shelf's tile; a grid's columns are at least this wide.
+    public static var artShelf: Double { CurrentTheme.shared.layout.artShelf }
+    /// Artwork beside a page's title: a record's cover.
+    public static var artHeader: Double { CurrentTheme.shared.layout.artHeader }
+    /// A glyph's tile: a row's mark, a header card's.
+    public static var tileSide: Double { CurrentTheme.shared.layout.tileSide }
+    /// A trend beside a figure's facts: a summary card's sparkline.
+    public static var sparklineWidth: Double { CurrentTheme.shared.layout.sparklineWidth }
+    /// How tall a sparkline is, wherever it is.
+    public static var sparklineHeight: Double { CurrentTheme.shared.layout.sparklineHeight }
+    /// A code to scan: Add a Device's QR code, a side.
+    public static var codeSide: Double { CurrentTheme.shared.layout.codeSide }
+    /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
+    public static var actionsWidth: Double { CurrentTheme.shared.layout.actionsWidth }
+    /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).
+    public static var typeLargeTitle: Double { CurrentTheme.shared.layout.typeLargeTitle }
+    /// The desktop's title.
+    public static var typeTitle: Double { CurrentTheme.shared.layout.typeTitle }
+    /// The desktop's headline: a card's title, bold.
+    public static var typeHeadline: Double { CurrentTheme.shared.layout.typeHeadline }
+    /// The desktop's body text.
+    public static var typeBody: Double { CurrentTheme.shared.layout.typeBody }
+    /// The desktop's subheadline: a line under a title.
+    public static var typeSubheadline: Double { CurrentTheme.shared.layout.typeSubheadline }
+    /// The desktop's footnote: a note under a part.
+    public static var typeFootnote: Double { CurrentTheme.shared.layout.typeFootnote }
+    /// The desktop's caption: the smallest words.
+    public static var typeCaption: Double { CurrentTheme.shared.layout.typeCaption }
+    /// The desktop's large figure: a card's amount, bold.
+    public static var typeFigure: Double { CurrentTheme.shared.layout.typeFigure }
+    /// The desktop's monospaced words: a receipt as it was printed.
+    public static var typeMono: Double { CurrentTheme.shared.layout.typeMono }
+    /// The desktop's and the browser's least step: a line from the next.
+    public static var pointerSpaceXxs: Double { CurrentTheme.shared.layout.pointerSpaceXxs }
+    /// The desktop's step between space-xs and space-s: a control's inset.
+    public static var pointerSpaceS: Double { CurrentTheme.shared.layout.pointerSpaceS }
+    /// The desktop's step between space-s and space-m: a row's inset.
+    public static var pointerSpaceM: Double { CurrentTheme.shared.layout.pointerSpaceM }
+    /// The desktop's step between space-m and space-l: a card's inset.
+    public static var pointerSpaceL: Double { CurrentTheme.shared.layout.pointerSpaceL }
+    /// The desktop's step between space-l and space-xl: a summary's figures apart.
+    public static var pointerSpaceXl: Double { CurrentTheme.shared.layout.pointerSpaceXl }
+    /// A hairline: a divider, a field's edge, a table's rule.
+    public static var hairlineWidth: Double { CurrentTheme.shared.layout.hairlineWidth }
+    /// A focus ring's width.
+    public static var focusWidth: Double { CurrentTheme.shared.layout.focusWidth }
+    /// A control's corner on the desktop and in the browser: a button, a field.
+    public static var controlCorner: Double { CurrentTheme.shared.layout.controlCorner }
+    /// The desktop's smallest words: a count in a badge.
+    public static var typeCaption2: Double { CurrentTheme.shared.layout.typeCaption2 }
+    /// The desktop's row title.
+    public static var typeRow: Double { CurrentTheme.shared.layout.typeRow }
+    /// The desktop's sheet or dialog title.
+    public static var typeSheetTitle: Double { CurrentTheme.shared.layout.typeSheetTitle }
+    /// A panel's corner on the desktop: a menu, a keys panel, a figure's card.
+    public static var panelCorner: Double { CurrentTheme.shared.layout.panelCorner }
+    /// A small thing's corner on the desktop: a bar, a code block.
+    public static var insetCorner: Double { CurrentTheme.shared.layout.insetCorner }
+    /// A hairline thing's corner: a slider's rail, a focus ring's.
+    public static var hairlineCorner: Double { CurrentTheme.shared.layout.hairlineCorner }
+    /// A toast's corner, a capsule group's.
+    public static var largeCorner: Double { CurrentTheme.shared.layout.largeCorner }
+    /// A slider's handle.
+    public static var handleRadius: Double { CurrentTheme.shared.layout.handleRadius }
+    /// A glyph at a row's start on the desktop.
+    public static var rowGlyphSize: Double { CurrentTheme.shared.layout.rowGlyphSize }
+    /// A dot: a legend's swatch, a row's unread mark.
+    public static var dotSize: Double { CurrentTheme.shared.layout.dotSize }
+    /// A text caret.
+    public static var caretHeight: Double { CurrentTheme.shared.layout.caretHeight }
+    /// How soft a raised thing's shadow is: a toast, a dragged row.
+    public static var shadowBlur: Double { CurrentTheme.shared.layout.shadowBlur }
+    /// A toast at its widest.
+    public static var toastMaxWidth: Double { CurrentTheme.shared.layout.toastMaxWidth }
+    /// From a window's top to its first words where nothing sits above them.
+    public static var windowTopInset: Double { CurrentTheme.shared.layout.windowTopInset }
+    /// A hero banner's name on the desktop.
+    public static var typeHero: Double { CurrentTheme.shared.layout.typeHero }
+    /// A quote's bar in long-form writing.
+    public static var quoteBarWidth: Double { CurrentTheme.shared.layout.quoteBarWidth }
+    /// A list's mark in long-form writing.
+    public static var listMarkWidth: Double { CurrentTheme.shared.layout.listMarkWidth }
+    /// A rule's room in long-form writing.
+    public static var writingRuleHeight: Double { CurrentTheme.shared.layout.writingRuleHeight }
+    /// The desktop's hero banner at its tallest.
+    public static var heroTallest: Double { CurrentTheme.shared.layout.heroTallest }
+    /// The desktop's hero banner's column of words.
+    public static var heroColumn: Double { CurrentTheme.shared.layout.heroColumn }
+    /// A clock's column: a track's length, a scrubber's time.
+    public static var clockWidth: Double { CurrentTheme.shared.layout.clockWidth }
+    /// The command box, as wide as it is.
+    public static var commandWidth: Double { CurrentTheme.shared.layout.commandWidth }
+    /// The command box's list, at its tallest before it scrolls.
+    public static var commandListHeight: Double { CurrentTheme.shared.layout.commandListHeight }
+    /// The command box's field.
+    public static var commandInputHeight: Double { CurrentTheme.shared.layout.commandInputHeight }
+    /// A heading among the command box's rows.
+    public static var commandHeadingHeight: Double { CurrentTheme.shared.layout.commandHeadingHeight }
+    /// A row of the command box.
+    public static var commandRowHeight: Double { CurrentTheme.shared.layout.commandRowHeight }
+    /// The command box with nothing found.
+    public static var commandEmptyHeight: Double { CurrentTheme.shared.layout.commandEmptyHeight }
+    /// A toolbar's glyph on the desktop.
+    public static var barGlyphSize: Double { CurrentTheme.shared.layout.barGlyphSize }
+    /// A toolbar's button on the desktop.
+    public static var barButtonSize: Double { CurrentTheme.shared.layout.barButtonSize }
+    /// A goal's bar's column beside a row's figures on the desktop.
+    public static var meterColumnWidth: Double { CurrentTheme.shared.layout.meterColumnWidth }
+    /// How far a scrolled edge fades on the desktop.
+    public static var edgeFade: Double { CurrentTheme.shared.layout.edgeFade }
+    /// A figure on a tile on the desktop.
+    public static var tileFigureSize: Double { CurrentTheme.shared.layout.tileFigureSize }
+    /// How far a row is swiped to do what it offers, on the desktop.
+    public static var swipeFar: Double { CurrentTheme.shared.layout.swipeFar }
+    /// How far a swipe stretches past its action before it holds.
+    public static var swipeStretch: Double { CurrentTheme.shared.layout.swipeStretch }
+    /// How far a two-finger swipe goes back a page.
+    public static var swipeLine: Double { CurrentTheme.shared.layout.swipeLine }
+    /// A glyph beside words on the desktop.
+    public static var glyphSize: Double { CurrentTheme.shared.layout.glyphSize }
+    /// The account's face in a toolbar.
+    public static var accountSize: Double { CurrentTheme.shared.layout.accountSize }
+    /// A sheet along a narrow window's foot, at its widest.
+    public static var compactSheetWidth: Double { CurrentTheme.shared.layout.compactSheetWidth }
+    /// A sheet's header: its grabber, its title and their gaps.
+    public static var sheetHeaderHeight: Double { CurrentTheme.shared.layout.sheetHeaderHeight }
+    /// A menu at its narrowest.
+    public static var menuMinWidth: Double { CurrentTheme.shared.layout.menuMinWidth }
+    /// A menu at its widest.
+    public static var menuMaxWidth: Double { CurrentTheme.shared.layout.menuMaxWidth }
+    /// A scrollbar on the desktop.
+    public static var scrollbarWidth: Double { CurrentTheme.shared.layout.scrollbarWidth }
+    /// The keys' column of the panel of what a key does next.
+    public static var keysWidth: Double { CurrentTheme.shared.layout.keysWidth }
+    /// The now-playing bar's cover on a narrow window.
+    public static var compactArt: Double { CurrentTheme.shared.layout.compactArt }
+    /// A dialog's inset on the desktop.
+    public static var dialogPadding: Double { CurrentTheme.shared.layout.dialogPadding }
+    /// A dialog's corner on the desktop.
+    public static var dialogCorner: Double { CurrentTheme.shared.layout.dialogCorner }
+    /// A search field on the desktop.
+    public static var searchHeight: Double { CurrentTheme.shared.layout.searchHeight }
+    /// How far a row moves before a drag starts.
+    public static var dragThreshold: Double { CurrentTheme.shared.layout.dragThreshold }
+    /// A picker's list at its narrowest.
+    public static var pickerMinWidth: Double { CurrentTheme.shared.layout.pickerMinWidth }
+    /// A picker's list at its widest.
+    public static var pickerMaxWidth: Double { CurrentTheme.shared.layout.pickerMaxWidth }
+    /// A picker's list at its tallest before it scrolls.
+    public static var pickerMaxHeight: Double { CurrentTheme.shared.layout.pickerMaxHeight }
+    /// Long-form writing's column at its widest.
+    public static var writingMeasure: Double { CurrentTheme.shared.layout.writingMeasure }
+    /// Long-form writing's words on the desktop.
+    public static var typeWriting: Double { CurrentTheme.shared.layout.typeWriting }
+    /// A line chart's title figure on the desktop.
+    public static var typeLineTitle: Double { CurrentTheme.shared.layout.typeLineTitle }
+    /// How much of the words' colour quiet words are on the desktop.
+    public static var quietOpacity: Double { CurrentTheme.shared.layout.quietOpacity }
+    /// The words' colour behind what the pointer is over.
+    public static var hoverOpacity: Double { CurrentTheme.shared.layout.hoverOpacity }
+    /// The words' colour behind what is held down.
+    public static var pressOpacity: Double { CurrentTheme.shared.layout.pressOpacity }
+#else
     /// Narrower than this (dp, pt or logical px) a window is compact: the sidebar is a tab bar, the split view a stack, the inspector a sheet.
     public static let compactWidth: Double = 600.0
     /// At least this wide a window is expanded: the split view shows its sidebar, its content and its detail at once.
@@ -239,4 +477,372 @@ public enum LayoutTokens {
     public static let hoverOpacity: Double = 0.05
     /// The words' colour behind what is held down.
     public static let pressOpacity: Double = 0.1
+#endif
 }
+
+#if ARK_DYNAMIC_THEME
+/// Every value of `[layout]`, as a theme gives them.
+public struct LayoutTheme: Codable, Equatable, Sendable {
+    public var compactWidth: Double
+    public var expandedWidth: Double
+    public var sidebarMinWidth: Double
+    public var sidebarWidth: Double
+    public var contentWidth: Double
+    public var inspectorWidth: Double
+    public var pageWidth: Double
+    public var sheetWidth: Double
+    public var sheetHeight: Double
+    public var dialogWidth: Double
+    public var scrimOpacity: Double
+    public var washOpacity: Double
+    public var toolbarHeight: Double
+    public var searchWidth: Double
+    public var amountColumnWidth: Double
+    public var markColumnWidth: Double
+    public var progressWidth: Double
+    public var progressHeight: Double
+    public var lineHeight: Double
+    public var spaceXs: Double
+    public var spaceS: Double
+    public var spaceM: Double
+    public var spaceL: Double
+    public var spaceXl: Double
+    public var spaceXxl: Double
+    public var pageMargin: Double
+    public var cardCorner: Double
+    public var corner: Double
+    public var rowHeight: Double
+    public var largeTitleHeight: Double
+    public var titleBelow: Double
+    public var sectionGap: Double
+    public var wideButtonHeight: Double
+    public var sheetBarHeight: Double
+    public var dropdownWidth: Double
+    public var dropdownHeight: Double
+    public var artRow: Double
+    public var artShelf: Double
+    public var artHeader: Double
+    public var tileSide: Double
+    public var sparklineWidth: Double
+    public var sparklineHeight: Double
+    public var codeSide: Double
+    public var actionsWidth: Double
+    public var typeLargeTitle: Double
+    public var typeTitle: Double
+    public var typeHeadline: Double
+    public var typeBody: Double
+    public var typeSubheadline: Double
+    public var typeFootnote: Double
+    public var typeCaption: Double
+    public var typeFigure: Double
+    public var typeMono: Double
+    public var pointerSpaceXxs: Double
+    public var pointerSpaceS: Double
+    public var pointerSpaceM: Double
+    public var pointerSpaceL: Double
+    public var pointerSpaceXl: Double
+    public var hairlineWidth: Double
+    public var focusWidth: Double
+    public var controlCorner: Double
+    public var typeCaption2: Double
+    public var typeRow: Double
+    public var typeSheetTitle: Double
+    public var panelCorner: Double
+    public var insetCorner: Double
+    public var hairlineCorner: Double
+    public var largeCorner: Double
+    public var handleRadius: Double
+    public var rowGlyphSize: Double
+    public var dotSize: Double
+    public var caretHeight: Double
+    public var shadowBlur: Double
+    public var toastMaxWidth: Double
+    public var windowTopInset: Double
+    public var typeHero: Double
+    public var quoteBarWidth: Double
+    public var listMarkWidth: Double
+    public var writingRuleHeight: Double
+    public var heroTallest: Double
+    public var heroColumn: Double
+    public var clockWidth: Double
+    public var commandWidth: Double
+    public var commandListHeight: Double
+    public var commandInputHeight: Double
+    public var commandHeadingHeight: Double
+    public var commandRowHeight: Double
+    public var commandEmptyHeight: Double
+    public var barGlyphSize: Double
+    public var barButtonSize: Double
+    public var meterColumnWidth: Double
+    public var edgeFade: Double
+    public var tileFigureSize: Double
+    public var swipeFar: Double
+    public var swipeStretch: Double
+    public var swipeLine: Double
+    public var glyphSize: Double
+    public var accountSize: Double
+    public var compactSheetWidth: Double
+    public var sheetHeaderHeight: Double
+    public var menuMinWidth: Double
+    public var menuMaxWidth: Double
+    public var scrollbarWidth: Double
+    public var keysWidth: Double
+    public var compactArt: Double
+    public var dialogPadding: Double
+    public var dialogCorner: Double
+    public var searchHeight: Double
+    public var dragThreshold: Double
+    public var pickerMinWidth: Double
+    public var pickerMaxWidth: Double
+    public var pickerMaxHeight: Double
+    public var writingMeasure: Double
+    public var typeWriting: Double
+    public var typeLineTitle: Double
+    public var quietOpacity: Double
+    public var hoverOpacity: Double
+    public var pressOpacity: Double
+
+    enum CodingKeys: String, CodingKey {
+        case compactWidth = "compact_width"
+        case expandedWidth = "expanded_width"
+        case sidebarMinWidth = "sidebar_min_width"
+        case sidebarWidth = "sidebar_width"
+        case contentWidth = "content_width"
+        case inspectorWidth = "inspector_width"
+        case pageWidth = "page_width"
+        case sheetWidth = "sheet_width"
+        case sheetHeight = "sheet_height"
+        case dialogWidth = "dialog_width"
+        case scrimOpacity = "scrim_opacity"
+        case washOpacity = "wash_opacity"
+        case toolbarHeight = "toolbar_height"
+        case searchWidth = "search_width"
+        case amountColumnWidth = "amount_column_width"
+        case markColumnWidth = "mark_column_width"
+        case progressWidth = "progress_width"
+        case progressHeight = "progress_height"
+        case lineHeight = "line_height"
+        case spaceXs = "space_xs"
+        case spaceS = "space_s"
+        case spaceM = "space_m"
+        case spaceL = "space_l"
+        case spaceXl = "space_xl"
+        case spaceXxl = "space_xxl"
+        case pageMargin = "page_margin"
+        case cardCorner = "card_corner"
+        case corner = "corner"
+        case rowHeight = "row_height"
+        case largeTitleHeight = "large_title_height"
+        case titleBelow = "title_below"
+        case sectionGap = "section_gap"
+        case wideButtonHeight = "wide_button_height"
+        case sheetBarHeight = "sheet_bar_height"
+        case dropdownWidth = "dropdown_width"
+        case dropdownHeight = "dropdown_height"
+        case artRow = "art_row"
+        case artShelf = "art_shelf"
+        case artHeader = "art_header"
+        case tileSide = "tile_side"
+        case sparklineWidth = "sparkline_width"
+        case sparklineHeight = "sparkline_height"
+        case codeSide = "code_side"
+        case actionsWidth = "actions_width"
+        case typeLargeTitle = "type_large_title"
+        case typeTitle = "type_title"
+        case typeHeadline = "type_headline"
+        case typeBody = "type_body"
+        case typeSubheadline = "type_subheadline"
+        case typeFootnote = "type_footnote"
+        case typeCaption = "type_caption"
+        case typeFigure = "type_figure"
+        case typeMono = "type_mono"
+        case pointerSpaceXxs = "pointer_space_xxs"
+        case pointerSpaceS = "pointer_space_s"
+        case pointerSpaceM = "pointer_space_m"
+        case pointerSpaceL = "pointer_space_l"
+        case pointerSpaceXl = "pointer_space_xl"
+        case hairlineWidth = "hairline_width"
+        case focusWidth = "focus_width"
+        case controlCorner = "control_corner"
+        case typeCaption2 = "type_caption2"
+        case typeRow = "type_row"
+        case typeSheetTitle = "type_sheet_title"
+        case panelCorner = "panel_corner"
+        case insetCorner = "inset_corner"
+        case hairlineCorner = "hairline_corner"
+        case largeCorner = "large_corner"
+        case handleRadius = "handle_radius"
+        case rowGlyphSize = "row_glyph_size"
+        case dotSize = "dot_size"
+        case caretHeight = "caret_height"
+        case shadowBlur = "shadow_blur"
+        case toastMaxWidth = "toast_max_width"
+        case windowTopInset = "window_top_inset"
+        case typeHero = "type_hero"
+        case quoteBarWidth = "quote_bar_width"
+        case listMarkWidth = "list_mark_width"
+        case writingRuleHeight = "writing_rule_height"
+        case heroTallest = "hero_tallest"
+        case heroColumn = "hero_column"
+        case clockWidth = "clock_width"
+        case commandWidth = "command_width"
+        case commandListHeight = "command_list_height"
+        case commandInputHeight = "command_input_height"
+        case commandHeadingHeight = "command_heading_height"
+        case commandRowHeight = "command_row_height"
+        case commandEmptyHeight = "command_empty_height"
+        case barGlyphSize = "bar_glyph_size"
+        case barButtonSize = "bar_button_size"
+        case meterColumnWidth = "meter_column_width"
+        case edgeFade = "edge_fade"
+        case tileFigureSize = "tile_figure_size"
+        case swipeFar = "swipe_far"
+        case swipeStretch = "swipe_stretch"
+        case swipeLine = "swipe_line"
+        case glyphSize = "glyph_size"
+        case accountSize = "account_size"
+        case compactSheetWidth = "compact_sheet_width"
+        case sheetHeaderHeight = "sheet_header_height"
+        case menuMinWidth = "menu_min_width"
+        case menuMaxWidth = "menu_max_width"
+        case scrollbarWidth = "scrollbar_width"
+        case keysWidth = "keys_width"
+        case compactArt = "compact_art"
+        case dialogPadding = "dialog_padding"
+        case dialogCorner = "dialog_corner"
+        case searchHeight = "search_height"
+        case dragThreshold = "drag_threshold"
+        case pickerMinWidth = "picker_min_width"
+        case pickerMaxWidth = "picker_max_width"
+        case pickerMaxHeight = "picker_max_height"
+        case writingMeasure = "writing_measure"
+        case typeWriting = "type_writing"
+        case typeLineTitle = "type_line_title"
+        case quietOpacity = "quiet_opacity"
+        case hoverOpacity = "hover_opacity"
+        case pressOpacity = "press_opacity"
+    }
+
+    /// The theme's own (ui/theme.toml).
+    public static let own = LayoutTheme(
+        compactWidth: 600.0,
+        expandedWidth: 840.0,
+        sidebarMinWidth: 1200.0,
+        sidebarWidth: 200.0,
+        contentWidth: 360.0,
+        inspectorWidth: 300.0,
+        pageWidth: 960.0,
+        sheetWidth: 520.0,
+        sheetHeight: 560.0,
+        dialogWidth: 420.0,
+        scrimOpacity: 0.32,
+        washOpacity: 0.16,
+        toolbarHeight: 52.0,
+        searchWidth: 320.0,
+        amountColumnWidth: 112.0,
+        markColumnWidth: 28.0,
+        progressWidth: 220.0,
+        progressHeight: 4.0,
+        lineHeight: 1.3,
+        spaceXs: 4.0,
+        spaceS: 8.0,
+        spaceM: 12.0,
+        spaceL: 16.0,
+        spaceXl: 24.0,
+        spaceXxl: 32.0,
+        pageMargin: 16.0,
+        cardCorner: 20.0,
+        corner: 8.0,
+        rowHeight: 44.0,
+        largeTitleHeight: 52.0,
+        titleBelow: 8.0,
+        sectionGap: 24.0,
+        wideButtonHeight: 50.0,
+        sheetBarHeight: 56.0,
+        dropdownWidth: 320.0,
+        dropdownHeight: 360.0,
+        artRow: 48.0,
+        artShelf: 148.0,
+        artHeader: 132.0,
+        tileSide: 32.0,
+        sparklineWidth: 140.0,
+        sparklineHeight: 34.0,
+        codeSide: 220.0,
+        actionsWidth: 360.0,
+        typeLargeTitle: 28.0,
+        typeTitle: 20.0,
+        typeHeadline: 15.0,
+        typeBody: 13.0,
+        typeSubheadline: 12.0,
+        typeFootnote: 12.0,
+        typeCaption: 11.0,
+        typeFigure: 28.0,
+        typeMono: 12.0,
+        pointerSpaceXxs: 2.0,
+        pointerSpaceS: 6.0,
+        pointerSpaceM: 10.0,
+        pointerSpaceL: 14.0,
+        pointerSpaceXl: 18.0,
+        hairlineWidth: 1.0,
+        focusWidth: 2.0,
+        controlCorner: 6.0,
+        typeCaption2: 10.0,
+        typeRow: 14.0,
+        typeSheetTitle: 18.0,
+        panelCorner: 10.0,
+        insetCorner: 4.0,
+        hairlineCorner: 2.0,
+        largeCorner: 16.0,
+        handleRadius: 7.0,
+        rowGlyphSize: 16.0,
+        dotSize: 8.0,
+        caretHeight: 16.0,
+        shadowBlur: 12.0,
+        toastMaxWidth: 560.0,
+        windowTopInset: 48.0,
+        typeHero: 40.0,
+        quoteBarWidth: 3.0,
+        listMarkWidth: 22.0,
+        writingRuleHeight: 20.0,
+        heroTallest: 486.0,
+        heroColumn: 280.0,
+        clockWidth: 48.0,
+        commandWidth: 512.0,
+        commandListHeight: 300.0,
+        commandInputHeight: 48.0,
+        commandHeadingHeight: 28.0,
+        commandRowHeight: 34.0,
+        commandEmptyHeight: 68.0,
+        barGlyphSize: 17.0,
+        barButtonSize: 30.0,
+        meterColumnWidth: 96.0,
+        edgeFade: 28.0,
+        tileFigureSize: 22.0,
+        swipeFar: 160.0,
+        swipeStretch: 180.0,
+        swipeLine: 40.0,
+        glyphSize: 15.0,
+        accountSize: 28.0,
+        compactSheetWidth: 384.0,
+        sheetHeaderHeight: 48.0,
+        menuMinWidth: 198.0,
+        menuMaxWidth: 420.0,
+        scrollbarWidth: 10.0,
+        keysWidth: 56.0,
+        compactArt: 28.0,
+        dialogPadding: 20.0,
+        dialogCorner: 12.0,
+        searchHeight: 34.0,
+        dragThreshold: 4.0,
+        pickerMinWidth: 180.0,
+        pickerMaxWidth: 340.0,
+        pickerMaxHeight: 420.0,
+        writingMeasure: 680.0,
+        typeWriting: 15.0,
+        typeLineTitle: 22.0,
+        quietOpacity: 0.65,
+        hoverOpacity: 0.05,
+        pressOpacity: 0.1
+    )
+}
+#endif

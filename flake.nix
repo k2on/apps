@@ -765,7 +765,16 @@
               '';
             });
           arkui-kotlin-shots = arkuiKotlin { module = "shots"; dir = "ui/kotlin/shots"; };
-          arkui-kotlin = arkuiKotlin { module = "arkui"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots; };
+          arkui-kotlin = arkuiKotlin { module = "arkui"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots; extraSrc = [ "ui/kotlin/static" ]; };
+          # ArkUI built with the dynamic theme (ui/kotlin/dynamic, ui/docs/theme.md),
+          # linked into an app that takes it in place of `arkui-kotlin`; no other
+          # app's build has it.
+          arkui-kotlin-dynamic = arkuiKotlin {
+            module = "arkui"; pname = "arkui-kotlin-dynamic"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots;
+            extraSrc = [ "ui/kotlin/dynamic" ]; flags = [ "-ParkuiTheme=dynamic" ];
+          };
+          # The ArkUI an app links: the dynamic theme's if it takes it.
+          arkuiKotlinOf = name: if arkApp.dynamicTheme (arkApp.read name) then arkui-kotlin-dynamic else arkui-kotlin;
           # **The shared app library, compiled once** (ui/kotlin/app, the
           # gradle project's `:app`): what every Ark app is underneath its
           # screens (ui/docs/app.md, "The App Library"), its classes
@@ -898,7 +907,7 @@
           harken = androidApp {
             name = "harken";
             ark = arkOf.harken;
-            flags = [ "-ParkLib=${harken-android-lib}" "-ParkuiLib=${arkui-kotlin}" "-ParkAppLib=${ark-app-android}" ];
+            flags = [ "-ParkLib=${harken-android-lib}" "-ParkuiLib=${arkuiKotlinOf "harken"}" "-ParkAppLib=${ark-app-android}" ];
             shared = [ "modules" ];
           };
           harken-apk = harken.apk;
@@ -910,7 +919,7 @@
           money = androidApp {
             name = "money";
             ark = arkOf.money;
-            flags = [ "-ParkLib=${money-android-lib}" "-ParkuiLib=${arkui-kotlin}" "-ParkAppLib=${ark-app-android}" ];
+            flags = [ "-ParkLib=${money-android-lib}" "-ParkuiLib=${arkuiKotlinOf "money"}" "-ParkAppLib=${ark-app-android}" ];
             # The device modules money lists (money/app.toml), whose kotlin/
             # its generated build.gradle.kts compiles in: each implements an
             # interface UniFFI writes into money's own bindings. ArkUI is
@@ -1450,7 +1459,7 @@
           # same name (ArkUICore's `Found`, SwiftUI's), and the aliases, its
           # own again (public, as the types were: an app may say one in a public
           # member), keep every such name meaning what it did.
-          swiftModule = { name, module, kind, src, sources, deps ? [ ], headers ? null, aliases ? false }:
+          swiftModule = { name, module, kind, src, sources, deps ? [ ], headers ? null, aliases ? false, defines ? [ ] }:
             let
               p = {
                 simulator = { sdk = "iphonesimulator"; triple = "arm64-apple-ios26.0-simulator"; };
@@ -1481,7 +1490,7 @@
                   -O -whole-module-optimization -num-threads "''${NIX_BUILD_CORES:-1}" \
                   -parse-as-library -Xfrontend -no-serialize-debugging-options \
                   -module-cache-path "$TMPDIR/module-cache" \
-                  -module-name ${module} \
+                  -module-name ${module} ${lib.concatMapStrings (d: "-D ${d} ") defines}\
                   ${lib.concatMapStrings (d: "-I ${d}/modules ") deps}${lib.optionalString (headers != null) "-I ${headers} "}\
                   -emit-module -emit-module-path out/modules/${module}.swiftmodule \
                   -emit-library -static -o out/lib/lib${module}.a \
@@ -1515,19 +1524,29 @@
           # xcodebuild, so each is compiled once a run, not once an app; an
           # edit to ArkUI's views leaves ArkUICore as it was, and an edit to
           # an app rebuilds that app alone.
-          arkuiSwiftCore = kind: swiftModule {
-            name = "arkui-swift-core"; module = "ArkUICore"; inherit kind;
+          #
+          # `dynamic`: built with the dynamic theme (`ARK_DYNAMIC_THEME`,
+          # ui/docs/theme.md), for an app that takes it alone; every other
+          # app links the static theme's, whose tokens are `static let`s.
+          arkuiSwiftCoreOf = dynamic: kind: swiftModule {
+            name = "arkui-swift-core${lib.optionalString dynamic "-dynamic"}"; module = "ArkUICore"; inherit kind;
             src = only [ "ui/swift/Sources/ArkUICore" ];
             sources = "ui/swift/Sources/ArkUICore/*.swift";
+            defines = lib.optional dynamic "ARK_DYNAMIC_THEME";
           };
-          arkuiSwiftUi = kind: swiftModule {
-            name = "arkui-swift-ui"; module = "ArkUI"; inherit kind;
+          arkuiSwiftUiOf = dynamic: kind: swiftModule {
+            name = "arkui-swift-ui${lib.optionalString dynamic "-dynamic"}"; module = "ArkUI"; inherit kind;
             src = only [ "ui/swift/Sources/ArkUI" ];
             sources = "ui/swift/Sources/ArkUI/*.swift";
-            deps = [ (arkuiSwiftCore kind) ];
+            deps = [ (arkuiSwiftCoreOf dynamic kind) ];
+            defines = lib.optional dynamic "ARK_DYNAMIC_THEME";
           };
-          # Both: what every app of the platform links.
-          arkuiSwift = kind: [ (arkuiSwiftCore kind) (arkuiSwiftUi kind) ];
+          arkuiSwiftCore = arkuiSwiftCoreOf false;
+          arkuiSwiftUi = arkuiSwiftUiOf false;
+          # Both: what an app of the platform links, the dynamic theme's for
+          # one that takes it (`arkApp.dynamicTheme`).
+          arkuiSwiftOf = dynamic: kind: [ (arkuiSwiftCoreOf dynamic kind) (arkuiSwiftUiOf dynamic kind) ];
+          arkuiSwift = arkuiSwiftOf false;
           arkui-swift-simulator = arkuiSwiftUi "simulator";
           arkui-swift-archive = arkuiSwiftUi "archive";
           arkui-swift-macos = arkuiSwiftUi "macos";
@@ -1546,6 +1565,9 @@
           iosApp = { name, App, ffi, framework, kind, ark ? null, shared ? [ ] }:
             let
               bundle = "${bundlePrefix}.${name}";
+              # ArkUI as this app links it: built with the dynamic theme if
+              # it takes it (ui/docs/theme.md).
+              arkui = arkuiSwiftOf (ark != null && arkApp.dynamicTheme ark.a) kind;
               # Only the slice it links: the simulator's for the screenshots'
               # app, the phone's for the archive.
               target = { simulator = "aarch64-apple-ios-sim"; archive = "aarch64-apple-ios"; macos = "aarch64-apple-darwin"; }.${kind};
@@ -1584,7 +1606,7 @@
                 # its own (ark-camera's) draws it in ArkUI's parts and
                 # springs. Only there, so an edit to ArkUI rebuilds no module
                 # that does not draw with it.
-                deps = [ bindings ] ++ lib.optionals (swiftImportsArkUI "modules/${m}/swift") (arkuiSwift kind);
+                deps = [ bindings ] ++ lib.optionals (swiftImportsArkUI "modules/${m}/swift") arkui;
               }) (lib.filter (m: builtins.pathExists (./modules + "/${m}/swift")) (map (m: m.name) (arkApp.modulesOf ark.a))));
               # The app library (ui/swift's ArkApp: ui/docs/app.md, "The App
               # Library"), over the app's own bindings and ArkUI, so a module
@@ -1594,12 +1616,12 @@
                   name = "${name}-ios-ark-app"; module = "ArkApp"; inherit kind headers;
                   src = only [ "ui/swift/Sources/ArkApp" ];
                   sources = "ui/swift/Sources/ArkApp/*.swift";
-                  deps = [ bindings ] ++ arkuiSwift kind;
+                  deps = [ bindings ] ++ arkui;
                 })
               ];
               # What the app links prebuilt: ArkUI (`arkuiSwift`), and an Ark
               # app's bindings, modules and the app library.
-              linked = arkuiSwift kind ++ lib.optionals (ark != null) ([ bindings ] ++ deviceModules ++ arkAppModule);
+              linked = arkui ++ lib.optionals (ark != null) ([ bindings ] ++ deviceModules ++ arkAppModule);
               # `shared`: the repository's directories a non-Ark app
               # compiles into itself (harken's media player's Swift).
               modules = lib.optionals (ark != null) [ "${name}/modules" ] ++ shared;
@@ -2071,7 +2093,7 @@
             money-apk-deps = money.deps;
             # ArkUI's Kotlin, each library once (`arkuiKotlin`), and
             # `nix run .#arkui-kotlin-deps` re-recording its Maven graph.
-            inherit arkui-kotlin arkui-kotlin-shots ark-app-android;
+            inherit arkui-kotlin arkui-kotlin-dynamic arkui-kotlin-shots ark-app-android;
             arkui-kotlin-deps = arkui-kotlin.mitmCache.updateScript;
             # The workflow builds these first and keeps them as gc roots.
             inherit aapt2;

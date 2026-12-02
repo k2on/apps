@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
@@ -78,7 +79,7 @@ private class TableFrame(val columns: List<DataColumn>, val compact: Boolean)
 private val LocalTable = compositionLocalOf { TableFrame(emptyList(), true) }
 
 /** The gutter a row's dot sits in. */
-private val GUTTER = Space.s
+private val GUTTER: Dp get() = Space.s
 
 @Composable
 private fun RowScope.framed(c: DataColumn, content: @Composable () -> Unit) {

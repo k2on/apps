@@ -75,16 +75,16 @@ import kotlinx.coroutines.launch
 
 public object PinnedBar {
     /** How tall the bar is below the status bar: what a list under it is padded by at its top. */
-    public val HEIGHT: Dp = LayoutTokens.SHEET_BAR_HEIGHT.dp
+    public val HEIGHT: Dp get() = LayoutTokens.SHEET_BAR_HEIGHT.dp
 
     /** The side of the header's art in the bar. */
-    public val ART: Dp = LayoutTokens.ACCOUNT_SIZE.dp
+    public val ART: Dp get() = LayoutTokens.ACCOUNT_SIZE.dp
 
     /** The corners of a square cover at [ART]; a face is round. */
     public val CORNER: Dp = Space.xs
 
     /** How far the copy rises as it comes in: ui/theme.toml's `rise`. */
-    public val RISE: Dp = MotionTokens.RISE.dp
+    public val RISE: Dp get() = MotionTokens.RISE.dp
 
     /** How far the soft edge under the bar runs into the list. */
     public val EDGE: Dp = Space.l
