@@ -86,16 +86,16 @@ import kotlinx.coroutines.launch
 private const val LIFT_SCALE = 0.02f
 
 /** How far its shadow falls once lifted. */
-private val LIFT_SHADOW = 8.dp
+private val LIFT_SHADOW = Space.s
 
 /** How long an order dragged into is drawn ahead of the app's saying so. */
 private const val PENDING_MS = 2000L
 
 /** How near the list's edge a held row scrolls it. */
-private val EDGE = 56.dp
+private val EDGE = LayoutTokens.SHEET_BAR_HEIGHT.dp
 
 /** How far the list scrolls in a frame with the row held at its very edge. */
-private val EDGE_SPEED = 12.dp
+private val EDGE_SPEED = Space.m
 
 /** How the rows that make way move: arkui's spring for where a thing is. */
 private val PLACEMENT: FiniteAnimationSpec<IntOffset> = Springs.slide()

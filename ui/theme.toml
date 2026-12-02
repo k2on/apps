@@ -275,6 +275,9 @@ enter-scale = 0.95
 rubber-band = 0.55
 # A row held to be dragged into another order: how large it lifts.
 lift = 1.02
+# How far open a dialog is when the page under it is all the way dimmed:
+# the dimming leads, as shadcn/ui's overlay's 150 ms does its dialog's 200.
+dim-lead = 0.75
 # A photo pinched (`zoom_photo`, on the phones): at most this many times
 # the size it is fitted at, and what a double tap zooms it to. Past either
 # end of a pinch it rubber-bands (`rubber-band`) and settles back on the
@@ -391,6 +394,134 @@ progress-height = 4.0
 line-height = 1.3
 # The desktop's monospaced words: a receipt as it was printed.
 type-mono = 12.0
+# The desktop's and the browser's denser steps between the phones' (a
+# pointer is precise and a window wide: ui/docs/parts.md): what is 4, 8, 12,
+# 16, 24 or 32 there is the phones' `space-*`; these are the steps between.
+pointer-space-xxs = 2.0
+pointer-space-s = 6.0
+pointer-space-m = 10.0
+pointer-space-l = 14.0
+pointer-space-xl = 18.0
+# A focus ring's width.
+focus-width = 2.0
+# A hairline: a divider's, a field's edge, a table's rule.
+hairline-width = 1.0
+# A control's corner on the desktop and in the browser: a button, a field.
+control-corner = 6.0
+# The desktop's smallest words (a count in a badge), a row's title, and a
+# sheet's or dialog's title.
+type-caption2 = 10.0
+type-row = 14.0
+type-sheet-title = 18.0
+# The desktop's and the browser's own measures (ui/docs/parts.md).
+# The desktop's hero banner at its tallest.
+hero-tallest = 486.0
+# The desktop's hero banner's column of words.
+hero-column = 280.0
+# A clock's column: a track's length, a scrubber's time.
+clock-width = 48.0
+# The command box, as wide as it is.
+command-width = 512.0
+# The command box's list, at its tallest before it scrolls.
+command-list-height = 300.0
+# The command box's field.
+command-input-height = 48.0
+# A heading among the command box's rows.
+command-heading-height = 28.0
+# A row of the command box.
+command-row-height = 34.0
+# The command box with nothing found.
+command-empty-height = 68.0
+# A toolbar's glyph on the desktop.
+bar-glyph-size = 17.0
+# A toolbar's button on the desktop.
+bar-button-size = 30.0
+# A goal's bar's column beside a row's figures on the desktop.
+meter-column-width = 96.0
+# How far a scrolled edge fades on the desktop.
+edge-fade = 28.0
+# A figure on a tile on the desktop.
+tile-figure-size = 22.0
+# How far a row is swiped to do what it offers, on the desktop.
+swipe-far = 160.0
+# How far a swipe stretches past its action before it holds.
+swipe-stretch = 180.0
+# How far a two-finger swipe goes back a page.
+swipe-line = 40.0
+# A glyph beside words on the desktop.
+glyph-size = 15.0
+# The account's face in a toolbar.
+account-size = 28.0
+# A sheet along a narrow window's foot, at its widest.
+compact-sheet-width = 384.0
+# A sheet's header: its grabber, its title and their gaps.
+sheet-header-height = 48.0
+# A menu at its narrowest.
+menu-min-width = 198.0
+# A menu at its widest.
+menu-max-width = 420.0
+# A scrollbar on the desktop.
+scrollbar-width = 10.0
+# The keys' column of the panel of what a key does next.
+keys-width = 56.0
+# The now-playing bar's cover on a narrow window.
+compact-art = 28.0
+# A dialog's inset on the desktop.
+dialog-padding = 20.0
+# A dialog's corner on the desktop.
+dialog-corner = 12.0
+# A search field on the desktop.
+search-height = 34.0
+# How far a row moves before a drag starts.
+drag-threshold = 4.0
+# A picker's list at its narrowest.
+picker-min-width = 180.0
+# A picker's list at its widest.
+picker-max-width = 340.0
+# A picker's list at its tallest before it scrolls.
+picker-max-height = 420.0
+# Long-form writing's column at its widest.
+writing-measure = 680.0
+# Long-form writing's words on the desktop.
+type-writing = 15.0
+# A line chart's title figure on the desktop.
+type-line-title = 22.0
+# How much of the words' colour quiet words are on the desktop.
+quiet-opacity = 0.65
+# The words' colour behind what the pointer is over.
+hover-opacity = 0.05
+# The words' colour behind what is held down.
+press-opacity = 0.1
+# A panel's corner on the desktop: a menu, a keys panel, a figure's card.
+panel-corner = 10.0
+# A small thing's corner on the desktop: a bar, a code block.
+inset-corner = 4.0
+# A hairline thing's corner: a slider's rail, a focus ring's.
+hairline-corner = 2.0
+# A toast's corner, a capsule group's.
+large-corner = 16.0
+# A slider's handle.
+handle-radius = 7.0
+# A glyph at a row's start on the desktop.
+row-glyph-size = 16.0
+# A dot: a legend's swatch, a row's unread mark.
+dot-size = 8.0
+# A text caret.
+caret-height = 16.0
+# How soft a raised thing's shadow is: a toast, a dragged row.
+shadow-blur = 12.0
+# A toast at its widest.
+toast-max-width = 560.0
+# From a window's top to its first words where nothing sits above them.
+window-top-inset = 48.0
+# A hero banner's name on the desktop.
+type-hero = 40.0
+# A quote's bar in long-form writing.
+quote-bar-width = 3.0
+# A list's mark in long-form writing.
+list-mark-width = 22.0
+# A rule's room in long-form writing.
+writing-rule-height = 20.0
 # A page's rhythm on a phone and a tablet, the same on both (dp on
 # Android, pt on Apple's; the desktop keeps its own denser measures,
 # ui/docs/parts.md): the steps every gap and inset is one of, and the

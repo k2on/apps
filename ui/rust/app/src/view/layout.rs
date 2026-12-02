@@ -98,6 +98,8 @@ pub enum Measure {
     Sparkline,
     /// `code-side`: a code to scan.
     Code,
+    /// `progress-width`: a goal's bar beside a row's figures.
+    Progress,
 }
 
 impl Measure {
@@ -112,6 +114,7 @@ impl Measure {
             Measure::AmountColumn => "amountColumn",
             Measure::Sparkline => "sparkline",
             Measure::Code => "code",
+            Measure::Progress => "progress",
         }
     }
 
@@ -126,6 +129,7 @@ impl Measure {
             Measure::AmountColumn => "amount-column-width",
             Measure::Sparkline => "sparkline-width",
             Measure::Code => "code-side",
+            Measure::Progress => "progress-width",
         }
     }
 }

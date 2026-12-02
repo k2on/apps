@@ -29,7 +29,7 @@ public object ArkGlyphs {
      * or filled too, which reads better solid at a thumb's size.
      */
     public fun glyph(name: String, vararg paths: String, filled: Boolean = false): ImageVector {
-        val b = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+        val b = ImageVector.Builder(name, Space.xl, Space.xl, 24f, 24f)
         for (d in paths) {
             b.addPath(
                 pathData = PathParser().parsePathString(d).toNodes(),

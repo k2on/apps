@@ -78,7 +78,7 @@ private class TableFrame(val columns: List<DataColumn>, val compact: Boolean)
 private val LocalTable = compositionLocalOf { TableFrame(emptyList(), true) }
 
 /** The gutter a row's dot sits in. */
-private val GUTTER = 8.dp
+private val GUTTER = Space.s
 
 @Composable
 private fun RowScope.framed(c: DataColumn, content: @Composable () -> Unit) {

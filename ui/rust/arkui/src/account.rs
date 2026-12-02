@@ -31,7 +31,7 @@ use crate::{art, glyphs, icon, panel};
 /// How tall the account button is — and as wide: a circle. Declared,
 /// because the menu is placed before iced lays the button out: a bar
 /// holding it is given this height, and the menu hangs from its bottom.
-pub const HEIGHT: f32 = 28.0;
+pub const HEIGHT: f32 = crate::layout_tokens::ACCOUNT_SIZE;
 
 /// The band at the window's top the face floats in, when it stands
 /// `padding` down: what a page scrolling under it goes soft beneath

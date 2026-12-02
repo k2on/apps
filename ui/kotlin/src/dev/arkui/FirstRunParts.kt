@@ -94,7 +94,7 @@ public fun StatusLine(text: String?, busy: Boolean, problem: String?) {
         if (text != null || busy) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                 if (busy) {
-                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(Space.l), strokeWidth = LayoutTokens.POINTER_SPACE_XXS.dp)
                     if (text != null) Spacer(Modifier.width(Space.s))
                 }
                 if (text != null) {

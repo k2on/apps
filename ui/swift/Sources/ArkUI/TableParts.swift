@@ -198,7 +198,7 @@ public struct DataTableRow: View {
             // row's; the dot in the inset before them (Android's too).
             HStack(spacing: Space.xs) {
                 dot.padding(.leading, -(DataCell.gutter + Space.xs))
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: CGFloat(LayoutTokens.pointerSpaceXxs)) {
                     ForEach(slotted(.title), id: \.self) { i in at(i).font(.body.weight(marked ? .semibold : .regular)) }
                     HStack(spacing: Space.xs) {
                         ForEach(slotted(.subtitle), id: \.self) { i in at(i) }
@@ -206,7 +206,7 @@ public struct DataTableRow: View {
                     .font(.caption)
                 }
                 Spacer(minLength: Space.s)
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: CGFloat(LayoutTokens.pointerSpaceXxs)) {
                     ForEach(slotted(.trailing), id: \.self) { i in at(i).monospacedDigit() }
                     HStack(spacing: Space.xs) {
                         ForEach(slotted(.trailingSub), id: \.self) { i in at(i) }

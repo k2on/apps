@@ -109,4 +109,134 @@ public object LayoutTokens {
     public const val TYPE_FIGURE: Float = 28.0f
     /** The desktop's monospaced words: a receipt as it was printed. */
     public const val TYPE_MONO: Float = 12.0f
+    /** The desktop's and the browser's least step: a line from the next. */
+    public const val POINTER_SPACE_XXS: Float = 2.0f
+    /** The desktop's step between space-xs and space-s: a control's inset. */
+    public const val POINTER_SPACE_S: Float = 6.0f
+    /** The desktop's step between space-s and space-m: a row's inset. */
+    public const val POINTER_SPACE_M: Float = 10.0f
+    /** The desktop's step between space-m and space-l: a card's inset. */
+    public const val POINTER_SPACE_L: Float = 14.0f
+    /** The desktop's step between space-l and space-xl: a summary's figures apart. */
+    public const val POINTER_SPACE_XL: Float = 18.0f
+    /** A hairline: a divider, a field's edge, a table's rule. */
+    public const val HAIRLINE_WIDTH: Float = 1.0f
+    /** A focus ring's width. */
+    public const val FOCUS_WIDTH: Float = 2.0f
+    /** A control's corner on the desktop and in the browser: a button, a field. */
+    public const val CONTROL_CORNER: Float = 6.0f
+    /** The desktop's smallest words: a count in a badge. */
+    public const val TYPE_CAPTION2: Float = 10.0f
+    /** The desktop's row title. */
+    public const val TYPE_ROW: Float = 14.0f
+    /** The desktop's sheet or dialog title. */
+    public const val TYPE_SHEET_TITLE: Float = 18.0f
+    /** A panel's corner on the desktop: a menu, a keys panel, a figure's card. */
+    public const val PANEL_CORNER: Float = 10.0f
+    /** A small thing's corner on the desktop: a bar, a code block. */
+    public const val INSET_CORNER: Float = 4.0f
+    /** A hairline thing's corner: a slider's rail, a focus ring's. */
+    public const val HAIRLINE_CORNER: Float = 2.0f
+    /** A toast's corner, a capsule group's. */
+    public const val LARGE_CORNER: Float = 16.0f
+    /** A slider's handle. */
+    public const val HANDLE_RADIUS: Float = 7.0f
+    /** A glyph at a row's start on the desktop. */
+    public const val ROW_GLYPH_SIZE: Float = 16.0f
+    /** A dot: a legend's swatch, a row's unread mark. */
+    public const val DOT_SIZE: Float = 8.0f
+    /** A text caret. */
+    public const val CARET_HEIGHT: Float = 16.0f
+    /** How soft a raised thing's shadow is: a toast, a dragged row. */
+    public const val SHADOW_BLUR: Float = 12.0f
+    /** A toast at its widest. */
+    public const val TOAST_MAX_WIDTH: Float = 560.0f
+    /** From a window's top to its first words where nothing sits above them. */
+    public const val WINDOW_TOP_INSET: Float = 48.0f
+    /** A hero banner's name on the desktop. */
+    public const val TYPE_HERO: Float = 40.0f
+    /** A quote's bar in long-form writing. */
+    public const val QUOTE_BAR_WIDTH: Float = 3.0f
+    /** A list's mark in long-form writing. */
+    public const val LIST_MARK_WIDTH: Float = 22.0f
+    /** A rule's room in long-form writing. */
+    public const val WRITING_RULE_HEIGHT: Float = 20.0f
+    /** The desktop's hero banner at its tallest. */
+    public const val HERO_TALLEST: Float = 486.0f
+    /** The desktop's hero banner's column of words. */
+    public const val HERO_COLUMN: Float = 280.0f
+    /** A clock's column: a track's length, a scrubber's time. */
+    public const val CLOCK_WIDTH: Float = 48.0f
+    /** The command box, as wide as it is. */
+    public const val COMMAND_WIDTH: Float = 512.0f
+    /** The command box's list, at its tallest before it scrolls. */
+    public const val COMMAND_LIST_HEIGHT: Float = 300.0f
+    /** The command box's field. */
+    public const val COMMAND_INPUT_HEIGHT: Float = 48.0f
+    /** A heading among the command box's rows. */
+    public const val COMMAND_HEADING_HEIGHT: Float = 28.0f
+    /** A row of the command box. */
+    public const val COMMAND_ROW_HEIGHT: Float = 34.0f
+    /** The command box with nothing found. */
+    public const val COMMAND_EMPTY_HEIGHT: Float = 68.0f
+    /** A toolbar's glyph on the desktop. */
+    public const val BAR_GLYPH_SIZE: Float = 17.0f
+    /** A toolbar's button on the desktop. */
+    public const val BAR_BUTTON_SIZE: Float = 30.0f
+    /** A goal's bar's column beside a row's figures on the desktop. */
+    public const val METER_COLUMN_WIDTH: Float = 96.0f
+    /** How far a scrolled edge fades on the desktop. */
+    public const val EDGE_FADE: Float = 28.0f
+    /** A figure on a tile on the desktop. */
+    public const val TILE_FIGURE_SIZE: Float = 22.0f
+    /** How far a row is swiped to do what it offers, on the desktop. */
+    public const val SWIPE_FAR: Float = 160.0f
+    /** How far a swipe stretches past its action before it holds. */
+    public const val SWIPE_STRETCH: Float = 180.0f
+    /** How far a two-finger swipe goes back a page. */
+    public const val SWIPE_LINE: Float = 40.0f
+    /** A glyph beside words on the desktop. */
+    public const val GLYPH_SIZE: Float = 15.0f
+    /** The account's face in a toolbar. */
+    public const val ACCOUNT_SIZE: Float = 28.0f
+    /** A sheet along a narrow window's foot, at its widest. */
+    public const val COMPACT_SHEET_WIDTH: Float = 384.0f
+    /** A sheet's header: its grabber, its title and their gaps. */
+    public const val SHEET_HEADER_HEIGHT: Float = 48.0f
+    /** A menu at its narrowest. */
+    public const val MENU_MIN_WIDTH: Float = 198.0f
+    /** A menu at its widest. */
+    public const val MENU_MAX_WIDTH: Float = 420.0f
+    /** A scrollbar on the desktop. */
+    public const val SCROLLBAR_WIDTH: Float = 10.0f
+    /** The keys' column of the panel of what a key does next. */
+    public const val KEYS_WIDTH: Float = 56.0f
+    /** The now-playing bar's cover on a narrow window. */
+    public const val COMPACT_ART: Float = 28.0f
+    /** A dialog's inset on the desktop. */
+    public const val DIALOG_PADDING: Float = 20.0f
+    /** A dialog's corner on the desktop. */
+    public const val DIALOG_CORNER: Float = 12.0f
+    /** A search field on the desktop. */
+    public const val SEARCH_HEIGHT: Float = 34.0f
+    /** How far a row moves before a drag starts. */
+    public const val DRAG_THRESHOLD: Float = 4.0f
+    /** A picker's list at its narrowest. */
+    public const val PICKER_MIN_WIDTH: Float = 180.0f
+    /** A picker's list at its widest. */
+    public const val PICKER_MAX_WIDTH: Float = 340.0f
+    /** A picker's list at its tallest before it scrolls. */
+    public const val PICKER_MAX_HEIGHT: Float = 420.0f
+    /** Long-form writing's column at its widest. */
+    public const val WRITING_MEASURE: Float = 680.0f
+    /** Long-form writing's words on the desktop. */
+    public const val TYPE_WRITING: Float = 15.0f
+    /** A line chart's title figure on the desktop. */
+    public const val TYPE_LINE_TITLE: Float = 22.0f
+    /** How much of the words' colour quiet words are on the desktop. */
+    public const val QUIET_OPACITY: Float = 0.65f
+    /** The words' colour behind what the pointer is over. */
+    public const val HOVER_OPACITY: Float = 0.05f
+    /** The words' colour behind what is held down. */
+    public const val PRESS_OPACITY: Float = 0.1f
 }

@@ -22,8 +22,8 @@ use crate::{icon, style, vim};
 /// second line drew over its neighbour. The minimum is that old width, so
 /// nothing narrows; the maximum is what stops one long title making a menu
 /// the width of the window.
-pub const MIN_WIDTH: f32 = 198.0;
-pub const MAX_WIDTH: f32 = 420.0;
+pub const MIN_WIDTH: f32 = crate::layout_tokens::MENU_MIN_WIDTH;
+pub const MAX_WIDTH: f32 = crate::layout_tokens::MENU_MAX_WIDTH;
 
 /// How far a submenu laps over the menu it hangs off: **exactly the parent's
 /// own padding, so the lit row inside it touches the submenu's edge.**

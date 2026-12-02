@@ -308,7 +308,7 @@ struct AccessoryFull<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: onClose) { Image(systemName: "chevron.down").frame(width: 24, height: 24) }
+                Button(action: onClose) { Image(systemName: "chevron.down").frame(width: Space.xl, height: Space.xl) }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)
@@ -744,7 +744,7 @@ private struct PaneTab: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
+            VStack(spacing: CGFloat(LayoutTokens.pointerSpaceXxs)) {
                 Image(systemName: ArkGlyphs.sf(glyph)).font(.title3)
                 Text(title).font(.caption).lineLimit(1)
             }

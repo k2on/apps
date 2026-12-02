@@ -29,7 +29,7 @@ use crate::theme::of;
 pub const SPRING: Spring = motion::SMOOTH;
 
 /// The widest it gets: `sm:max-w-sm`, 24 rem.
-pub const MAX_WIDTH: f32 = 384.0;
+pub const MAX_WIDTH: f32 = crate::layout_tokens::COMPACT_SHEET_WIDTH;
 
 /// Its padding, and the room between its header and its body: `p-4`,
 /// `gap-4`. The padding is on the top and the sides only: the body runs
@@ -37,13 +37,13 @@ pub const MAX_WIDTH: f32 = 384.0;
 /// rather than stopping a padding short of the edge with its last row cut
 /// off there. A body that scrolls carries the padding under its last row
 /// itself, inside what scrolls, so that row can still be scrolled clear.
-pub const PADDING: f32 = 16.0;
-pub const GAP: f32 = 16.0;
+pub const PADDING: f32 = crate::layout_tokens::SPACE_L;
+pub const GAP: f32 = crate::layout_tokens::SPACE_L;
 
 /// How tall its header is with a line under the title, and without: the
 /// title's line, and the description's.
-pub const HEADER: f32 = 24.0 + 6.0 + 18.0;
-pub const HEADER_ALONE: f32 = 24.0;
+pub const HEADER: f32 = crate::layout_tokens::SHEET_HEADER_HEIGHT;
+pub const HEADER_ALONE: f32 = crate::layout_tokens::SPACE_XL;
 
 /// A sheet coming into view at `now`.
 pub fn shown(now: Instant) -> Shown {
@@ -78,12 +78,18 @@ pub fn view<'a, M: 'a>(
     width: f32,
     open: f32,
 ) -> Element<'a, M> {
-    let mut words = column![text(title).size(16).font(crate::hero::BOLD).height(Length::Fixed(HEADER_ALONE))].spacing(6);
+    let mut words =
+        column![text(title).size(16).font(crate::hero::BOLD).height(Length::Fixed(HEADER_ALONE))].spacing(crate::layout_tokens::POINTER_SPACE_S);
     if let Some(d) = description {
-        words = words.push(text(d).size(13).height(Length::Fixed(18.0)).style(|theme| text::Style {
-            color: Some(of(theme).background.strong.text),
-            ..Default::default()
-        }));
+        words = words.push(
+            text(d)
+                .size(crate::layout_tokens::TYPE_BODY)
+                .height(Length::Fixed(18.0))
+                .style(|theme| text::Style {
+                    color: Some(of(theme).background.strong.text),
+                    ..Default::default()
+                }),
+        );
     }
     let head = row![words, Space::new().width(Length::Fill), close].align_y(Alignment::Start);
     let panel = container(column![head, body].spacing(GAP))

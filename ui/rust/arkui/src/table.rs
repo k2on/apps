@@ -113,15 +113,20 @@ fn in_column<'a, M: 'a>(line: Line<'a>, width: Length) -> Element<'a, M> {
 /// column it heads starts, so a work with four suites reads as four blocks
 /// rather than one list with a repeated column.
 pub fn section<'a, M: 'a>(label: String, indent: f32) -> Element<'a, M> {
-    container(text(label).size(12).wrapping(text::Wrapping::None).style(style::accent))
-        .width(Length::Fill)
-        .padding(Padding {
-            top: 8.0,
-            right: 4.0,
-            bottom: 2.0,
-            left: indent,
-        })
-        .into()
+    container(
+        text(label)
+            .size(crate::layout_tokens::TYPE_FOOTNOTE)
+            .wrapping(text::Wrapping::None)
+            .style(style::accent),
+    )
+    .width(Length::Fill)
+    .padding(Padding {
+        top: 8.0,
+        right: 4.0,
+        bottom: 2.0,
+        left: indent,
+    })
+    .into()
 }
 
 /// The empty [`GUTTER`], as tall as the glyph that would be in it.

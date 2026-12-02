@@ -352,6 +352,7 @@ fn measure(m: Measure) -> f32 {
         Measure::AmountColumn => tokens::AMOUNT_COLUMN_WIDTH,
         Measure::Sparkline => tokens::SPARKLINE_WIDTH,
         Measure::Code => tokens::CODE_SIDE,
+        Measure::Progress => tokens::PROGRESS_WIDTH,
     }
 }
 

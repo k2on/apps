@@ -21,8 +21,8 @@ public struct Square: View {
             // The desktop's note, in its 100-unit box: a head, a stem and a flag.
             let u = size.width / 100
             let ink = GraphicsContext.Shading.color(tint.opacity(0.35))
-            ctx.fill(Path(ellipseIn: CGRect(x: 36 * u, y: 54 * u, width: 16 * u, height: 16 * u)), with: ink)
-            ctx.fill(Path(CGRect(x: 50 * u, y: 26 * u, width: 4 * u, height: 36 * u)), with: ink)
+            ctx.fill(Path(ellipseIn: CGRect(x: 36 * u, y: 54 * u, width: Space.l * u, height: Space.l * u)), with: ink)
+            ctx.fill(Path(CGRect(x: 50 * u, y: 26 * u, width: Space.xs * u, height: 36 * u)), with: ink)
             var flag = Path()
             flag.move(to: CGPoint(x: 50 * u, y: 26 * u))
             flag.addLine(to: CGPoint(x: 68 * u, y: 32 * u))

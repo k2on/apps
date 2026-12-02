@@ -139,7 +139,7 @@ public struct Banner: View {
         }
         .padding(Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .surface(in: RoundedRectangle(cornerRadius: Space.l, style: .continuous))
         .padding(.horizontal, Space.page)
         .padding(.vertical, Space.s)
     }
@@ -190,7 +190,7 @@ public struct Badge: View {
             .monospacedDigit()
             .foregroundStyle(Color.onAccent)
             .padding(.horizontal, 7)
-            .padding(.vertical, 2)
+            .padding(.vertical, CGFloat(LayoutTokens.pointerSpaceXxs))
             .background(Color.accent, in: Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(said)
@@ -318,7 +318,7 @@ public struct Bars: View {
             ForEach(parts) { p in
                 VStack(spacing: Space.xs) {
                     HStack(spacing: Space.s) {
-                        Circle().fill(p.color).frame(width: 10, height: 10)
+                        Circle().fill(p.color).frame(width: CGFloat(LayoutTokens.pointerSpaceM), height: CGFloat(LayoutTokens.pointerSpaceM))
                         Text(p.label).font(.subheadline).lineLimit(1)
                         Spacer(minLength: Space.s)
                         Text(value(p.value)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.quiet)
@@ -427,7 +427,7 @@ public struct Scrubber: View {
 
     public var body: some View {
         let at = dragging ?? min(max(value, 0), 1)
-        VStack(spacing: 2) {
+        VStack(spacing: CGFloat(LayoutTokens.pointerSpaceXxs)) {
             // No handle, as Android's.
             Bar(value: at, fill: Color.accent, enabled: enabled, onValue: { v in
                 dragging = v
@@ -476,7 +476,7 @@ public struct VolumeSlider: View {
 
     public var body: some View {
         HStack(spacing: Space.s) {
-            Button(action: onMute) { Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill").frame(width: 28) }
+            Button(action: onMute) { Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill").frame(width: CGFloat(LayoutTokens.accountSize)) }
                 .foregroundStyle(muted ? Color.quiet : Color.ink)
                 .accessibilityLabel(muted ? "Unmute \(about)" : "Mute \(about)")
             Bar(value: shown, fill: muted ? Color.quiet : Color.accent, onValue: { v in

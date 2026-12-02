@@ -43,7 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** How large the account's face is, at the end of a tab's title, in every app. */
-public val FaceSide: Dp = 32.dp
+public val FaceSide: Dp = Space.xxl
 
 /**
  * Who is signed in, round, [side] across: [picture] (a whole URL, empty for none) once it has

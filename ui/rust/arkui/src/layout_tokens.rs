@@ -108,3 +108,133 @@ pub const TYPE_CAPTION: f32 = 11.0;
 pub const TYPE_FIGURE: f32 = 28.0;
 /// The desktop's monospaced words: a receipt as it was printed.
 pub const TYPE_MONO: f32 = 12.0;
+/// The desktop's and the browser's least step: a line from the next.
+pub const POINTER_SPACE_XXS: f32 = 2.0;
+/// The desktop's step between space-xs and space-s: a control's inset.
+pub const POINTER_SPACE_S: f32 = 6.0;
+/// The desktop's step between space-s and space-m: a row's inset.
+pub const POINTER_SPACE_M: f32 = 10.0;
+/// The desktop's step between space-m and space-l: a card's inset.
+pub const POINTER_SPACE_L: f32 = 14.0;
+/// The desktop's step between space-l and space-xl: a summary's figures apart.
+pub const POINTER_SPACE_XL: f32 = 18.0;
+/// A hairline: a divider, a field's edge, a table's rule.
+pub const HAIRLINE_WIDTH: f32 = 1.0;
+/// A focus ring's width.
+pub const FOCUS_WIDTH: f32 = 2.0;
+/// A control's corner on the desktop and in the browser: a button, a field.
+pub const CONTROL_CORNER: f32 = 6.0;
+/// The desktop's smallest words: a count in a badge.
+pub const TYPE_CAPTION2: f32 = 10.0;
+/// The desktop's row title.
+pub const TYPE_ROW: f32 = 14.0;
+/// The desktop's sheet or dialog title.
+pub const TYPE_SHEET_TITLE: f32 = 18.0;
+/// A panel's corner on the desktop: a menu, a keys panel, a figure's card.
+pub const PANEL_CORNER: f32 = 10.0;
+/// A small thing's corner on the desktop: a bar, a code block.
+pub const INSET_CORNER: f32 = 4.0;
+/// A hairline thing's corner: a slider's rail, a focus ring's.
+pub const HAIRLINE_CORNER: f32 = 2.0;
+/// A toast's corner, a capsule group's.
+pub const LARGE_CORNER: f32 = 16.0;
+/// A slider's handle.
+pub const HANDLE_RADIUS: f32 = 7.0;
+/// A glyph at a row's start on the desktop.
+pub const ROW_GLYPH_SIZE: f32 = 16.0;
+/// A dot: a legend's swatch, a row's unread mark.
+pub const DOT_SIZE: f32 = 8.0;
+/// A text caret.
+pub const CARET_HEIGHT: f32 = 16.0;
+/// How soft a raised thing's shadow is: a toast, a dragged row.
+pub const SHADOW_BLUR: f32 = 12.0;
+/// A toast at its widest.
+pub const TOAST_MAX_WIDTH: f32 = 560.0;
+/// From a window's top to its first words where nothing sits above them.
+pub const WINDOW_TOP_INSET: f32 = 48.0;
+/// A hero banner's name on the desktop.
+pub const TYPE_HERO: f32 = 40.0;
+/// A quote's bar in long-form writing.
+pub const QUOTE_BAR_WIDTH: f32 = 3.0;
+/// A list's mark in long-form writing.
+pub const LIST_MARK_WIDTH: f32 = 22.0;
+/// A rule's room in long-form writing.
+pub const WRITING_RULE_HEIGHT: f32 = 20.0;
+/// The desktop's hero banner at its tallest.
+pub const HERO_TALLEST: f32 = 486.0;
+/// The desktop's hero banner's column of words.
+pub const HERO_COLUMN: f32 = 280.0;
+/// A clock's column: a track's length, a scrubber's time.
+pub const CLOCK_WIDTH: f32 = 48.0;
+/// The command box, as wide as it is.
+pub const COMMAND_WIDTH: f32 = 512.0;
+/// The command box's list, at its tallest before it scrolls.
+pub const COMMAND_LIST_HEIGHT: f32 = 300.0;
+/// The command box's field.
+pub const COMMAND_INPUT_HEIGHT: f32 = 48.0;
+/// A heading among the command box's rows.
+pub const COMMAND_HEADING_HEIGHT: f32 = 28.0;
+/// A row of the command box.
+pub const COMMAND_ROW_HEIGHT: f32 = 34.0;
+/// The command box with nothing found.
+pub const COMMAND_EMPTY_HEIGHT: f32 = 68.0;
+/// A toolbar's glyph on the desktop.
+pub const BAR_GLYPH_SIZE: f32 = 17.0;
+/// A toolbar's button on the desktop.
+pub const BAR_BUTTON_SIZE: f32 = 30.0;
+/// A goal's bar's column beside a row's figures on the desktop.
+pub const METER_COLUMN_WIDTH: f32 = 96.0;
+/// How far a scrolled edge fades on the desktop.
+pub const EDGE_FADE: f32 = 28.0;
+/// A figure on a tile on the desktop.
+pub const TILE_FIGURE_SIZE: f32 = 22.0;
+/// How far a row is swiped to do what it offers, on the desktop.
+pub const SWIPE_FAR: f32 = 160.0;
+/// How far a swipe stretches past its action before it holds.
+pub const SWIPE_STRETCH: f32 = 180.0;
+/// How far a two-finger swipe goes back a page.
+pub const SWIPE_LINE: f32 = 40.0;
+/// A glyph beside words on the desktop.
+pub const GLYPH_SIZE: f32 = 15.0;
+/// The account's face in a toolbar.
+pub const ACCOUNT_SIZE: f32 = 28.0;
+/// A sheet along a narrow window's foot, at its widest.
+pub const COMPACT_SHEET_WIDTH: f32 = 384.0;
+/// A sheet's header: its grabber, its title and their gaps.
+pub const SHEET_HEADER_HEIGHT: f32 = 48.0;
+/// A menu at its narrowest.
+pub const MENU_MIN_WIDTH: f32 = 198.0;
+/// A menu at its widest.
+pub const MENU_MAX_WIDTH: f32 = 420.0;
+/// A scrollbar on the desktop.
+pub const SCROLLBAR_WIDTH: f32 = 10.0;
+/// The keys' column of the panel of what a key does next.
+pub const KEYS_WIDTH: f32 = 56.0;
+/// The now-playing bar's cover on a narrow window.
+pub const COMPACT_ART: f32 = 28.0;
+/// A dialog's inset on the desktop.
+pub const DIALOG_PADDING: f32 = 20.0;
+/// A dialog's corner on the desktop.
+pub const DIALOG_CORNER: f32 = 12.0;
+/// A search field on the desktop.
+pub const SEARCH_HEIGHT: f32 = 34.0;
+/// How far a row moves before a drag starts.
+pub const DRAG_THRESHOLD: f32 = 4.0;
+/// A picker's list at its narrowest.
+pub const PICKER_MIN_WIDTH: f32 = 180.0;
+/// A picker's list at its widest.
+pub const PICKER_MAX_WIDTH: f32 = 340.0;
+/// A picker's list at its tallest before it scrolls.
+pub const PICKER_MAX_HEIGHT: f32 = 420.0;
+/// Long-form writing's column at its widest.
+pub const WRITING_MEASURE: f32 = 680.0;
+/// Long-form writing's words on the desktop.
+pub const TYPE_WRITING: f32 = 15.0;
+/// A line chart's title figure on the desktop.
+pub const TYPE_LINE_TITLE: f32 = 22.0;
+/// How much of the words' colour quiet words are on the desktop.
+pub const QUIET_OPACITY: f32 = 0.65;
+/// The words' colour behind what the pointer is over.
+pub const HOVER_OPACITY: f32 = 0.05;
+/// The words' colour behind what is held down.
+pub const PRESS_OPACITY: f32 = 0.1;

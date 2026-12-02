@@ -53,10 +53,11 @@ public object ArkMeasure {
     public val amountColumn: Dp = LayoutTokens.AMOUNT_COLUMN_WIDTH.dp
     public val sparkline: Dp = LayoutTokens.SPARKLINE_WIDTH.dp
     public val code: Dp = LayoutTokens.CODE_SIDE.dp
+    public val progress: Dp = LayoutTokens.PROGRESS_WIDTH.dp
     public val actionsWidth: Dp = LayoutTokens.ACTIONS_WIDTH.dp
 
     /** The side a filling picture with no measure (a grid's, the player's) is decoded for. */
-    internal val fill: Dp = 384.dp
+    internal val fill: Dp = LayoutTokens.COMPACT_SHEET_WIDTH.dp
 }
 
 /**

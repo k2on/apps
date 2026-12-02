@@ -28,7 +28,7 @@ public fun ConfirmScreen(
     OnboardingPage(mark, title = question ?: "Join", sentence = sentence) {
         if (canJoin) {
             Button(onClick = onJoin, modifier = Modifier.fillMaxWidth()) { Text("Join") }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.s))
         }
         TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
     }

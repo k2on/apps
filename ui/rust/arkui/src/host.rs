@@ -762,7 +762,7 @@ where
 fn settings_sheet<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<'a, M> {
     use crate::layout_tokens::{SHEET_HEIGHT, SHEET_WIDTH, SPACE_M, SPACE_XL};
     // A dialog's title and its inset (`view`'s sheets').
-    let title = container(text("Settings").size(18).font(crate::hero::BOLD)).padding(Padding {
+    let title = container(text("Settings").size(crate::layout_tokens::TYPE_SHEET_TITLE).font(crate::hero::BOLD)).padding(Padding {
         top: SPACE_XL - 4.0,
         right: SPACE_XL - 4.0,
         bottom: SPACE_M,
@@ -770,8 +770,8 @@ fn settings_sheet<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<
     });
     let foot = row![
         Space::new().width(Length::Fill),
-        iced::widget::button(text("Done").size(13).font(crate::hero::BOLD))
-            .padding([5, 12])
+        iced::widget::button(text("Done").size(crate::layout_tokens::TYPE_BODY).font(crate::hero::BOLD))
+            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::SPACE_M])
             .style(style::wide(true))
             .on_press(done)
     ]
@@ -798,15 +798,15 @@ fn settings_sheet<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<
 /// bar with its title and Done.
 fn settings_window<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<'a, M> {
     let bar = row![
-        text("Settings").size(15).font(crate::hero::BOLD),
+        text("Settings").size(crate::layout_tokens::TYPE_HEADLINE).font(crate::hero::BOLD),
         Space::new().width(Length::Fill),
-        iced::widget::button(text("Done").size(13))
-            .padding([4, 10])
+        iced::widget::button(text("Done").size(crate::layout_tokens::TYPE_BODY))
+            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_M])
             .style(style::quiet)
             .on_press(done)
     ]
     .align_y(Alignment::Center)
-    .padding([8, 12]);
+    .padding([crate::layout_tokens::SPACE_S, crate::layout_tokens::SPACE_M]);
     column![
         bar,
         iced::widget::rule::horizontal(1).style(style::edge),
@@ -817,7 +817,7 @@ fn settings_window<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element
 
 /// A word where there is nothing to show yet, quiet and centred.
 fn quiet<'a, M: 'a>(words: &str) -> Element<'a, M> {
-    container(text(words.to_string()).size(13).style(style::dim))
+    container(text(words.to_string()).size(crate::layout_tokens::TYPE_BODY).style(style::dim))
         .center(Length::Fill)
         .style(style::page)
         .into()

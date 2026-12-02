@@ -102,7 +102,7 @@ fn panel_of<'a, M: 'a>(title: &str, items: &[Item<M>]) -> Element<'a, M> {
     let rows: Column<'a, M> = items.iter().fold(column![].spacing(0), |col, i| {
         let destructive = i.destructive;
         let label = text(fit::tail(&i.label, budget))
-            .size(13)
+            .size(crate::layout_tokens::TYPE_BODY)
             .width(Length::Fill)
             .wrapping(text::Wrapping::None)
             .style(move |theme| text::Style {

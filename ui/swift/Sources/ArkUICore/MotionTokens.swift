@@ -39,6 +39,8 @@ public enum MotionTokens {
     public static let rubberBand: Double = 0.55
     /// How large a row held to be dragged grows.
     public static let lift: Double = 1.02
+    /// How far open a dialog is when the page under it is all the way dimmed.
+    public static let dimLead: Double = 0.75
     /// The most a pinched photo grows, as a multiple of the size it is fitted at.
     public static let zoomMax: Double = 4.0
     /// What a double tap zooms a photo to.

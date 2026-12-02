@@ -36,7 +36,7 @@ pub fn summary_card<M>(
             text(label).style(TextStyle::Subheadline).ink(Ink::Quiet),
             text(amount).style(TextStyle::Figure).ink(Ink::Figure(tint.into())).lines(1),
             adaptive(
-                hstack((facts(), spacer_min(Space::S), hstack(sparkline(trend.clone())).width(Measure::Sparkline))),
+                hstack((facts(), spacer_min(Space::S), hstack(sparkline(trend.clone())).width(Measure::Sparkline))).fill_width(),
                 vstack((facts(), hstack(sparkline(trend)).fill_width()))
                     .spacing(Space::S)
                     .align(Align::Start),

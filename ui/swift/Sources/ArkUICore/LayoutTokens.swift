@@ -109,4 +109,134 @@ public enum LayoutTokens {
     public static let typeFigure: Double = 28.0
     /// The desktop's monospaced words: a receipt as it was printed.
     public static let typeMono: Double = 12.0
+    /// The desktop's and the browser's least step: a line from the next.
+    public static let pointerSpaceXxs: Double = 2.0
+    /// The desktop's step between space-xs and space-s: a control's inset.
+    public static let pointerSpaceS: Double = 6.0
+    /// The desktop's step between space-s and space-m: a row's inset.
+    public static let pointerSpaceM: Double = 10.0
+    /// The desktop's step between space-m and space-l: a card's inset.
+    public static let pointerSpaceL: Double = 14.0
+    /// The desktop's step between space-l and space-xl: a summary's figures apart.
+    public static let pointerSpaceXl: Double = 18.0
+    /// A hairline: a divider, a field's edge, a table's rule.
+    public static let hairlineWidth: Double = 1.0
+    /// A focus ring's width.
+    public static let focusWidth: Double = 2.0
+    /// A control's corner on the desktop and in the browser: a button, a field.
+    public static let controlCorner: Double = 6.0
+    /// The desktop's smallest words: a count in a badge.
+    public static let typeCaption2: Double = 10.0
+    /// The desktop's row title.
+    public static let typeRow: Double = 14.0
+    /// The desktop's sheet or dialog title.
+    public static let typeSheetTitle: Double = 18.0
+    /// A panel's corner on the desktop: a menu, a keys panel, a figure's card.
+    public static let panelCorner: Double = 10.0
+    /// A small thing's corner on the desktop: a bar, a code block.
+    public static let insetCorner: Double = 4.0
+    /// A hairline thing's corner: a slider's rail, a focus ring's.
+    public static let hairlineCorner: Double = 2.0
+    /// A toast's corner, a capsule group's.
+    public static let largeCorner: Double = 16.0
+    /// A slider's handle.
+    public static let handleRadius: Double = 7.0
+    /// A glyph at a row's start on the desktop.
+    public static let rowGlyphSize: Double = 16.0
+    /// A dot: a legend's swatch, a row's unread mark.
+    public static let dotSize: Double = 8.0
+    /// A text caret.
+    public static let caretHeight: Double = 16.0
+    /// How soft a raised thing's shadow is: a toast, a dragged row.
+    public static let shadowBlur: Double = 12.0
+    /// A toast at its widest.
+    public static let toastMaxWidth: Double = 560.0
+    /// From a window's top to its first words where nothing sits above them.
+    public static let windowTopInset: Double = 48.0
+    /// A hero banner's name on the desktop.
+    public static let typeHero: Double = 40.0
+    /// A quote's bar in long-form writing.
+    public static let quoteBarWidth: Double = 3.0
+    /// A list's mark in long-form writing.
+    public static let listMarkWidth: Double = 22.0
+    /// A rule's room in long-form writing.
+    public static let writingRuleHeight: Double = 20.0
+    /// The desktop's hero banner at its tallest.
+    public static let heroTallest: Double = 486.0
+    /// The desktop's hero banner's column of words.
+    public static let heroColumn: Double = 280.0
+    /// A clock's column: a track's length, a scrubber's time.
+    public static let clockWidth: Double = 48.0
+    /// The command box, as wide as it is.
+    public static let commandWidth: Double = 512.0
+    /// The command box's list, at its tallest before it scrolls.
+    public static let commandListHeight: Double = 300.0
+    /// The command box's field.
+    public static let commandInputHeight: Double = 48.0
+    /// A heading among the command box's rows.
+    public static let commandHeadingHeight: Double = 28.0
+    /// A row of the command box.
+    public static let commandRowHeight: Double = 34.0
+    /// The command box with nothing found.
+    public static let commandEmptyHeight: Double = 68.0
+    /// A toolbar's glyph on the desktop.
+    public static let barGlyphSize: Double = 17.0
+    /// A toolbar's button on the desktop.
+    public static let barButtonSize: Double = 30.0
+    /// A goal's bar's column beside a row's figures on the desktop.
+    public static let meterColumnWidth: Double = 96.0
+    /// How far a scrolled edge fades on the desktop.
+    public static let edgeFade: Double = 28.0
+    /// A figure on a tile on the desktop.
+    public static let tileFigureSize: Double = 22.0
+    /// How far a row is swiped to do what it offers, on the desktop.
+    public static let swipeFar: Double = 160.0
+    /// How far a swipe stretches past its action before it holds.
+    public static let swipeStretch: Double = 180.0
+    /// How far a two-finger swipe goes back a page.
+    public static let swipeLine: Double = 40.0
+    /// A glyph beside words on the desktop.
+    public static let glyphSize: Double = 15.0
+    /// The account's face in a toolbar.
+    public static let accountSize: Double = 28.0
+    /// A sheet along a narrow window's foot, at its widest.
+    public static let compactSheetWidth: Double = 384.0
+    /// A sheet's header: its grabber, its title and their gaps.
+    public static let sheetHeaderHeight: Double = 48.0
+    /// A menu at its narrowest.
+    public static let menuMinWidth: Double = 198.0
+    /// A menu at its widest.
+    public static let menuMaxWidth: Double = 420.0
+    /// A scrollbar on the desktop.
+    public static let scrollbarWidth: Double = 10.0
+    /// The keys' column of the panel of what a key does next.
+    public static let keysWidth: Double = 56.0
+    /// The now-playing bar's cover on a narrow window.
+    public static let compactArt: Double = 28.0
+    /// A dialog's inset on the desktop.
+    public static let dialogPadding: Double = 20.0
+    /// A dialog's corner on the desktop.
+    public static let dialogCorner: Double = 12.0
+    /// A search field on the desktop.
+    public static let searchHeight: Double = 34.0
+    /// How far a row moves before a drag starts.
+    public static let dragThreshold: Double = 4.0
+    /// A picker's list at its narrowest.
+    public static let pickerMinWidth: Double = 180.0
+    /// A picker's list at its widest.
+    public static let pickerMaxWidth: Double = 340.0
+    /// A picker's list at its tallest before it scrolls.
+    public static let pickerMaxHeight: Double = 420.0
+    /// Long-form writing's column at its widest.
+    public static let writingMeasure: Double = 680.0
+    /// Long-form writing's words on the desktop.
+    public static let typeWriting: Double = 15.0
+    /// A line chart's title figure on the desktop.
+    public static let typeLineTitle: Double = 22.0
+    /// How much of the words' colour quiet words are on the desktop.
+    public static let quietOpacity: Double = 0.65
+    /// The words' colour behind what the pointer is over.
+    public static let hoverOpacity: Double = 0.05
+    /// The words' colour behind what is held down.
+    public static let pressOpacity: Double = 0.1
 }

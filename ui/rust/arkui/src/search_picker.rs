@@ -41,7 +41,7 @@ use crate::theme::of;
 use crate::{glyphs, icon, style};
 
 /// The search line's height, a group's heading's and a row's.
-pub const SEARCH: f32 = 34.0;
+pub const SEARCH: f32 = crate::layout_tokens::SEARCH_HEIGHT;
 pub const HEADING: f32 = panel::TITLE;
 pub const ROW: f32 = panel::ENTRY;
 /// What the list says when nothing is found.
@@ -62,7 +62,10 @@ pub fn search_picker<M: Clone + 'static>(
     let value: Element<'static, M> = match &chosen {
         Some(c) => row![
             icon::tinted(shape(&c.glyph), icon::SIZE, |p| p.background.base.text.scale_alpha(0.6)),
-            text(c.title.clone()).size(13).width(Length::Fill).wrapping(text::Wrapping::None),
+            text(c.title.clone())
+                .size(crate::layout_tokens::TYPE_BODY)
+                .width(Length::Fill)
+                .wrapping(text::Wrapping::None),
         ]
         .spacing(ENTRY_GAP)
         .align_y(Alignment::Center)
@@ -70,7 +73,7 @@ pub fn search_picker<M: Clone + 'static>(
         None => row![
             icon::tinted(glyphs::UNCHOSEN, icon::SIZE, |p| p.warning.base.color),
             text(unset)
-                .size(13)
+                .size(crate::layout_tokens::TYPE_BODY)
                 .width(Length::Fill)
                 .wrapping(text::Wrapping::None)
                 .style(Tint::Caution.text()),
@@ -80,7 +83,7 @@ pub fn search_picker<M: Clone + 'static>(
         .into(),
     };
     let face = column![
-        text(label.to_string()).size(12).style(style::dim),
+        text(label.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
         container(
             row![
                 value,
@@ -89,11 +92,11 @@ pub fn search_picker<M: Clone + 'static>(
             .spacing(ENTRY_GAP)
             .align_y(Alignment::Center)
         )
-        .padding([6, 8])
+        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_S])
         .width(Length::Fill)
         .style(field),
     ]
-    .spacing(4);
+    .spacing(crate::layout_tokens::SPACE_XS);
     Element::new(Picker {
         face: face.into(),
         choices,
@@ -332,11 +335,19 @@ impl<M: Clone + 'static> Widget<M, iced::Theme, iced::Renderer> for Picker<M> {
 /// The dropdown drawn: the search line, a rule, the lines shown.
 fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &Searching, first: usize) -> Element<'static, M> {
     let typed: Element<'static, M> = match s.query.is_empty() {
-        true => text(prompt.to_string()).size(13).style(style::dim).into(),
-        false => text(s.query.clone()).size(13).wrapping(text::Wrapping::None).into(),
+        true => text(prompt.to_string()).size(crate::layout_tokens::TYPE_BODY).style(style::dim).into(),
+        false => text(s.query.clone())
+            .size(crate::layout_tokens::TYPE_BODY)
+            .wrapping(text::Wrapping::None)
+            .into(),
     };
     // The caret, after what is typed: the keys are here.
-    let caret = container(Space::new().width(1).height(16)).style(|t| container::Style {
+    let caret = container(
+        Space::new()
+            .width(crate::layout_tokens::HAIRLINE_WIDTH)
+            .height(crate::layout_tokens::CARET_HEIGHT),
+    )
+    .style(|t| container::Style {
         background: Some(Background::Color(of(t).background.base.text)),
         ..container::Style::default()
     });
@@ -352,7 +363,7 @@ fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &
     .center_y(Length::Fixed(SEARCH));
     let all = lines(choices, s);
     let list: Element<'static, M> = match all.is_empty() {
-        true => container(text(EMPTY).size(13).style(style::dim))
+        true => container(text(EMPTY).size(crate::layout_tokens::TYPE_BODY).style(style::dim))
             .center_x(Length::Fill)
             .center_y(Length::Fixed(ROW))
             .into(),
@@ -361,7 +372,7 @@ fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &
             .fold(Column::new(), |col, l| {
                 col.push(match l {
                     Line::Heading(name) => Element::from(
-                        container(text(name.clone()).size(11).style(style::dim))
+                        container(text(name.clone()).size(crate::layout_tokens::TYPE_CAPTION).style(style::dim))
                             .padding([0.0, ENTRY_PAD_X])
                             .center_y(Length::Fixed(HEADING)),
                     ),
@@ -377,12 +388,15 @@ fn choice_row<M: 'static>(c: &Choice, chosen: bool, lit: bool) -> Element<'stati
     let tint = Tint::named(&c.tint);
     let mut line = row![
         icon::tinted(shape(&c.glyph), icon::SIZE, |p| p.background.base.text.scale_alpha(0.6)),
-        text(c.title.clone()).size(13).width(Length::Fill).wrapping(text::Wrapping::None),
+        text(c.title.clone())
+            .size(crate::layout_tokens::TYPE_BODY)
+            .width(Length::Fill)
+            .wrapping(text::Wrapping::None),
     ]
     .spacing(ENTRY_GAP)
     .align_y(Alignment::Center);
     if !c.detail.is_empty() {
-        line = line.push(text(c.detail.clone()).size(12).style(tint.text()));
+        line = line.push(text(c.detail.clone()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(tint.text()));
     }
     let tick: Element<'static, M> = match chosen {
         true => icon::tinted(glyphs::TICK, icon::SIZE, |p| p.primary.base.color).into(),

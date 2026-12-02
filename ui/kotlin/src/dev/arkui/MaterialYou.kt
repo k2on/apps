@@ -47,11 +47,11 @@ import androidx.compose.ui.unit.dp
 /** The expressive shapes: corners that grow with the thing they round. */
 public val ExpressiveShapes: Shapes =
     Shapes(
-        extraSmall = RoundedCornerShape(8.dp),
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(32.dp),
+        extraSmall = RoundedCornerShape(Space.s),
+        small = RoundedCornerShape(Space.m),
+        medium = RoundedCornerShape(Space.l),
+        large = RoundedCornerShape(Space.xl),
+        extraLarge = RoundedCornerShape(Space.xxl),
     )
 
 /**
@@ -138,7 +138,7 @@ public fun tintInk(tint: Tint): Color {
 public fun Pill(tone: Tint, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val (container, on) = tintColors(tone)
     Surface(color = container, contentColor = on, shape = CircleShape, modifier = modifier) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { content() }
+        Row(Modifier.padding(horizontal = LayoutTokens.POINTER_SPACE_M.dp, vertical = Space.xs)) { content() }
     }
 }
 
@@ -152,7 +152,7 @@ public fun ProgressBar(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    height: Dp = 6.dp,
+    height: Dp = LayoutTokens.POINTER_SPACE_S.dp,
 ) {
     val f = fraction.coerceIn(0f, 1f)
     val shown by

@@ -34,7 +34,7 @@ public fun Glyph(
     icon: ImageVector,
     description: String?,
     modifier: Modifier = Modifier,
-    size: Dp = 24.dp
+    size: Dp = Space.xl
 ) {
     Icon(icon, contentDescription = description, modifier = modifier.size(size))
 }
@@ -79,7 +79,7 @@ public object TabTitle {
     public val TOP: Dp = Space.l
 
     /** The title's line, which the face and the actions are centred on. */
-    public val LINE: Dp = 52.dp
+    public val LINE: Dp = LayoutTokens.LARGE_TITLE_HEIGHT.dp
 
     /**
      * Under the line, the row's own foot: with the taller line it puts the title's baseline as far
@@ -107,7 +107,7 @@ public fun PageBar(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = Space.xs),
+        Modifier.fillMaxWidth().height(LayoutTokens.SHEET_BAR_HEIGHT.dp).padding(horizontal = Space.xs),
         verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Glyph(ArkGlyphs.Back, "Back") }
             Text(
@@ -168,5 +168,5 @@ public fun Chevron() {
         ArkGlyphs.Chevron,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(18.dp))
+        modifier = Modifier.size(LayoutTokens.POINTER_SPACE_XL.dp))
 }

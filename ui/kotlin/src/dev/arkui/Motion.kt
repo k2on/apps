@@ -327,7 +327,7 @@ public class PageMotion(private val tabs: Set<String> = emptySet()) {
 
     public companion object {
         /** How far a page with nothing to grow from rises as it comes. */
-        public val RISE: Dp = 24.dp
+        public val RISE: Dp = Space.xl
 
         /** A rising page is opaque by this much of the way: about 120 ms on the size spring. */
         public const val RISE_FADE: Float = 0.7f
@@ -336,10 +336,10 @@ public class PageMotion(private val tabs: Set<String> = emptySet()) {
          * How far the preview moves the page aside at its limit, less this: Android's own `width /
          * 20 − 8 dp`.
          */
-        public val PREVIEW_INSET: Dp = 8.dp
+        public val PREVIEW_INSET: Dp = Space.s
 
         /** The preview's corners at its limit. */
-        public val PREVIEW_CORNER: Dp = 28.dp
+        public val PREVIEW_CORNER: Dp = LayoutTokens.ACCOUNT_SIZE.dp
     }
 }
 

@@ -89,7 +89,7 @@ public fun TabPage(title: String, onRefresh: (() -> Unit)? = null, top: @Composa
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(horizontal = Space.page)
-                .padding(top = LayoutTokens.TITLE_BELOW.dp, bottom = 96.dp),
+                .padding(top = LayoutTokens.TITLE_BELOW.dp, bottom = LayoutTokens.METER_COLUMN_WIDTH.dp),
             verticalArrangement = Arrangement.spacedBy(Space.section),
         ) {
             top()
@@ -309,7 +309,7 @@ public fun SheetBar(title: String, onClose: () -> Unit, confirm: String? = null,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() },
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = LayoutTokens.SHEET_BAR_HEIGHT.dp).semantics { heading() },
         )
         if (confirm != null && onConfirm != null) {
             FilledIconButton(onClick = onConfirm, enabled = canConfirm, modifier = Modifier.align(Alignment.CenterEnd)) {
@@ -403,7 +403,7 @@ public fun Chip(label: String, glyph: String, selected: Boolean, onTap: () -> Un
         selected = selected,
         onClick = onTap,
         label = { Text(label) },
-        leadingIcon = if (selected) { { Icon(glyph(glyph), contentDescription = null, modifier = Modifier.size(18.dp)) } } else null,
+        leadingIcon = if (selected) { { Icon(glyph(glyph), contentDescription = null, modifier = Modifier.size(LayoutTokens.POINTER_SPACE_XL.dp)) } } else null,
     )
 }
 

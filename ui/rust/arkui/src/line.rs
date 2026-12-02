@@ -99,7 +99,7 @@ pub fn tracking(size: f32) -> f32 {
 
 /// How big a page's title is: the month on money's budget, the source on
 /// harken's list.
-pub const TITLE: f32 = 22.0;
+pub const TITLE: f32 = crate::layout_tokens::TYPE_LINE_TITLE;
 
 /// A page's title, the one both windows draw: bold, at [`TITLE`], closed
 /// up as its size wants ([`tracking`]), in the text's colour, losing its

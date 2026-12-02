@@ -129,7 +129,7 @@ pub fn entries(tables: &[&[Binding]], groups: &[&[Group]], prefix: &str) -> Vec<
 }
 
 /// How wide the panel's column of keys is.
-const KEYS_WIDTH: f32 = 56.0;
+const KEYS_WIDTH: f32 = crate::layout_tokens::KEYS_WIDTH;
 
 /// The panel: `entries` after `prefix`, in a rounded surface at the
 /// window's bottom right, `bottom` clear of the foot, or of a play bar there.
@@ -139,16 +139,19 @@ pub fn view<'a, M: 'a>(prefix: &str, entries: &[(String, String)], bottom: f32) 
     let line = |(keys, what): &(String, String)| {
         let what = what.clone();
         row![
-            text(format!("{prefix}{keys}")).size(12).font(hero::BOLD).width(Length::Fixed(KEYS_WIDTH)),
-            text(what).size(12).style(style::faint(0.7)),
+            text(format!("{prefix}{keys}"))
+                .size(crate::layout_tokens::TYPE_FOOTNOTE)
+                .font(hero::BOLD)
+                .width(Length::Fixed(KEYS_WIDTH)),
+            text(what).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::faint(0.7)),
         ]
-        .spacing(8)
+        .spacing(crate::layout_tokens::SPACE_S)
         .align_y(Alignment::Center)
     };
     let half = entries.len().div_ceil(2);
     let split = entries.len() > 10;
-    let mut left = column![].spacing(4);
-    let mut right = column![].spacing(4);
+    let mut left = column![].spacing(crate::layout_tokens::SPACE_XS);
+    let mut right = column![].spacing(crate::layout_tokens::SPACE_XS);
     for (i, e) in entries.iter().enumerate() {
         match split && i >= half {
             true => right = right.push(line(e)),
@@ -159,20 +162,26 @@ pub fn view<'a, M: 'a>(prefix: &str, entries: &[(String, String)], bottom: f32) 
         true => "keys".to_string(),
         false => prefix.to_string(),
     };
-    let body = column![text(title).size(11).style(style::faint(0.5)), row![left, right].spacing(24)].spacing(8);
-    let panel = container(body).padding([12, 16]).style(|t| {
-        let p = theme::of(t);
-        iced::widget::container::Style {
-            background: Some(Background::Color(style::surface_color(t))),
-            text_color: Some(p.background.base.text),
-            border: Border {
-                radius: 10.0.into(),
-                width: 1.0,
-                color: style::edge_color(t),
-            },
-            ..iced::widget::container::Style::default()
-        }
-    });
+    let body = column![
+        text(title).size(crate::layout_tokens::TYPE_CAPTION).style(style::faint(0.5)),
+        row![left, right].spacing(crate::layout_tokens::SPACE_XL)
+    ]
+    .spacing(crate::layout_tokens::SPACE_S);
+    let panel = container(body)
+        .padding([crate::layout_tokens::SPACE_M, crate::layout_tokens::SPACE_L])
+        .style(|t| {
+            let p = theme::of(t);
+            iced::widget::container::Style {
+                background: Some(Background::Color(style::surface_color(t))),
+                text_color: Some(p.background.base.text),
+                border: Border {
+                    radius: crate::layout_tokens::PANEL_CORNER.into(),
+                    width: 1.0,
+                    color: style::edge_color(t),
+                },
+                ..iced::widget::container::Style::default()
+            }
+        });
     container(panel)
         .width(Length::Fill)
         .height(Length::Fill)

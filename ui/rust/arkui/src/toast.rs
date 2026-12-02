@@ -47,7 +47,7 @@ pub const LIFE: Duration = Duration::from_secs(4);
 
 /// How far the pill stands off the window's foot, or off whatever is there
 /// already (a play bar) when a window says so.
-pub const MARGIN: f32 = 16.0;
+pub const MARGIN: f32 = crate::layout_tokens::SPACE_L;
 
 /// What is being said, and the note it was.
 #[derive(Debug, Default)]
@@ -126,28 +126,33 @@ pub fn says<'a>(toast: &'a Toast, pending: &'a str) -> Option<&'a str> {
 /// matched nothing.
 pub fn view<'a, M: 'a>(words: &str, bottom: f32) -> Element<'a, M> {
     let search = words.starts_with('/');
-    let mut line = row![text(words.to_string()).size(13)].spacing(6).align_y(Alignment::Center);
+    let mut line = row![text(words.to_string()).size(crate::layout_tokens::TYPE_BODY)]
+        .spacing(crate::layout_tokens::POINTER_SPACE_S)
+        .align_y(Alignment::Center);
     if search {
-        line = line.push(icon::tinted(glyphs::STOP, 9.0, |p| p.primary.base.color));
+        line = line.push(icon::tinted(glyphs::STOP, crate::layout_tokens::TYPE_CAPTION2, |p| p.primary.base.color));
     }
-    let pill = container(line).padding([7, 16]).max_width(560.0).style(|t| {
-        let p = theme::of(t);
-        iced::widget::container::Style {
-            background: Some(Background::Color(style::surface_color(t))),
-            text_color: Some(p.background.base.text),
-            border: Border {
-                radius: 16.0.into(),
-                width: 1.0,
-                color: style::edge_color(t),
-            },
-            shadow: Shadow {
-                color: Color::from_rgba(0.0, 0.0, 0.0, 0.25),
-                offset: Vector::new(0.0, 2.0),
-                blur_radius: 12.0,
-            },
-            ..iced::widget::container::Style::default()
-        }
-    });
+    let pill = container(line)
+        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_L])
+        .max_width(crate::layout_tokens::TOAST_MAX_WIDTH)
+        .style(|t| {
+            let p = theme::of(t);
+            iced::widget::container::Style {
+                background: Some(Background::Color(style::surface_color(t))),
+                text_color: Some(p.background.base.text),
+                border: Border {
+                    radius: crate::layout_tokens::LARGE_CORNER.into(),
+                    width: 1.0,
+                    color: style::edge_color(t),
+                },
+                shadow: Shadow {
+                    color: Color::from_rgba(0.0, 0.0, 0.0, 0.25),
+                    offset: Vector::new(0.0, crate::layout_tokens::POINTER_SPACE_XXS),
+                    blur_radius: crate::layout_tokens::SHADOW_BLUR,
+                },
+                ..iced::widget::container::Style::default()
+            }
+        });
     container(pill)
         .width(Length::Fill)
         .height(Length::Fill)

@@ -39,6 +39,8 @@ public object MotionTokens {
     public const val RUBBER_BAND: Float = 0.55f
     /** How large a row held to be dragged grows. */
     public const val LIFT: Float = 1.02f
+    /** How far open a dialog is when the page under it is all the way dimmed. */
+    public const val DIM_LEAD: Float = 0.75f
     /** The most a pinched photo grows, as a multiple of the size it is fitted at. */
     public const val ZOOM_MAX: Float = 4.0f
     /** What a double tap zooms a photo to. */

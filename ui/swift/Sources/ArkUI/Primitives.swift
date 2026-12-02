@@ -67,6 +67,7 @@ public enum ArkMeasure {
     public static let amountColumn = CGFloat(LayoutTokens.amountColumnWidth)
     public static let sparkline = CGFloat(LayoutTokens.sparklineWidth)
     public static let code = CGFloat(LayoutTokens.codeSide)
+    public static let progress = CGFloat(LayoutTokens.progressWidth)
     public static let actionsWidth = CGFloat(LayoutTokens.actionsWidth)
 }
 

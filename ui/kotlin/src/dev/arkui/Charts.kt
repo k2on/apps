@@ -79,7 +79,7 @@ public fun Donut(
     parts: List<Part>,
     description: String,
     modifier: Modifier = Modifier,
-    thickness: Dp = 22.dp,
+    thickness: Dp = LayoutTokens.TILE_FIGURE_SIZE.dp,
     center: @Composable BoxScope.() -> Unit = {},
 ) {
     val shown = parts.filter { it.value > 0 }
@@ -108,7 +108,7 @@ public fun Donut(
                     start += sweep
                 }
             }
-            Box(Modifier.padding(thickness + 8.dp), contentAlignment = Alignment.Center) { center() }
+            Box(Modifier.padding(thickness + Space.s), contentAlignment = Alignment.Center) { center() }
         }
 }
 
@@ -122,7 +122,7 @@ public fun Bars(
     description: String,
     modifier: Modifier = Modifier,
     value: (Long) -> String,
-    height: Dp = 10.dp,
+    height: Dp = LayoutTokens.POINTER_SPACE_M.dp,
 ) {
     val most = parts.maxOfOrNull { it.value }?.coerceAtLeast(1) ?: 1
     val drawn = drawnIn(parts.map { it.label })
@@ -132,7 +132,7 @@ public fun Bars(
             for (p in parts) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(p.color))
+                        Box(Modifier.size(LayoutTokens.POINTER_SPACE_M.dp).clip(CircleShape).background(p.color))
                         Spacer(Modifier.width(Space.s))
                         Text(
                             p.label,

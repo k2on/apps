@@ -22,7 +22,7 @@ use crate::theme::of;
 
 /// How much of the text colour secondary text is: the least that still reads
 /// at 4.5:1 on either page (ui/README.md), 0.6 being a shade under it on white.
-pub const DIM: f32 = 0.65;
+pub const DIM: f32 = crate::layout_tokens::QUIET_OPACITY;
 
 /// Secondary text: a clock, a count, a hint.
 ///
@@ -72,13 +72,15 @@ pub fn seek(theme: &Theme, status: slider::Status) -> slider::Style {
             backgrounds: (lit.into(), palette.background.strong.color.into()),
             width: 4.0,
             border: Border {
-                radius: 2.0.into(),
+                radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
                 width: 0.0,
                 color: Color::TRANSPARENT,
             },
         },
         handle: slider::Handle {
-            shape: slider::HandleShape::Circle { radius: 7.0 },
+            shape: slider::HandleShape::Circle {
+                radius: crate::layout_tokens::HANDLE_RADIUS,
+            },
             background: lit.into(),
             border_color: Color::TRANSPARENT,
             border_width: 0.0,
@@ -183,15 +185,15 @@ pub fn bare(theme: &Theme, status: button::Status) -> button::Style {
 /// How much of the text colour a control pointed at is tinted with: enough
 /// to say "this one", not so much that the pointer passing over a page
 /// lights it up as it goes.
-pub const HOVER_ALPHA: f32 = 0.05;
+pub const HOVER_ALPHA: f32 = crate::layout_tokens::HOVER_OPACITY;
 
 /// How much of it a control held down is tinted with: twice the pointer's,
 /// so going down is seen as a change even under the pointer, and still
 /// only a wash.
-pub const PRESS_ALPHA: f32 = 0.10;
+pub const PRESS_ALPHA: f32 = crate::layout_tokens::PRESS_OPACITY;
 
 /// How round the focus's ground is ([`focus`]).
-pub const FOCUS_RADIUS: f32 = 6.0;
+pub const FOCUS_RADIUS: f32 = crate::layout_tokens::CONTROL_CORNER;
 
 /// The ground behind what has the focus: the cursor's row, entry or cell.
 /// A low wash of the text colour, rounded, rather than the accent: the
@@ -215,7 +217,7 @@ pub fn bars(theme: &Theme, status: scrollable::Status) -> scrollable::Style {
     let rail = |hovered: bool| scrollable::Rail {
         background: Some(Background::Color(palette.background.weak.color)),
         border: Border {
-            radius: 2.0.into(),
+            radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
             ..Border::default()
         },
         scroller: scrollable::Scroller {
@@ -225,7 +227,7 @@ pub fn bars(theme: &Theme, status: scrollable::Status) -> scrollable::Style {
                 palette.background.strongest.color
             }),
             border: Border {
-                radius: 2.0.into(),
+                radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
                 ..Border::default()
             },
         },
@@ -391,7 +393,7 @@ pub fn striped(theme: &Theme, on_cursor: bool, focused: bool, odd: bool) -> cont
     container::Style {
         background: ground,
         border: Border {
-            radius: 4.0.into(),
+            radius: crate::layout_tokens::INSET_CORNER.into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -438,7 +440,7 @@ pub fn pill(tint: Tint) -> impl Fn(&Theme) -> container::Style {
                 _ => c,
             }),
             border: Border {
-                radius: 10.0.into(),
+                radius: crate::layout_tokens::PANEL_CORNER.into(),
                 ..Border::default()
             },
             ..container::Style::default()
@@ -453,7 +455,7 @@ pub fn card(theme: &Theme) -> container::Style {
         background: Some(Background::Color(surface_color(theme))),
         text_color: Some(of(theme).background.base.text),
         border: Border {
-            radius: 8.0.into(),
+            radius: crate::layout_tokens::CORNER.into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -478,7 +480,7 @@ pub fn capsule_group(theme: &Theme) -> container::Style {
     container::Style {
         background: Some(Background::Color(surface_color(theme))),
         border: Border {
-            radius: 20.0.into(),
+            radius: crate::layout_tokens::CARD_CORNER.into(),
             width: 1.0,
             color: edge_color(theme),
         },
@@ -500,7 +502,7 @@ pub fn capsule(theme: &Theme, status: button::Status, on: bool) -> button::Style
         background,
         text_color: p.background.base.text,
         border: Border {
-            radius: 16.0.into(),
+            radius: crate::layout_tokens::LARGE_CORNER.into(),
             ..Border::default()
         },
         ..button::Style::default()
@@ -571,7 +573,7 @@ pub fn field(theme: &Theme, status: text_input::Status) -> text_input::Style {
     text_input::Style {
         background: Background::Color(p.background.base.color),
         border: Border {
-            radius: 5.0.into(),
+            radius: crate::layout_tokens::INSET_CORNER.into(),
             width: 1.0,
             color: edge,
         },
@@ -597,7 +599,7 @@ pub fn progress(tint: Tint) -> impl Fn(&Theme) -> progress_bar::Style {
         background: Background::Color(of(theme).background.base.text.scale_alpha(0.1)),
         bar: Background::Color(tint.color(theme)),
         border: Border {
-            radius: 2.0.into(),
+            radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
             ..Border::default()
         },
     }

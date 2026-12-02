@@ -171,7 +171,7 @@ fn say(line: &str) {
 /// The line, for an app's Settings: quiet, small, selectable by eye.
 pub fn about<'a, M: 'a>() -> Element<'a, M> {
     text(format!("Drawn with {}", line()))
-        .size(12)
+        .size(crate::layout_tokens::TYPE_FOOTNOTE)
         .style(crate::style::faint(0.55))
         .wrapping(text::Wrapping::Word)
         .into()

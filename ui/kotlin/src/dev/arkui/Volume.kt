@@ -62,7 +62,7 @@ public fun VolumeSlider(
                 tint =
                     if (muted) MaterialTheme.colorScheme.onSurfaceVariant
                     else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(LayoutTokens.TILE_FIGURE_SIZE.dp),
             )
         }
         // No handle, as the iPhone's: the track is the control (`Bar`).

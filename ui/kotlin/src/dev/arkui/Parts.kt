@@ -153,7 +153,7 @@ public fun RowDivider(inset: Dp = Space.l) {
 
 /** A [ListRow] in a [GroupCard]: its leading picture's box, and the row's height inside its margins. */
 public object GroupRow {
-    public val LEAD: Dp = 32.dp
+    public val LEAD: Dp = Space.xxl
 }
 
 /** [ListRow] as a [GroupCard]'s row: the card's inset, the body's type, the picture in a [GroupRow.LEAD] box. */
@@ -225,7 +225,7 @@ public fun Chip(label: String, selected: Boolean, onClick: () -> Unit, modifier:
 @Composable
 public fun Badge(count: Int, said: String) {
     Box(
-        Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 7.dp, vertical = 2.dp)
+        Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).padding(horizontal = LayoutTokens.POINTER_SPACE_S.dp, vertical = LayoutTokens.POINTER_SPACE_XXS.dp)
             .semantics { contentDescription = said }) {
             Text("$count", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
         }
@@ -237,7 +237,7 @@ public fun Badge(count: Int, said: String) {
  * the iPhone's `MarkTile` draws it. The app works out the glyph and the slot.
  */
 @Composable
-public fun MarkTile(glyph: String, slot: Long, side: Dp = 32.dp) {
+public fun MarkTile(glyph: String, slot: Long, side: Dp = Space.xxl) {
     val c = chartPalette()
     val color = if (slot >= 0 && slot < c.size) c[slot.toInt()] else MaterialTheme.colorScheme.onSurfaceVariant
     Tile(ArkGlyphs.mark(glyph), color, side)
@@ -340,7 +340,7 @@ public fun Pager(
                 Transitions.stepped(forward = targetState.second >= initialState.second, reduced = reduced)
             },
             label = "pager",
-            modifier = Modifier.weight(1f, fill = false).widthIn(min = 160.dp),
+            modifier = Modifier.weight(1f, fill = false).widthIn(min = LayoutTokens.SWIPE_FAR.dp),
         ) { (text, _) ->
             Text(
                 text,

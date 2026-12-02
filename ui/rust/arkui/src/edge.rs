@@ -26,7 +26,7 @@ use iced::{Background, Color, Element, Event, Gradient, Length, Radians, Rectang
 
 /// How far below the band the ground thins to nothing, and how far a list
 /// scrolls before the ground is all there.
-pub const FADE: f32 = 28.0;
+pub const FADE: f32 = crate::layout_tokens::EDGE_FADE;
 
 /// `content`, the content of a scrollable whose top is at the window's
 /// top, drawn with the scroll edge once it is scrolled: `ground` (the

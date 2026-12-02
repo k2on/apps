@@ -82,7 +82,7 @@ public struct Reorderable<Item, Key: Hashable, Row: View>: View {
                 row(item, ReorderHandle(changed: { _ in }, ended: { _ in }))
                     .background(.background)
                     .scaleEffect(lifted && !still ? MotionTokens.lift : 1)
-                    .shadow(color: .black.opacity(lifted ? 0.18 : 0), radius: 12, y: 4)
+                    .shadow(color: .black.opacity(lifted ? 0.18 : 0), radius: Space.m, y: 4)
                     .offset(y: settling ? top(of: held, in: order.map(\.0)) : liftedTop(order.map(\.0)))
                     .allowsHitTesting(false)
                     .zIndex(1)
@@ -200,7 +200,7 @@ public struct ReorderHandle: View {
     public var body: some View {
         Image(systemName: "line.3.horizontal")
             .foregroundStyle(.quiet)
-            .frame(width: 44, height: 44)
+            .frame(width: CGFloat(LayoutTokens.rowHeight), height: CGFloat(LayoutTokens.rowHeight))
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .global)

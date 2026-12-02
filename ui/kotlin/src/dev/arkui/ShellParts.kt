@@ -265,7 +265,7 @@ public fun AdaptiveTabs(
                                         t.group,
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(start = 28.dp, top = 16.dp, bottom = 4.dp),
+                                        modifier = Modifier.padding(start = LayoutTokens.ACCOUNT_SIZE.dp, top = Space.l, bottom = Space.xs),
                                     )
                                 }
                                 heading = t.group
@@ -276,11 +276,11 @@ public fun AdaptiveTabs(
                                     badge = { t.badge?.let { Text(it.toString()) } },
                                     selected = t.tag == shown.tag,
                                     onClick = { onSelect(t.tag) },
-                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                    modifier = Modifier.padding(horizontal = Space.m),
                                 )
                             }
                         }
-                        Box(Modifier.padding(12.dp)) { footer() }
+                        Box(Modifier.padding(Space.m)) { footer() }
                     }
                 }) { shown.content() }
             }
@@ -354,7 +354,7 @@ private fun AccessoryFull(onClose: () -> Unit, modifier: Modifier, content: @Com
                 Modifier.size(Account.Target).glass(GlassShape.Capsule).pressable(onClick = onClose, role = Role.Button),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(ArkGlyphs.Down, contentDescription = "Close the player", modifier = Modifier.size(24.dp))
+                Icon(ArkGlyphs.Down, contentDescription = "Close the player", modifier = Modifier.size(Space.xl))
             }
         }
         Column(
@@ -392,7 +392,7 @@ public fun ToolbarAccount(name: String, picture: String, onTap: () -> Unit) {
 }
 
 /** The account item's face in a top app bar: as tall as a bar button's glyph's target. */
-public val ToolbarAccountSide: Dp = 28.dp
+public val ToolbarAccountSide: Dp = LayoutTokens.ACCOUNT_SIZE.dp
 
 // * Columns
 
@@ -605,7 +605,7 @@ public fun WithSearch(prompt: String, text: String, onChange: (String) -> Unit, 
             },
             expanded = false,
             onExpandedChange = {},
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l),
         ) {}
         Box(Modifier.weight(1f)) { content() }
     }
@@ -660,12 +660,12 @@ public fun PanesScope.SettingsPane(title: String, glyph: String, content: @Compo
 }
 
 /** A tab's inset on each side of its title: Material's own, and a scrolling row's tighter one. */
-private val TAB_INSET = 16.dp
-private val TAB_INSET_TIGHT = 8.dp
+private val TAB_INSET = Space.l
+private val TAB_INSET_TIGHT = Space.s
 
 /** A tab's height with its glyph over its title (Material's), and the glyph's gap to the title. */
 private val TAB_HEIGHT = 72.dp
-private val TAB_GAP = 2.dp
+private val TAB_GAP = LayoutTokens.POINTER_SPACE_XXS.dp
 
 /**
  * Settings: its panes' tabs across the top, the one titled `selection`

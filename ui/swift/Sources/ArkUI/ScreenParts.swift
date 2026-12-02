@@ -347,7 +347,7 @@ public struct ListRow: View {
             if let tile { Tile(symbol: ArkGlyphs.sf(tile), color: .quiet) }
             if let mark { MarkTile(glyph: mark, slot: markSlot) }
             if let glyph { Image(systemName: ArkGlyphs.sf(glyph)).foregroundStyle(Color.accent) }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: CGFloat(LayoutTokens.pointerSpaceXxs)) {
                 Text(title).lineLimit(1)
                 if let subtitle {
                     Text(subtitle).font(.caption).foregroundStyle(.quiet).lineLimit(1)
@@ -586,7 +586,7 @@ public struct AddressField: View {
                 .onSubmit(onSubmit)
                 .disabled(!enabled)
                 .padding(Space.l)
-                .surface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
+                .surface(in: RoundedRectangle(cornerRadius: Space.l, style: .continuous), interactive: true)
                 .accessibilityLabel(label)
             if let problem {
                 Text(problem)

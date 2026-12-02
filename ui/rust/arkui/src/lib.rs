@@ -89,4 +89,4 @@ pub mod writing;
 /// It has to be in every piece of arithmetic about what fits inside a
 /// `scrollable` — a row of cards, a menu hung off a list's right-hand column —
 /// because what the content gets is this much narrower than the pane.
-pub const SCROLLBAR: f32 = 10.0;
+pub const SCROLLBAR: f32 = crate::layout_tokens::SCROLLBAR_WIDTH;

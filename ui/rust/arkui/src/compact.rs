@@ -48,10 +48,10 @@ pub const SPRING: Spring = motion::SMOOTH;
 pub const RISE: f32 = 4.0;
 
 /// The picture beside the name.
-pub const ART: f32 = 28.0;
+pub const ART: f32 = crate::layout_tokens::COMPACT_ART;
 
 /// The name's size: a heading's, not the page's title.
-pub const SIZE: f32 = 15.0;
+pub const SIZE: f32 = crate::layout_tokens::GLYPH_SIZE;
 
 /// How near all the way in or out is at rest.
 const REST: f32 = crate::motion_tokens::REST;
@@ -120,12 +120,20 @@ pub fn view<'a, M: Clone + 'a>(art: Option<Element<'a, M>>, name: &str, open: f3
         .font(crate::hero::BOLD)
         .tracking(line::tracking(SIZE))
         .gives_way();
-    let mut body = row![].spacing(8).align_y(Alignment::Center).height(Length::Fixed(ART));
+    let mut body = row![]
+        .spacing(crate::layout_tokens::SPACE_S)
+        .align_y(Alignment::Center)
+        .height(Length::Fixed(ART));
     if let Some(art) = art {
         body = body.push(art);
     }
-    let body = body.push(name).push(Space::new().width(Length::Fixed(2.0)));
-    let pressed = button(body).padding([0, 6]).style(style::bare).on_press(top);
+    let body = body
+        .push(name)
+        .push(Space::new().width(Length::Fixed(crate::layout_tokens::POINTER_SPACE_XXS)));
+    let pressed = button(body)
+        .padding([0.0, crate::layout_tokens::POINTER_SPACE_S])
+        .style(style::bare)
+        .on_press(top);
     let open = open.clamp(0.0, 1.0);
     motion::transformed(pressed, Vector::new(0.0, RISE * (1.0 - open)), 1.0, 1.0 - open, 6.0)
 }

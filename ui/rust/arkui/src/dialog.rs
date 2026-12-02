@@ -31,14 +31,14 @@ pub const SPRING: Spring = motion::SMOOTH;
 
 /// How far open it is when the page under it is all the way dimmed: the
 /// dimming leads, as shadcn/ui's overlay's 150 ms does its dialog's 200.
-pub const DIM_LEAD: f32 = 0.75;
+pub const DIM_LEAD: f32 = crate::motion_tokens::DIM_LEAD;
 
 /// How small it starts and ends: `zoom-in-95`, `zoom-out-95`.
-pub const FROM: f32 = 0.95;
+pub const FROM: f32 = crate::motion_tokens::ENTER_SCALE;
 
 /// Its padding and its corner.
-const PADDING: f32 = 20.0;
-const RADIUS: f32 = 12.0;
+const PADDING: f32 = crate::layout_tokens::DIALOG_PADDING;
+const RADIUS: f32 = crate::layout_tokens::DIALOG_CORNER;
 
 /// A dialog coming into view at `now`.
 pub fn shown(now: Instant) -> Shown {
@@ -79,8 +79,13 @@ pub fn backdrop<'a, M: Clone + 'a>(close: M, swallow: M, dim: f32) -> Element<'a
 /// close beside it over `body`, in the middle of the window, `open` of the
 /// way grown to its size and faded in.
 pub fn view<'a, M: Clone + 'a>(title: String, close: Element<'a, M>, body: Element<'a, M>, width: f32, height: f32, open: f32) -> Element<'a, M> {
-    let head = row![text(title).size(17).font(crate::hero::BOLD), Space::new().width(Length::Fill), close].align_y(Alignment::Center);
-    let panel = container(column![head, body].spacing(14))
+    let head = row![
+        text(title).size(crate::layout_tokens::TYPE_SHEET_TITLE).font(crate::hero::BOLD),
+        Space::new().width(Length::Fill),
+        close
+    ]
+    .align_y(Alignment::Center);
+    let panel = container(column![head, body].spacing(crate::layout_tokens::POINTER_SPACE_L))
         .width(Length::Fixed(width))
         .max_height(height)
         .padding(PADDING)

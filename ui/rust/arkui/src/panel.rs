@@ -138,7 +138,7 @@ pub fn entry<'a, M: 'a>(glyph: Option<Element<'a, M>>, label: Element<'a, M>, tr
 /// eye was, and a menu that does not say what it is for is one you close to
 /// check.
 pub fn title<'a, M: 'a>(label: String) -> container::Container<'a, M> {
-    container(text(label).size(11).style(crate::style::dim))
+    container(text(label).size(crate::layout_tokens::TYPE_CAPTION).style(crate::style::dim))
         .height(Length::Fixed(TITLE))
         .align_y(Alignment::Center)
         .padding(Padding::from([0.0, ENTRY_PAD_X]))
@@ -147,7 +147,7 @@ pub fn title<'a, M: 'a>(label: String) -> container::Container<'a, M> {
 /// A label in a panel row, in the one colour legible on it.
 pub fn label<'a, M: 'a>(body: String, lit: bool) -> Element<'a, M> {
     text(body)
-        .size(13)
+        .size(crate::layout_tokens::TYPE_BODY)
         .width(Length::Fill)
         .wrapping(text::Wrapping::None)
         .style(move |theme| text::Style {

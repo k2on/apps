@@ -81,7 +81,7 @@ public fun AddDeviceDialog(make: suspend () -> DeviceLinkShown, onDismiss: () ->
                     s.error != null -> Text(s.error)
                     else -> {
                         QrCode(s.size, s.dark, Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(Space.m))
                         Text(
                             "It works once, for ten minutes.",
                             style = MaterialTheme.typography.bodySmall)

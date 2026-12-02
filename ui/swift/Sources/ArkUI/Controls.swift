@@ -160,7 +160,7 @@ public struct ClockHairline: View {
                 Rectangle().fill(Color.accent)
                     .scaleEffect(x: CGFloat(now) / CGFloat(max(length, 1)), y: 1, anchor: .leading)
             }
-            .frame(height: 2)
+            .frame(height: CGFloat(LayoutTokens.pointerSpaceXxs))
             .accessibilityElement()
             .accessibilityLabel("Position")
             .accessibilityValue(clockWords(now))

@@ -32,11 +32,11 @@ use crate::{glyphs, icon, menu, style, table, vim};
 /// that failed to fill rather than one sized to what is in it. The minimum is
 /// what a `New …` row needs, so a panel holding one short name is not narrower
 /// than its own last row.
-pub const MIN_WIDTH: f32 = 180.0;
-pub const MAX_WIDTH: f32 = 340.0;
+pub const MIN_WIDTH: f32 = crate::layout_tokens::PICKER_MIN_WIDTH;
+pub const MAX_WIDTH: f32 = crate::layout_tokens::PICKER_MAX_WIDTH;
 /// Thirty rows scroll inside a panel of a known size rather than growing one
 /// off the screen.
-pub const MAX_HEIGHT: f32 = 420.0;
+pub const MAX_HEIGHT: f32 = crate::layout_tokens::PICKER_MAX_HEIGHT;
 
 /// One row: what it stands for, what it is called, and whether it is ticked.
 #[derive(Debug, Clone, PartialEq)]
@@ -223,7 +223,7 @@ pub fn view<'a, M: Clone + 'a, T: Clone>(picker: &'a Picker<T>, focused: bool, m
                 .id(NAMING)
                 .on_input(msgs.name)
                 .on_submit(msgs.create.clone())
-                .size(13)
+                .size(crate::layout_tokens::TYPE_BODY)
                 .padding(Padding::from([4.0, 6.0])),
         ),
         (Some(label), None) => {
@@ -251,17 +251,17 @@ pub fn view<'a, M: Clone + 'a, T: Clone>(picker: &'a Picker<T>, focused: bool, m
     let inside: Element<'a, M> = match picker.origin {
         Some(_) => body,
         None => column![
-            container(text(middle(&picker.title, 38)).size(13)).padding(Padding::from([4.0, 10.0])),
+            container(text(middle(&picker.title, 38)).size(crate::layout_tokens::TYPE_BODY)).padding(Padding::from([4.0, 10.0])),
             container(
                 text("j k move  \u{00b7}  <Enter> toggles  \u{00b7}  <Esc> back")
-                    .size(11)
+                    .size(crate::layout_tokens::TYPE_CAPTION)
                     .style(style::dim)
             )
             .padding(Padding::from([0.0, 10.0])),
             rule::horizontal(1),
             body,
         ]
-        .spacing(4)
+        .spacing(crate::layout_tokens::SPACE_XS)
         .into(),
     };
     panel::panel(inside, picker.width).max_height(MAX_HEIGHT).into()

@@ -123,10 +123,10 @@ public object Glass {
     public fun fill(): Color = MaterialTheme.colorScheme.surfaceBright
 
     /** How soft the shadow under glass is: its blur's radius. None, for glass with no shadow. */
-    public val shadow: Dp = 12.dp
+    public val shadow: Dp = Space.m
 
     /** A menu's corners, grown from its button's. */
-    public val menuCorner: Dp = 28.dp
+    public val menuCorner: Dp = LayoutTokens.ACCOUNT_SIZE.dp
 
     /** How wide a menu is, at most: the screen less a margin on each side, if that is narrower. */
     public val menuWidth: Dp = 320.dp
@@ -135,10 +135,10 @@ public object Glass {
     public val margin: Dp = Space.l
 
     /** A sheet's margin from the space's sides and foot: the iPhone's floating sheets'. */
-    public val sheetMargin: Dp = 8.dp
+    public val sheetMargin: Dp = Space.s
 
     /** A sheet's corners: the iPhone's, near the screen's own. */
-    public val sheetCorner: Dp = 36.dp
+    public val sheetCorner: Dp = LayoutTokens.COMMAND_ROW_HEIGHT.dp
 }
 
 /** A piece of glass's outline: a capsule, its ends half its height, or a rounded rectangle. */

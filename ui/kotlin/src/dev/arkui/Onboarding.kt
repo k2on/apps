@@ -83,7 +83,7 @@ public fun OpeningScreen(
     }
     OnboardingPage(mark, title = name, sentence = "Getting $what from $host…") {
         LinearProgressIndicator(
-            Modifier.width(96.dp).align(Alignment.CenterHorizontally),
+            Modifier.width(LayoutTokens.METER_COLUMN_WIDTH.dp).align(Alignment.CenterHorizontally),
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
@@ -130,7 +130,7 @@ public fun ServerScreen(
             keyboardActions = KeyboardActions(onGo = { onContinue() }),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.l))
         Button(
             onClick = onContinue,
             enabled = !checking && typed.isNotBlank(),
@@ -175,7 +175,7 @@ public fun SignInScreen(
                 error,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = Space.l),
             )
         }
         Button(
@@ -194,10 +194,10 @@ public fun SignInScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = Space.s),
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.s))
         TextButton(
             onClick = onChangeServer,
             enabled = phase != SignInPhase.Exchanging,
@@ -219,7 +219,7 @@ public fun PermissionScreen(
 ) {
     OnboardingPage(mark, title = title, sentence = why) {
         Button(onClick = onAllow, modifier = Modifier.fillMaxWidth()) { Text("Allow") }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.s))
         TextButton(onClick = onNotNow, modifier = Modifier.fillMaxWidth()) { Text("Not Now") }
     }
 }
@@ -230,10 +230,10 @@ private fun Busy(what: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center) {
             CircularProgressIndicator(
-                Modifier.size(18.dp),
-                strokeWidth = 2.dp,
+                Modifier.size(LayoutTokens.POINTER_SPACE_XL.dp),
+                strokeWidth = LayoutTokens.POINTER_SPACE_XXS.dp,
                 color = MaterialTheme.colorScheme.onPrimary)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.m))
             Text(what)
         }
 }
@@ -256,7 +256,7 @@ public fun OnboardingPage(
             Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
             contentAlignment = Alignment.TopCenter) {
                 Column(
-                    Modifier.widthIn(max = 420.dp)
+                    Modifier.widthIn(max = LayoutTokens.DIALOG_WIDTH.dp)
                         .fillMaxWidth()
                         .verticalScroll(rememberTransientScrollState())
                         .padding(horizontal = Space.xxl)

@@ -29,7 +29,7 @@ use crate::theme::of;
 
 /// How big a glyph is drawn beside a line of 13pt text — a transport button, a
 /// panel entry's glyph column, a tick.
-pub const SIZE: f32 = 15.0;
+pub const SIZE: f32 = crate::layout_tokens::GLYPH_SIZE;
 
 /// A glyph at `size`, in whatever `tint` answers from the app's palette.
 ///

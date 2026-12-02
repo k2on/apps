@@ -61,16 +61,16 @@ fn now_ms() -> i64 {
 }
 
 /// What a page is padded by.
-const PAD: f32 = 18.0;
+const PAD: f32 = crate::layout_tokens::POINTER_SPACE_XL;
 /// A dialog's width.
 const DIALOG: f32 = 420.0;
 /// Above the sidebar's first place and below its last.
-const SIDEBAR_PAD: f32 = 10.0;
+const SIDEBAR_PAD: f32 = crate::layout_tokens::POINTER_SPACE_M;
 /// A toolbar button's glyph, and the square it is pressed in.
-const BAR_GLYPH: f32 = 17.0;
-const BAR_BUTTON: f32 = 30.0;
+const BAR_GLYPH: f32 = crate::layout_tokens::BAR_GLYPH_SIZE;
+const BAR_BUTTON: f32 = crate::layout_tokens::BAR_BUTTON_SIZE;
 /// A large title's size, under the toolbar short of a sidebar.
-const LARGE_TITLE: f32 = 28.0;
+const LARGE_TITLE: f32 = crate::layout_tokens::TYPE_LARGE_TITLE;
 
 /// `view` as iced draws it.
 pub fn element<M: Clone + 'static>(view: View<M>) -> Element<'static, M> {
@@ -80,7 +80,7 @@ pub fn element<M: Clone + 'static>(view: View<M>) -> Element<'static, M> {
             // What goes over (a sheet, a question) over the rest, as a
             // page's is: in a column it would be drawn nowhere.
             let (over, body): (Vec<View<M>>, Vec<View<M>>) = flatten(v).into_iter().partition(|v| matches!(v, View::Part(Part::Overlay { .. })));
-            let base: Element<'static, M> = column(body.into_iter().flat_map(nodes)).spacing(8).into();
+            let base: Element<'static, M> = column(body.into_iter().flat_map(nodes)).spacing(crate::layout_tokens::SPACE_S).into();
             overlaid(base, over)
         }
     }
@@ -119,7 +119,7 @@ fn page<M: Clone + 'static>(title: Val<String>, content: View<M>) -> Element<'st
     // Its title is the toolbar's (`shell`), inline or large: not said twice.
     let _ = title;
     let list = column(body)
-        .spacing(10)
+        .spacing(crate::layout_tokens::POINTER_SPACE_M)
         .padding(PAD)
         .max_width(if wide { f32::INFINITY } else { PAGE_WIDTH });
     overlaid(scrollable(container(list).center_x(Length::Fill)).height(Length::Fill).into(), over)
@@ -153,7 +153,7 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             };
             crate::parts::progress_bar(fraction.get() as f32, tint, crate::figures::GOAL_GIRTH)
         }
-        Part::Detail { content } => scrollable(column(nodes(*content)).spacing(14).padding([12, 14]))
+        Part::Detail { content } => scrollable(column(nodes(*content)).spacing(crate::layout_tokens::POINTER_SPACE_L).padding([crate::layout_tokens::SPACE_M, crate::layout_tokens::POINTER_SPACE_L]))
             .height(Length::Fill)
             .into(),
         Part::Section(s) => section(s),
@@ -165,15 +165,15 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             typed,
         } => field(label, value.get(), problem.get(), typed),
         Part::AmountField { label, typed, problem, on } => field(&label.get(), typed.get(), problem.get(), on),
-        Part::Chips(c) => row(nodes(*c)).spacing(4).wrap().into(),
+        Part::Chips(c) => row(nodes(*c)).spacing(crate::layout_tokens::SPACE_XS).wrap().into(),
         Part::FormSection { header, footer, content } => {
-            let mut c = column![].spacing(6);
+            let mut c = column![].spacing(crate::layout_tokens::POINTER_SPACE_S);
             if let Some(h) = header {
-                c = c.push(text(h.get()).size(12).style(style::dim));
+                c = c.push(text(h.get()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim));
             }
             c = c.extend(nodes(*content));
             if let Some(f) = footer {
-                c = c.push(text(f.get()).size(12).style(style::dim));
+                c = c.push(text(f.get()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim));
             }
             c.into()
         }
@@ -186,7 +186,7 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
                 }
                 _ => None,
             });
-            row(chips).spacing(4).wrap().into()
+            row(chips).spacing(crate::layout_tokens::SPACE_XS).wrap().into()
         }
         Part::Choice { .. } | Part::SearchChoice { .. } => return None,
         Part::SearchPicker {
@@ -206,9 +206,9 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         } => field(&label.get(), typed.get(), problem.get(), on_typed),
         Part::Chip { label, selected, tap, .. } => parts::chip(&label.get(), selected.get(), tap),
         Part::Toggle { title, note, on, change } => {
-            let mut c = column![checkbox(on.get()).label(title).on_toggle(move |b| change.call(b))].spacing(2);
+            let mut c = column![checkbox(on.get()).label(title).on_toggle(move |b| change.call(b))].spacing(crate::layout_tokens::POINTER_SPACE_XXS);
             if let Some(n) = note {
-                c = c.push(text(n.get()).size(12).style(style::dim));
+                c = c.push(text(n.get()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim));
             }
             c.into()
         }
@@ -223,16 +223,16 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             let head = column![
                 parts::tile(shape(&glyph.get()), |t| crate::theme::of(t).primary.base.color, 72.0),
                 text(title.get()).size(LARGE_TITLE).font(crate::hero::BOLD),
-                text(sentence.get()).size(14).style(style::dim).align_x(Alignment::Center),
+                text(sentence.get()).size(crate::layout_tokens::TYPE_ROW).style(style::dim).align_x(Alignment::Center),
             ]
-            .spacing(8)
+            .spacing(crate::layout_tokens::SPACE_S)
             .align_x(Alignment::Center);
-            let body = column![head, Space::new().height(18)]
+            let body = column![head, Space::new().height(crate::layout_tokens::POINTER_SPACE_XL)]
                 .extend(nodes(*content))
-                .spacing(10)
+                .spacing(crate::layout_tokens::POINTER_SPACE_M)
                 .align_x(Alignment::Center)
                 .max_width(DIALOG);
-            scrollable(container(body).width(Length::Fill).center_x(Length::Fill).padding([48.0, PAD]))
+            scrollable(container(body).width(Length::Fill).center_x(Length::Fill).padding([crate::layout_tokens::WINDOW_TOP_INSET, PAD]))
                 .height(Length::Fill)
                 .into()
         }
@@ -250,14 +250,14 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
                 input = input.on_input(move |s| on.call(s)).on_submit(submit);
             }
             let under = problem.get().map(|p| {
-                text(p).size(12).style(|t| iced::widget::text::Style {
+                text(p).size(crate::layout_tokens::TYPE_FOOTNOTE).style(|t| iced::widget::text::Style {
                     color: Some(crate::theme::of(t).danger.base.color),
                     ..Default::default()
                 })
             });
-            column![text(label).size(12).style(style::dim), input]
+            column![text(label).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim), input]
                 .push_maybe(under)
-                .spacing(4)
+                .spacing(crate::layout_tokens::SPACE_XS)
                 .width(Length::Fill)
                 .into()
         }
@@ -302,8 +302,8 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
                 None => container(
                     row![]
                         .push_maybe(url.is_empty().then(|| icon::plain(shape("refresh-cw"), true)))
-                        .push(text(label.get()).size(13).style(style::dim))
-                        .spacing(6),
+                        .push(text(label.get()).size(crate::layout_tokens::TYPE_BODY).style(style::dim))
+                        .spacing(crate::layout_tokens::POINTER_SPACE_S),
                 )
                 .center_x(Length::Fill)
                 .padding(PAD)
@@ -406,30 +406,30 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
                 false => p.background.base.text,
             }))
             .on_press(mute)
-            .padding(6)
+            .padding(crate::layout_tokens::POINTER_SPACE_S)
             .style(style::bare);
             let at = level.get().clamp(0, 100);
             let done = change.call(at);
             let _ = label;
             row![
-                tooltip(speaker, text(if muted { "Unmute" } else { "Mute" }).size(12), tooltip::Position::Top),
+                tooltip(speaker, text(if muted { "Unmute" } else { "Mute" }).size(crate::layout_tokens::TYPE_FOOTNOTE), tooltip::Position::Top),
                 parts::bar(0.0..=100.0, at as f32, move |v| change.call(v.round() as i64))
                     .on_release(done)
                     .width(Length::Fill)
             ]
-            .spacing(6)
+            .spacing(crate::layout_tokens::POINTER_SPACE_S)
             .align_y(Alignment::Center)
             .width(Length::Fill)
             .into()
         }
         Part::DateField { label, day, typed } => column![
-            text(label).size(12).style(style::dim),
+            text(label).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
             text_input("2026-11-11", &day.get())
                 .on_input(move |s| typed.call(s))
                 .style(style::field)
-                .padding([6, 8]),
+                .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_S]),
         ]
-        .spacing(4)
+        .spacing(crate::layout_tokens::SPACE_XS)
         .into(),
         Part::Table { columns, rows } => data_table(columns, *rows),
         // A table's rows are its own (`data_table`): alone, as a list's.
@@ -450,7 +450,7 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             text: t,
             typed,
             content,
-        } => column![container(search(prompt, t.get(), typed)).padding([6, 12]), element(*content)]
+        } => column![container(search(prompt, t.get(), typed)).padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_M]), element(*content)]
             .height(Length::Fill)
             .into(),
         // The shell's are drawn by `shell`, with the window's frame; a
@@ -568,7 +568,7 @@ fn draw<'a, M: Clone + 'static>(v: View<M>, ctx: &mut Ctx<'a, '_, M>) -> Element
         // whole size, since a stack's layers are laid out in its first's.
         0 => Space::new().width(Length::Fill).height(Length::Fill).into(),
         1 => body.pop().unwrap_or_else(|| Space::new().into()),
-        _ => column(body).spacing(8).into(),
+        _ => column(body).spacing(crate::layout_tokens::SPACE_S).into(),
     };
     match over.is_empty() {
         true => base,
@@ -651,9 +651,14 @@ fn tab_sections<'a, M: Clone + 'static>(
                 let top = row(heads
                     .into_iter()
                     .map(|(title, _, tag, badge, on)| top_tab(title, badge, on, select.call(tag))))
-                .spacing(2)
+                .spacing(crate::layout_tokens::POINTER_SPACE_XXS)
                 .align_y(Alignment::Center);
-                ctx.top_tabs = Some(container(top).padding(3).style(style::capsule_group).into());
+                ctx.top_tabs = Some(
+                    container(top)
+                        .padding(crate::layout_tokens::POINTER_SPACE_XXS)
+                        .style(style::capsule_group)
+                        .into(),
+                );
                 return with_bar(draw(content, ctx), bar);
             }
             let tabs = row(heads
@@ -663,7 +668,9 @@ fn tab_sections<'a, M: Clone + 'static>(
             column![
                 container(shown).height(Length::Fill),
                 rule::horizontal(1).style(style::edge),
-                container(tabs).padding([2, 8]).style(style::surface)
+                container(tabs)
+                    .padding([crate::layout_tokens::POINTER_SPACE_XXS, crate::layout_tokens::SPACE_S])
+                    .style(style::surface)
             ]
             .into()
         }
@@ -685,10 +692,14 @@ fn with_bar<'a, M: 'a>(shown: Element<'a, M>, bar: Option<Element<'a, M>>) -> El
 /// skip.
 fn accessory_bar<'a, M: Clone + 'a>(bar: Element<'a, M>, open: M) -> Element<'a, M> {
     let pressed = button(bar).on_press(open).padding(0).width(Length::Fill).style(style::bare);
-    container(container(pressed).padding([4, 6]).style(style::card))
-        .padding([6, 10])
-        .width(Length::Fill)
-        .into()
+    container(
+        container(pressed)
+            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_S])
+            .style(style::card),
+    )
+    .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::POINTER_SPACE_M])
+    .width(Length::Fill)
+    .into()
 }
 
 /// What the accessory grew into: the whole window, on the page's ground,
@@ -699,10 +710,13 @@ fn accessory_bar<'a, M: Clone + 'a>(bar: Element<'a, M>, open: M) -> Element<'a,
 fn accessory_full<'a, M: Clone + 'a>(full: Element<'a, M>, close: M) -> Element<'a, M> {
     let shut = button(icon::tinted(shape("chevron-down"), BAR_GLYPH, |p| p.background.base.text))
         .on_press(close)
-        .padding(6)
+        .padding(crate::layout_tokens::POINTER_SPACE_S)
         .style(style::bare);
-    let head = row![shut].padding([6, 10]).height(TOOLBAR_HEIGHT).align_y(Alignment::Center);
-    let column_of = container(full).max_width(DIALOG + 100.0).padding(PAD);
+    let head = row![shut]
+        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::POINTER_SPACE_M])
+        .height(TOOLBAR_HEIGHT)
+        .align_y(Alignment::Center);
+    let column_of = container(full).max_width(crate::layout_tokens::SHEET_WIDTH).padding(PAD);
     let body = scrollable(container(column_of).center_x(Length::Fill)).height(Length::Fill);
     container(column![head, body])
         .width(Length::Fill)
@@ -793,7 +807,11 @@ fn shell_part<'a, M: Clone + 'static>(p: Part<M>, ctx: &mut Ctx<'a, '_, M>) -> E
             text: t,
             typed,
             content,
-        } => column![container(search(prompt, t.get(), typed)).padding([6, 12]), draw(*content, ctx)].into(),
+        } => column![
+            container(search(prompt, t.get(), typed)).padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_M]),
+            draw(*content, ctx)
+        ]
+        .into(),
         Part::Inspector {
             title,
             shown,
@@ -811,12 +829,12 @@ fn shell_part<'a, M: Clone + 'static>(p: Part<M>, ctx: &mut Ctx<'a, '_, M>) -> E
                     cursor::modal_drawn(&close);
                     let pane = column![
                         row![
-                            text(title).size(15).font(crate::hero::BOLD),
+                            text(title).size(crate::layout_tokens::TYPE_HEADLINE).font(crate::hero::BOLD),
                             Space::new().width(Length::Fill),
                             bar_button("Done", "x", Placement::Primary, true, close.clone())
                         ]
                         .align_y(Alignment::Center)
-                        .padding([8, 12]),
+                        .padding([crate::layout_tokens::SPACE_S, crate::layout_tokens::SPACE_M]),
                         container(cursor::in_pane(Pane::Inspector, || draw(*inspector, ctx))).height(Length::Fill)
                     ];
                     stack![
@@ -858,9 +876,12 @@ fn shell_part<'a, M: Clone + 'static>(p: Part<M>, ctx: &mut Ctx<'a, '_, M>) -> E
             }
             // A title is never broken: a window too narrow for every tab
             // scrolls them sideways.
-            let heads = scrollable(row(heads).spacing(4).align_y(Alignment::Center)).direction(scrollable::Direction::Horizontal(Default::default()));
+            let heads = scrollable(row(heads).spacing(crate::layout_tokens::SPACE_XS).align_y(Alignment::Center))
+                .direction(scrollable::Direction::Horizontal(Default::default()));
             column![
-                container(heads).center_x(Length::Fill).padding([6, 12]),
+                container(heads)
+                    .center_x(Length::Fill)
+                    .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_M]),
                 rule::horizontal(1).style(style::edge),
                 container(draw(shown, ctx)).height(Length::Fill)
             ]
@@ -880,7 +901,8 @@ fn pushed<'a, M: Clone + 'static>(detail: View<M>, back: M, ctx: &mut Ctx<'a, '_
         return draw(detail, ctx);
     }
     column![
-        container(bar_button("Back", "chevron-left", Placement::Navigation, true, back)).padding([4, 8]),
+        container(bar_button("Back", "chevron-left", Placement::Navigation, true, back))
+            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::SPACE_S]),
         container(draw(detail, ctx)).height(Length::Fill),
     ]
     .into()
@@ -919,7 +941,7 @@ fn toolbar<'a, M: Clone + 'static>(title: String, items: View<M>, content: View<
     let frame = ctx.frame;
     let how = sections(frame);
     let (search, toggle, content) = peel(content);
-    let mut lead = row![].spacing(2).align_y(Alignment::Center);
+    let mut lead = row![].spacing(crate::layout_tokens::POINTER_SPACE_XXS).align_y(Alignment::Center);
     if let Some(back) = ctx.back.take() {
         lead = lead.push(bar_button("Back", "chevron-left", Placement::Navigation, true, back));
     }
@@ -949,9 +971,14 @@ fn toolbar<'a, M: Clone + 'static>(title: String, items: View<M>, content: View<
         trailing.push(account_button(name, tap));
     }
     let inline = how == Sections::Sidebar;
-    let mut line = row![lead].spacing(8).align_y(Alignment::Center);
+    let mut line = row![lead].spacing(crate::layout_tokens::SPACE_S).align_y(Alignment::Center);
     if inline {
-        line = line.push(text(title.clone()).size(15).font(crate::hero::BOLD).wrapping(text::Wrapping::None));
+        line = line.push(
+            text(title.clone())
+                .size(crate::layout_tokens::TYPE_HEADLINE)
+                .font(crate::hero::BOLD)
+                .wrapping(text::Wrapping::None),
+        );
     }
     line = line.push(Space::new().width(Length::Fill));
     match ctx.top_tabs.take() {
@@ -959,7 +986,7 @@ fn toolbar<'a, M: Clone + 'static>(title: String, items: View<M>, content: View<
         None => line = line.extend(principal),
     }
     line = line.push(Space::new().width(Length::Fill));
-    line = line.push(row(trailing).spacing(2).align_y(Alignment::Center));
+    line = line.push(row(trailing).spacing(crate::layout_tokens::POINTER_SPACE_XXS).align_y(Alignment::Center));
     let (in_bar, under) = match how {
         Sections::BottomBar => (None, search),
         _ => (search, None),
@@ -971,7 +998,10 @@ fn toolbar<'a, M: Clone + 'static>(title: String, items: View<M>, content: View<
         };
         line = line.push(container(s).width(wide));
     }
-    let mut out = column![container(line).height(TOOLBAR_HEIGHT).padding([0, 12]).center_y(TOOLBAR_HEIGHT)];
+    let mut out = column![container(line)
+        .height(TOOLBAR_HEIGHT)
+        .padding([0.0, crate::layout_tokens::SPACE_M])
+        .center_y(TOOLBAR_HEIGHT)];
     if inline {
         out = out.push(rule::horizontal(1).style(style::edge));
     } else {
@@ -1081,9 +1111,12 @@ fn action_bar<M: Clone + 'static>(items: Vec<ActionItem<M>>, content: View<M>) -
     ]
     .align_x(Alignment::Center)
     .height(Length::Fill);
-    row![container(column(nodes(content)).spacing(8)).width(Length::Fill), bar]
-        .spacing(8)
-        .into()
+    row![
+        container(column(nodes(content)).spacing(crate::layout_tokens::SPACE_S)).width(Length::Fill),
+        bar
+    ]
+    .spacing(crate::layout_tokens::SPACE_S)
+    .into()
 }
 
 /// Who is signed in, the toolbar's last item: their initial on their
@@ -1122,7 +1155,9 @@ fn toggle_button<'a, M: Clone + 'a>(title: &'static str, shown: bool, tap: M) ->
 fn tip<'a, M: 'a>(content: impl Into<Element<'a, M>>, words: impl Into<String>) -> Element<'a, M> {
     tooltip(
         content,
-        container(text(words.into()).size(12)).padding([3, 8]).style(style::card),
+        container(text(words.into()).size(crate::layout_tokens::TYPE_FOOTNOTE))
+            .padding([crate::layout_tokens::POINTER_SPACE_XXS, crate::layout_tokens::SPACE_S])
+            .style(style::card),
         tooltip::Position::Bottom,
     )
     .gap(4)
@@ -1137,16 +1172,19 @@ fn pane_tab<'a, M: Clone + 'a>(title: &'static str, glyph: &'static str, on: boo
         false => p.background.base.text.scale_alpha(0.65),
     };
     let label = column![
-        icon::tinted(shape(glyph), 22.0, tint),
-        text(title).size(11).wrapping(text::Wrapping::None).style(move |t| text::Style {
-            color: Some(tint(crate::theme::of(t))),
-            ..Default::default()
-        })
+        icon::tinted(shape(glyph), crate::layout_tokens::TILE_FIGURE_SIZE, tint),
+        text(title)
+            .size(crate::layout_tokens::TYPE_CAPTION)
+            .wrapping(text::Wrapping::None)
+            .style(move |t| text::Style {
+                color: Some(tint(crate::theme::of(t))),
+                ..Default::default()
+            })
     ]
-    .spacing(3)
+    .spacing(crate::layout_tokens::POINTER_SPACE_XXS)
     .align_x(Alignment::Center);
     button(label)
-        .padding([4, 12])
+        .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::SPACE_M])
         .style(move |t, s| style::capsule(t, s, on))
         .on_press(press)
         .into()
@@ -1155,20 +1193,20 @@ fn pane_tab<'a, M: Clone + 'a>(title: &'static str, glyph: &'static str, on: boo
 /// A section in the tab bar at the top: its title in a capsule, lit when
 /// shown, its count a dot of the error's colour.
 fn top_tab<'a, M: Clone + 'a>(title: String, badge: Option<i64>, on: bool, press: M) -> Element<'a, M> {
-    let mut label = row![text(title).size(13).style(move |t| text::Style {
+    let mut label = row![text(title).size(crate::layout_tokens::TYPE_BODY).style(move |t| text::Style {
         color: Some(match on {
             true => crate::theme::of(t).primary.base.color,
             false => crate::theme::of(t).background.base.text,
         }),
         ..Default::default()
     })]
-    .spacing(4)
+    .spacing(crate::layout_tokens::SPACE_XS)
     .align_y(Alignment::Center);
     if let Some(n) = badge {
         label = label.push(parts::count_badge(n));
     }
     button(label)
-        .padding([5, 12])
+        .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::SPACE_M])
         .style(move |t, s| style::capsule(t, s, on))
         .on_press(press)
         .into()
@@ -1181,22 +1219,22 @@ fn bottom_tab<'a, M: Clone + 'a>(title: String, glyph: String, badge: Option<i64
         true => p.primary.base.color,
         false => p.background.base.text.scale_alpha(0.6),
     };
-    let mut mark = row![icon::tinted(shape(&glyph), BAR_GLYPH, tint)].spacing(2);
+    let mut mark = row![icon::tinted(shape(&glyph), BAR_GLYPH, tint)].spacing(crate::layout_tokens::POINTER_SPACE_XXS);
     if let Some(n) = badge {
         mark = mark.push(parts::count_badge(n));
     }
     let label = column![
         mark,
-        text(title).size(10).style(move |t| text::Style {
+        text(title).size(crate::layout_tokens::TYPE_CAPTION2).style(move |t| text::Style {
             color: Some(tint(crate::theme::of(t))),
             ..Default::default()
         })
     ]
-    .spacing(2)
+    .spacing(crate::layout_tokens::POINTER_SPACE_XXS)
     .align_x(Alignment::Center);
     button(container(label).center_x(Length::Fill))
         .width(Length::Fill)
-        .padding([6, 0])
+        .padding([crate::layout_tokens::POINTER_SPACE_S, 0.0])
         .style(style::bare)
         .on_press(press)
         .into()
@@ -1212,7 +1250,7 @@ fn section<M: Clone + 'static>(s: Section<M>) -> Element<'static, M> {
     let total: Option<Element<'static, M>> = match note {
         Some(words) => Some(
             text(words)
-                .size(13)
+                .size(crate::layout_tokens::TYPE_BODY)
                 .font(crate::hero::BOLD)
                 .style(|t| text::Style {
                     color: Some(parts::Tint::Caution.color(t)),
@@ -1229,7 +1267,7 @@ fn section<M: Clone + 'static>(s: Section<M>) -> Element<'static, M> {
     let trailing: Option<Element<'static, M>> = match (s.columns, total) {
         (Some(k), total) => {
             let cell = |title: &'static str, figure: Element<'static, M>| -> Element<'static, M> {
-                column![text(title).size(10).style(style::faint(0.45)), figure]
+                column![text(title).size(crate::layout_tokens::TYPE_CAPTION2).style(style::faint(0.45)), figure]
                     .align_x(Alignment::End)
                     .width(METER_COLUMN)
                     .into()
@@ -1270,14 +1308,17 @@ fn section<M: Clone + 'static>(s: Section<M>) -> Element<'static, M> {
         out = out.push(parts::group_card(rows));
     }
     if let Some(note) = s.footer.and_then(|f| f.get()) {
-        out = out.push(container(text(note).size(12).style(style::dim)).padding([6, 4]));
+        out = out.push(
+            container(text(note).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim))
+                .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_XS]),
+        );
     }
     out.into()
 }
 
 /// A column's width beside a row's name, and the gap between two.
-const METER_COLUMN: f32 = 96.0;
-const COLUMN_GAP: f32 = 12.0;
+const METER_COLUMN: f32 = crate::layout_tokens::METER_COLUMN_WIDTH;
+const COLUMN_GAP: f32 = crate::layout_tokens::SPACE_M;
 
 /// A row's button with its menu, opened by the keys while the cursor is on
 /// it ([`Keyed`]); the button alone when it offers nothing.
@@ -1307,21 +1348,23 @@ fn menu_of<M: Clone + 'static>(menu: Vec<ark_app::view::MenuItem<M>>) -> Vec<con
 }
 
 fn list_row<M: Clone + 'static>(r: ListRow<M>) -> Element<'static, M> {
-    let mut line = row![].spacing(10).align_y(Alignment::Center);
+    let mut line = row![].spacing(crate::layout_tokens::POINTER_SPACE_M).align_y(Alignment::Center);
     match &r.picture {
         Picture::None => {}
         Picture::Tile(g) => line = line.push(parts::tile(shape(g), |t| style::dim(t).color.unwrap_or_default(), 28.0)),
         Picture::Mark { glyph, .. } => line = line.push(parts::tile(shape(&glyph.get()), |t| crate::theme::of(t).primary.base.color, 28.0)),
-        Picture::Glyph(g) => line = line.push(icon::tinted(shape(g), 16.0, |p| p.primary.base.color)),
+        Picture::Glyph(g) => line = line.push(icon::tinted(shape(g), crate::layout_tokens::ROW_GLYPH_SIZE, |p| p.primary.base.color)),
     }
     // An action's row is in the accent, as the phones draw it.
     let accent = r.accent;
-    let title = text(r.title.get()).size(14).style(move |t| text::Style {
+    let title = text(r.title.get()).size(crate::layout_tokens::TYPE_ROW).style(move |t| text::Style {
         color: accent.then(|| crate::theme::of(t).primary.base.color),
         ..Default::default()
     });
     let words: Element<'static, M> = match &r.subtitle {
-        Some(s) => column![title, text(s.get()).size(12).style(style::dim)].spacing(1).into(),
+        Some(s) => column![title, text(s.get()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim)]
+            .spacing(crate::layout_tokens::HAIRLINE_WIDTH)
+            .into(),
         None => title.into(),
     };
     line = line.push(words).push(Space::new().width(Length::Fill));
@@ -1332,7 +1375,7 @@ fn list_row<M: Clone + 'static>(r: ListRow<M>) -> Element<'static, M> {
         line = line.push(amount(a.get(), 14, r.quiet));
     }
     if let Some(v) = &r.value {
-        line = line.push(text(v.get()).size(14).style(style::dim));
+        line = line.push(text(v.get()).size(crate::layout_tokens::TYPE_ROW).style(style::dim));
     }
     if r.pushes {
         line = line.push(icon::plain(glyphs::CHEVRON, true));
@@ -1340,12 +1383,15 @@ fn list_row<M: Clone + 'static>(r: ListRow<M>) -> Element<'static, M> {
     // A row that does nothing is no button: a button without a press is
     // drawn disabled, faded.
     if r.tap.is_none() && r.menu.is_empty() {
-        return container(line).width(Length::Fill).padding([2, 0]).into();
+        return container(line)
+            .width(Length::Fill)
+            .padding([crate::layout_tokens::POINTER_SPACE_XXS, 0.0])
+            .into();
     }
     let keyed = cursor::row_bound(&r.title.get(), r.tap.as_ref(), cursor::bound(&r.menu));
     let b = button(lit_row(line, keyed == Keyed::Here))
         .width(Length::Fill)
-        .padding([2, 0])
+        .padding([crate::layout_tokens::POINTER_SPACE_XXS, 0.0])
         .style(style::bare)
         .on_press_maybe(r.tap);
     row_menu(b, r.title.get(), menu_of(r.menu), keyed)
@@ -1362,12 +1408,12 @@ fn lit_row<M: 'static>(line: impl Into<Element<'static, M>>, lit: bool) -> Eleme
 
 fn field<M: Clone + 'static>(label: &str, value: String, problem: Option<String>, typed: Input<String, M>) -> Element<'static, M> {
     let mut c = column![
-        text(label.to_string()).size(12).style(style::dim),
+        text(label.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
         text_input(label, &value).on_input(move |s| typed.call(s)).style(style::field)
     ]
-    .spacing(4);
+    .spacing(crate::layout_tokens::SPACE_XS);
     if let Some(p) = problem {
-        c = c.push(text(p).size(12).style(|t| text::Style {
+        c = c.push(text(p).size(crate::layout_tokens::TYPE_FOOTNOTE).style(|t| text::Style {
             color: Some(crate::theme::of(t).danger.base.color),
             ..Default::default()
         }));
@@ -1453,10 +1499,12 @@ fn cell_colour(p: &iced::theme::palette::Extended, tint: &str) -> iced::Color {
 fn table_cell<M: 'static>(c: TableCell, column: Option<&TableColumn>) -> Element<'static, M> {
     let width = column.map(column_width).unwrap_or(Length::Shrink);
     let align = column.map(|c| c.align).unwrap_or(ColumnAlign::Start);
-    let mut line = row![].spacing(4).align_y(Alignment::Center);
+    let mut line = row![].spacing(crate::layout_tokens::SPACE_XS).align_y(Alignment::Center);
     if !c.glyph.is_empty() {
         let tint = c.tint.clone();
-        line = line.push(icon::tinted(shape(&c.glyph), 13.0, move |p| cell_colour(p, &tint)));
+        line = line.push(icon::tinted(shape(&c.glyph), crate::layout_tokens::TYPE_BODY, move |p| {
+            cell_colour(p, &tint)
+        }));
     }
     if !c.text.is_empty() {
         let tint = c.tint.clone();
@@ -1493,7 +1541,7 @@ fn table_row<M: Clone + 'static>(columns: &[TableColumn], r: TableRow<M>, odd: u
     let marked = r.marked.as_ref().is_some_and(|m| m.get());
     let mut line = row![].align_y(Alignment::Center);
     line = line.push(match marked {
-        true => container(text("\u{25cf}").size(8).style(|t| text::Style {
+        true => container(text("\u{25cf}").size(crate::layout_tokens::DOT_SIZE).style(|t| text::Style {
             color: Some(crate::theme::of(t).primary.base.color),
             ..Default::default()
         }))

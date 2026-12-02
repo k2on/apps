@@ -75,19 +75,19 @@ import kotlinx.coroutines.launch
 
 public object PinnedBar {
     /** How tall the bar is below the status bar: what a list under it is padded by at its top. */
-    public val HEIGHT: Dp = 56.dp
+    public val HEIGHT: Dp = LayoutTokens.SHEET_BAR_HEIGHT.dp
 
     /** The side of the header's art in the bar. */
-    public val ART: Dp = 28.dp
+    public val ART: Dp = LayoutTokens.ACCOUNT_SIZE.dp
 
     /** The corners of a square cover at [ART]; a face is round. */
-    public val CORNER: Dp = 4.dp
+    public val CORNER: Dp = Space.xs
 
     /** How far the copy rises as it comes in: ui/theme.toml's `rise`. */
     public val RISE: Dp = MotionTokens.RISE.dp
 
     /** How far the soft edge under the bar runs into the list. */
-    public val EDGE: Dp = 16.dp
+    public val EDGE: Dp = Space.l
 
     /**
      * Whether the list's first item, its header, has gone up past `foot`, the bar's foot in the
@@ -193,12 +193,12 @@ public fun PinnedBar(
 @Composable
 private fun ShadedBack(onBack: () -> Unit, ground: State<Float>) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).pressable(onClick = onBack, role = Role.Button).semantics { contentDescription = "Back" },
+        Modifier.size(LayoutTokens.ART_ROW.dp).clip(CircleShape).pressable(onClick = onBack, role = Role.Button).semantics { contentDescription = "Back" },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - ground.value }.background(MaterialTheme.colorScheme.scrim.copy(alpha = SHADE)))
-        Icon(ArkGlyphs.Back, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp).graphicsLayer { alpha = 1f - ground.value })
-        Icon(ArkGlyphs.Back, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp).graphicsLayer { alpha = ground.value })
+        Icon(ArkGlyphs.Back, contentDescription = null, tint = Color.White, modifier = Modifier.size(Space.xl).graphicsLayer { alpha = 1f - ground.value })
+        Icon(ArkGlyphs.Back, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(Space.xl).graphicsLayer { alpha = ground.value })
     }
 }
 

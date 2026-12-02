@@ -45,7 +45,7 @@ public struct MarkedCents: View {
     }
 
     public var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
             Image(systemName: mark)
                 .imageScale(.small)
                 .foregroundStyle(.quiet)
@@ -88,8 +88,8 @@ public struct Pill<Content: View>: View {
             .font(.subheadline.weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(tint == .neutral ? Color.quiet : tint.color)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
+            .padding(.horizontal, CGFloat(LayoutTokens.pointerSpaceM))
+            .padding(.vertical, Space.xs)
             .background(tint == .neutral ? Color.quiet.opacity(0.12) : tint.color.opacity(0.16), in: Capsule())
     }
 }

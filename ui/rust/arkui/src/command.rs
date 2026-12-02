@@ -39,22 +39,22 @@ use crate::theme::of;
 use crate::{dialog, glyphs, icon};
 
 /// How wide it is: `max-w-lg`, 32 rem.
-pub const WIDTH: f32 = 512.0;
+pub const WIDTH: f32 = crate::layout_tokens::COMMAND_WIDTH;
 
 /// The tallest its list gets before it scrolls: `max-h-[300px]`.
-pub const LIST_HEIGHT: f32 = 300.0;
+pub const LIST_HEIGHT: f32 = crate::layout_tokens::COMMAND_LIST_HEIGHT;
 
 /// The box's line, a group's heading, a row, and the room around a group:
 /// `h-12`, the heading's `py-1.5` over `text-xs`, the row's `py-1.5` over
 /// `text-sm`, and the group's `p-1`.
-pub const INPUT: f32 = 48.0;
-pub const HEADING: f32 = 28.0;
-pub const ROW: f32 = 34.0;
-pub const GROUP_PAD: f32 = 4.0;
+pub const INPUT: f32 = crate::layout_tokens::COMMAND_INPUT_HEIGHT;
+pub const HEADING: f32 = crate::layout_tokens::COMMAND_HEADING_HEIGHT;
+pub const ROW: f32 = crate::layout_tokens::COMMAND_ROW_HEIGHT;
+pub const GROUP_PAD: f32 = crate::layout_tokens::SPACE_XS;
 
 /// What the list says when nothing is found, and how tall it is: `py-6`.
 pub const EMPTY: &str = "No results found.";
-pub const EMPTY_HEIGHT: f32 = 68.0;
+pub const EMPTY_HEIGHT: f32 = crate::layout_tokens::COMMAND_EMPTY_HEIGHT;
 
 /// One thing it found: a glyph, what it is called, a quieter word beside it
 /// (who made it, what kind it is), and the message choosing it sends.
@@ -318,7 +318,7 @@ pub fn panel<'a, M: Clone + 'a>(
     let mut input = text_input(placeholder, &command.query)
         .id(messages.input)
         .on_input(messages.typed)
-        .size(14)
+        .size(crate::layout_tokens::TYPE_ROW)
         .padding(Padding::ZERO)
         .style(|theme, status| {
             let palette = of(theme);
@@ -333,11 +333,14 @@ pub fn panel<'a, M: Clone + 'a>(
     if let Some(m) = chosen {
         input = input.on_submit(m);
     }
-    let search = row![icon::tinted(glyphs::SEARCH, 16.0, |p| p.background.strong.text), input]
-        .spacing(10)
-        .align_y(Alignment::Center)
-        .padding([0.0, 12.0])
-        .height(Length::Fixed(INPUT));
+    let search = row![
+        icon::tinted(glyphs::SEARCH, crate::layout_tokens::ROW_GLYPH_SIZE, |p| p.background.strong.text),
+        input
+    ]
+    .spacing(crate::layout_tokens::POINTER_SPACE_M)
+    .align_y(Alignment::Center)
+    .padding([0.0, crate::layout_tokens::SPACE_M])
+    .height(Length::Fixed(INPUT));
     let list = found(command, groups, messages.at, messages.scrolled, messages.list);
     let panel = container(column![search, rule::horizontal(1).style(crate::style::edge), list])
         .width(Length::Fixed(width))
@@ -366,7 +369,7 @@ fn found<'a, M: Clone + 'a>(
 ) -> Element<'a, M> {
     let height = list_height(&groups);
     if rows(&groups) == 0 {
-        container(text(EMPTY).size(13))
+        container(text(EMPTY).size(crate::layout_tokens::TYPE_BODY))
             .center_x(Length::Fill)
             .center_y(Length::Fixed(EMPTY_HEIGHT))
             .into()
@@ -374,26 +377,28 @@ fn found<'a, M: Clone + 'a>(
         let mut list = Column::new();
         let mut i = 0;
         for g in groups.into_iter().filter(|g| !g.items.is_empty()) {
-            let mut group = column![container(text(g.heading).size(11).style(|t| text::Style {
+            let mut group = column![container(text(g.heading).size(crate::layout_tokens::TYPE_CAPTION).style(|t| text::Style {
                 color: Some(of(t).background.strong.text),
                 ..Default::default()
             }))
-            .padding([0.0, 8.0])
+            .padding([0.0, crate::layout_tokens::SPACE_S])
             .center_y(Length::Fixed(HEADING))]
             .padding(GROUP_PAD);
             for item in g.items {
                 let lit = i == command.at;
-                let mut line = row![icon::line(item.glyph, false), text(item.label).size(14)]
-                    .spacing(8)
+                let mut line = row![icon::line(item.glyph, false), text(item.label).size(crate::layout_tokens::TYPE_ROW)]
+                    .spacing(crate::layout_tokens::SPACE_S)
                     .align_y(Alignment::Center);
                 if let Some(d) = item.detail {
-                    line = line.push(Space::new().width(Length::Fill)).push(text(d).size(12).style(|t| text::Style {
-                        color: Some(of(t).background.strong.text),
-                        ..Default::default()
-                    }));
+                    line = line
+                        .push(Space::new().width(Length::Fill))
+                        .push(text(d).size(crate::layout_tokens::TYPE_FOOTNOTE).style(|t| text::Style {
+                            color: Some(of(t).background.strong.text),
+                            ..Default::default()
+                        }));
                 }
                 let drawn = container(line)
-                    .padding([0.0, 8.0])
+                    .padding([0.0, crate::layout_tokens::SPACE_S])
                     .center_y(Length::Fixed(ROW))
                     .width(Length::Fill)
                     .style(move |t| container::Style {

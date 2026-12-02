@@ -126,7 +126,7 @@ public fun ClockHairline(at: Long, since: Long, playing: Boolean, length: Long) 
     // Drawn, not laid out: the fill's width read in the draw.
     Box(
         Modifier.fillMaxWidth()
-            .height(2.dp)
+            .height(LayoutTokens.POINTER_SPACE_XXS.dp)
             .background(MaterialTheme.colorScheme.outlineVariant)
             .drawBehind { drawRect(fill, size = Size(size.width * fraction, size.height)) }
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) })

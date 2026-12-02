@@ -347,7 +347,7 @@ public data class ExpandingCardSpec(
      * before they are added, as a column of them is, so the card sits on exactly the pixels the
      * face's own layout gives it.
      */
-    public val bar: List<Dp> = listOf(56.dp, 2.dp),
+    public val bar: List<Dp> = listOf(LayoutTokens.SHEET_BAR_HEIGHT.dp, LayoutTokens.POINTER_SPACE_XXS.dp),
     /** The bar's inset from the screen's sides. */
     public val side: Dp = Space.s,
     /** The gap between the bar and what it stands on. */
@@ -355,15 +355,15 @@ public data class ExpandingCardSpec(
     /** The bar's corners; the expanded card has none. */
     public val corner: Dp = Space.corner,
     /** The bar's shadow at rest; none expanded. */
-    public val shadow: Dp = 2.dp,
+    public val shadow: Dp = LayoutTokens.POINTER_SPACE_XXS.dp,
     /** How far the card lifts off the page while it moves, at its most. */
-    public val lift: Dp = 12.dp,
+    public val lift: Dp = Space.m,
     /** The travelling piece's size on the bar, and how far into the bar it stands. */
-    public val thumb: Dp = 40.dp,
-    public val thumbInset: Dp = 8.dp,
+    public val thumb: Dp = LayoutTokens.SWIPE_LINE.dp,
+    public val thumbInset: Dp = Space.s,
     /** The travelling piece's corner on the bar and expanded. */
-    public val thumbCorner: Dp = 4.dp,
-    public val bigCorner: Dp = 12.dp,
+    public val thumbCorner: Dp = Space.xs,
+    public val bigCorner: Dp = Space.m,
     /** The travelling piece's shadow, expanded; none on the bar. */
     public val bigShadow: Dp = 0.dp,
     /**

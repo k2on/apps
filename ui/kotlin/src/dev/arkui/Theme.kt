@@ -39,10 +39,10 @@ public object Space {
     public val button: Dp = LayoutTokens.WIDE_BUTTON_HEIGHT.dp
 
     /** A cover on a shelf, and a card in a grid at its narrowest. */
-    public val shelf: Dp = 148.dp
+    public val shelf: Dp = LayoutTokens.ART_SHELF.dp
 
     /** A cover beside a row. */
-    public val thumb: Dp = 48.dp
+    public val thumb: Dp = LayoutTokens.ART_ROW.dp
 
     /** A page's header cover. */
     public val header: Dp = 200.dp

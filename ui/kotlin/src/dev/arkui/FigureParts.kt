@@ -57,10 +57,10 @@ public fun StatusBadge(figure: String, tint: Tint) {
         else -> tintColors(tint)
     }
     Surface(color = ground, contentColor = ink, shape = CircleShape) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.s, vertical = LayoutTokens.POINTER_SPACE_XXS.dp), horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.CenterVertically) {
             when (tint) {
-                Tint.Negative -> Icon(ArkGlyphs.Alert, contentDescription = null, modifier = Modifier.size(12.dp))
-                Tint.Caution -> Icon(ArkGlyphs.Clock, contentDescription = null, modifier = Modifier.size(12.dp))
+                Tint.Negative -> Icon(ArkGlyphs.Alert, contentDescription = null, modifier = Modifier.size(Space.m))
+                Tint.Caution -> Icon(ArkGlyphs.Clock, contentDescription = null, modifier = Modifier.size(Space.m))
                 else -> {}
             }
             Text(figure, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
@@ -78,8 +78,8 @@ public fun GoalBar(fraction: Float, tint: Tint) {
 @Composable
 public fun NoticeBar(glyph: String, text: String, actions: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = Space.l, vertical = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ArkGlyphs.named(glyph)?.let { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
@@ -114,7 +114,7 @@ public fun FigureStrip(items: List<StripFigure>) {
 /** A tile with one figure: what it is, the figure large, a caption line (kept when there is none). */
 @Composable
 public fun StatTile(label: String, figure: String, caption: String? = null, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(Space.m).semantics(mergeDescendants = true) {}) {
+    Column(modifier.clip(RoundedCornerShape(Space.l)).background(MaterialTheme.colorScheme.surfaceContainer).padding(Space.m).semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(figure, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(caption ?: " ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -126,7 +126,7 @@ public fun StatTile(label: String, figure: String, caption: String? = null, modi
 public fun ChartCard(title: String, chart: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(Space.m)) { chart() }
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Space.l)).background(MaterialTheme.colorScheme.surfaceContainer).padding(Space.m)) { chart() }
     }
 }
 
@@ -142,17 +142,17 @@ public fun ColumnChart(series: List<String>, groups: List<ColumnGroup>) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
             series.forEachIndexed { i, s ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(palette[i % palette.size]))
-                    Text(s, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp))
+                    Box(Modifier.size(Space.s).clip(CircleShape).background(palette[i % palette.size]))
+                    Text(s, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = Space.xs))
                 }
             }
         }
         Row(Modifier.fillMaxWidth().height(180.dp), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             groups.forEach { g ->
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                    Row(Modifier.weight(1f).padding(horizontal = Space.s), horizontalArrangement = Arrangement.spacedBy(LayoutTokens.POINTER_SPACE_S.dp), verticalAlignment = Alignment.Bottom) {
                         g.values.forEachIndexed { i, v ->
-                            Box(Modifier.weight(1f).fillMaxHeight((v / most).coerceIn(0.01f, 1f)).clip(RoundedCornerShape(3.dp)).background(palette[i % palette.size]))
+                            Box(Modifier.weight(1f).fillMaxHeight((v / most).coerceIn(0.01f, 1f)).clip(RoundedCornerShape(LayoutTokens.POINTER_SPACE_XXS.dp)).background(palette[i % palette.size]))
                         }
                     }
                     Text(g.label, style = MaterialTheme.typography.labelSmall)
@@ -164,7 +164,7 @@ public fun ColumnChart(series: List<String>, groups: List<ColumnGroup>) {
 
 /** A line through `points` (oldest first) over a light area that runs to the chart's foot. */
 @Composable
-public fun LineChart(points: List<Long>, area: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth().height(160.dp)) {
+public fun LineChart(points: List<Long>, area: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth().height(LayoutTokens.SWIPE_FAR.dp)) {
     val colour = chartPalette().first()
     Canvas(modifier.semantics { contentDescription = "Trend" }) {
         if (points.size < 2) return@Canvas

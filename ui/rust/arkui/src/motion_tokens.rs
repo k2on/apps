@@ -38,6 +38,8 @@ pub const ENTER_SCALE: f32 = 0.95;
 pub const RUBBER_BAND: f32 = 0.55;
 /// How large a row held to be dragged grows.
 pub const LIFT: f32 = 1.02;
+/// How far open a dialog is when the page under it is all the way dimmed.
+pub const DIM_LEAD: f32 = 0.75;
 /// The most a pinched photo grows, as a multiple of the size it is fitted at.
 pub const ZOOM_MAX: f32 = 4.0;
 /// What a double tap zooms a photo to.

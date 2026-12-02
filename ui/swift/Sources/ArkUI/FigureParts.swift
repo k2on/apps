@@ -25,7 +25,7 @@ public struct StatusBadge: View {
     }
 
     public var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.xs) {
             switch tint {
             case .negative: Image(systemName: "exclamationmark.triangle.fill").imageScale(.small)
             case .caution: Image(systemName: "clock.fill").imageScale(.small)
@@ -35,8 +35,8 @@ public struct StatusBadge: View {
         }
         .font(.callout.weight(.semibold))
         .foregroundStyle(tint == .negative ? Color.onError : tint.color)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
+        .padding(.horizontal, Space.s)
+        .padding(.vertical, CGFloat(LayoutTokens.pointerSpaceXxs))
         .background(tint == .negative ? Color.error : tint.color.opacity(tint == .neutral ? 0.12 : 0.16), in: .capsule)
     }
 }
@@ -182,14 +182,14 @@ public struct StatTile: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: CGFloat(LayoutTokens.pointerSpaceXxs)) {
             Text(label).font(.subheadline).foregroundStyle(.quiet)
             Text(figure).font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
             Text(caption ?? " ").font(.caption).foregroundStyle(.quiet)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Space.m)
-        .background(Color.container, in: .rect(cornerRadius: 10))
+        .background(Color.container, in: .rect(cornerRadius: CGFloat(LayoutTokens.pointerSpaceM)))
         .accessibilityElement(children: .combine)
     }
 }
@@ -210,7 +210,7 @@ public struct ChartCard<Chart: View>: View {
             chart
                 .padding(Space.m)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.container, in: .rect(cornerRadius: 10))
+                .background(Color.container, in: .rect(cornerRadius: CGFloat(LayoutTokens.pointerSpaceM)))
         }
     }
 }

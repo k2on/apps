@@ -33,7 +33,7 @@ use crate::{glyphs, icon, theme};
 
 /// How far sideways, in pixels of the fingers' travel, a pull goes before
 /// letting go would move.
-pub const FAR: f32 = 160.0;
+pub const FAR: f32 = crate::layout_tokens::SWIPE_FAR;
 
 /// How long the wheel is still before the fingers count as lifted, where
 /// the system never says.
@@ -49,10 +49,10 @@ pub const BACK: Spring = crate::motion::SMOOTH;
 
 /// The furthest the pull is drawn, however far the fingers go: the rubber
 /// band's length, which the arrow slides in by half of.
-pub const STRETCH: f32 = 180.0;
+pub const STRETCH: f32 = crate::layout_tokens::SWIPE_STRETCH;
 
 /// A line of a wheel that turns in lines, in pixels, as a browser counts it.
-const LINE: f32 = 40.0;
+const LINE: f32 = crate::layout_tokens::SWIPE_LINE;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 enum State {

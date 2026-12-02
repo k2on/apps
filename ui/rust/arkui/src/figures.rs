@@ -19,8 +19,8 @@ use crate::theme::of;
 use crate::{glyphs, icon, style};
 
 /// The size of a page's headline figure, and of a tile's.
-pub const HEADLINE: f32 = 28.0;
-pub const TILE_FIGURE: f32 = 22.0;
+pub const HEADLINE: f32 = crate::layout_tokens::TYPE_FIGURE;
+pub const TILE_FIGURE: f32 = crate::layout_tokens::TILE_FIGURE_SIZE;
 /// A slim bar under a row's name (`progress-height`).
 pub const GOAL_GIRTH: f32 = crate::layout_tokens::PROGRESS_HEIGHT;
 
@@ -38,9 +38,9 @@ pub fn status_badge<'a, M: 'a>(figure: impl Into<String>, tint: Tint) -> Element
         Tint::Neutral => of(t).background.base.text.scale_alpha(0.6),
         _ => tint.color(t),
     };
-    let mut line = row![].spacing(4).align_y(Alignment::Center);
+    let mut line = row![].spacing(crate::layout_tokens::SPACE_XS).align_y(Alignment::Center);
     if let Some(g) = glyph {
-        line = line.push(icon::tinted(g, 11.0, move |p| match tint {
+        line = line.push(icon::tinted(g, crate::layout_tokens::TYPE_CAPTION, move |p| match tint {
             Tint::Negative => p.danger.base.text,
             _ => tint_of(p, tint),
         }));
@@ -48,7 +48,7 @@ pub fn status_badge<'a, M: 'a>(figure: impl Into<String>, tint: Tint) -> Element
     // A figure is never broken across lines ("$805.86 of $1,030.00").
     line = line.push(
         text(figure.into())
-            .size(13)
+            .size(crate::layout_tokens::TYPE_BODY)
             .font(crate::hero::BOLD)
             .wrapping(text::Wrapping::None)
             .style(move |t| text::Style {
@@ -57,7 +57,7 @@ pub fn status_badge<'a, M: 'a>(figure: impl Into<String>, tint: Tint) -> Element
             }),
     );
     container(line)
-        .padding([2, 8])
+        .padding([crate::layout_tokens::POINTER_SPACE_XXS, crate::layout_tokens::SPACE_S])
         .style(move |t: &Theme| container::Style {
             background: Some(Background::Color(match tint {
                 Tint::Negative => of(t).danger.base.color,
@@ -65,7 +65,7 @@ pub fn status_badge<'a, M: 'a>(figure: impl Into<String>, tint: Tint) -> Element
                 _ => tint.color(t).scale_alpha(0.16),
             })),
             border: Border {
-                radius: 10.0.into(),
+                radius: crate::layout_tokens::PANEL_CORNER.into(),
                 ..Border::default()
             },
             ..container::Style::default()
@@ -94,7 +94,7 @@ pub fn goal_bar<'a, M: 'a>(fraction: f32, tint: Tint) -> Element<'a, M> {
 /// action) at its end.
 pub fn headline<'a, M: 'a>(label: &str, figure: impl Into<String>, tint: Tint, caption: &str, trailing: Option<Element<'a, M>>) -> Element<'a, M> {
     let words = column![
-        text(label.to_string()).size(12).style(style::dim),
+        text(label.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
         text(figure.into()).size(HEADLINE).font(crate::hero::BOLD).style(move |t| text::Style {
             color: Some(match tint {
                 Tint::Neutral => of(t).background.base.text,
@@ -102,9 +102,9 @@ pub fn headline<'a, M: 'a>(label: &str, figure: impl Into<String>, tint: Tint, c
             }),
             ..Default::default()
         }),
-        text(caption.to_string()).size(11).style(style::dim),
+        text(caption.to_string()).size(crate::layout_tokens::TYPE_CAPTION).style(style::dim),
     ]
-    .spacing(1);
+    .spacing(crate::layout_tokens::HAIRLINE_WIDTH);
     let mut line = row![words, Space::new().width(Length::Fill)].align_y(Alignment::Center);
     if let Some(t) = trailing {
         line = line.push(t);
@@ -117,14 +117,14 @@ pub fn headline<'a, M: 'a>(label: &str, figure: impl Into<String>, tint: Tint, c
 pub fn notice_bar<'a, M: 'a>(shape: &'static [u8], words: &str, actions: Vec<Element<'a, M>>) -> Element<'a, M> {
     container(
         row![
-            icon::tinted(shape, 16.0, |p| p.primary.base.color),
-            container(text(words.to_string()).size(12)).width(Length::Fill),
-            row(actions).spacing(6).align_y(Alignment::Center)
+            icon::tinted(shape, crate::layout_tokens::ROW_GLYPH_SIZE, |p| p.primary.base.color),
+            container(text(words.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE)).width(Length::Fill),
+            row(actions).spacing(crate::layout_tokens::POINTER_SPACE_S).align_y(Alignment::Center)
         ]
-        .spacing(12)
+        .spacing(crate::layout_tokens::SPACE_M)
         .align_y(Alignment::Center),
     )
-    .padding([6, 14])
+    .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::POINTER_SPACE_L])
     .width(Length::Fill)
     .style(style::surface)
     .into()
@@ -136,19 +136,22 @@ pub fn notice_bar<'a, M: 'a>(shape: &'static [u8], words: &str, actions: Vec<Ele
 pub fn figure_strip<'a, M: 'a>(items: Vec<(String, String, Tint)>) -> Element<'a, M> {
     row(items.into_iter().map(|(label, figure, tint)| {
         column![
-            text(label).size(12).style(style::dim),
-            text(figure).size(14).font(crate::hero::BOLD).style(move |t| text::Style {
-                color: Some(match tint {
-                    Tint::Neutral => of(t).background.base.text,
-                    _ => tint.color(t),
+            text(label).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
+            text(figure)
+                .size(crate::layout_tokens::TYPE_ROW)
+                .font(crate::hero::BOLD)
+                .style(move |t| text::Style {
+                    color: Some(match tint {
+                        Tint::Neutral => of(t).background.base.text,
+                        _ => tint.color(t),
+                    }),
+                    ..Default::default()
                 }),
-                ..Default::default()
-            }),
         ]
-        .spacing(1)
+        .spacing(crate::layout_tokens::HAIRLINE_WIDTH)
         .into()
     }))
-    .spacing(22)
+    .spacing(crate::layout_tokens::SPACE_XL)
     .into()
 }
 
@@ -156,23 +159,34 @@ pub fn figure_strip<'a, M: 'a>(items: Vec<(String, String, Tint)>) -> Element<'a
 /// it while there is one.
 pub fn stat_tile<'a, M: 'a>(label: &str, figure: impl Into<String>, caption: Option<&str>) -> Element<'a, M> {
     let mut c = column![
-        text(label.to_string()).size(12).style(style::dim),
+        text(label.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
         text(figure.into()).size(TILE_FIGURE).font(crate::hero::BOLD),
     ]
-    .spacing(2);
+    .spacing(crate::layout_tokens::POINTER_SPACE_XXS);
     // Every tile has the caption's line, so a row of them is one height
     // whether or not each says something there.
-    c = c.push(text(caption.unwrap_or(" ").to_string()).size(11).style(style::dim));
-    container(c).padding([10, 12]).width(Length::Fill).style(style::card).into()
+    c = c.push(
+        text(caption.unwrap_or(" ").to_string())
+            .size(crate::layout_tokens::TYPE_CAPTION)
+            .style(style::dim),
+    );
+    container(c)
+        .padding([crate::layout_tokens::POINTER_SPACE_M, crate::layout_tokens::SPACE_M])
+        .width(Length::Fill)
+        .style(style::card)
+        .into()
 }
 
 /// A chart in its card under its title.
 pub fn chart_card<'a, M: 'a>(title: &str, chart: impl Into<Element<'a, M>>) -> Element<'a, M> {
     column![
-        text(title.to_string()).size(13).font(crate::hero::BOLD),
-        container(chart).padding(10).width(Length::Fill).style(style::card)
+        text(title.to_string()).size(crate::layout_tokens::TYPE_BODY).font(crate::hero::BOLD),
+        container(chart)
+            .padding(crate::layout_tokens::POINTER_SPACE_M)
+            .width(Length::Fill)
+            .style(style::card)
     ]
-    .spacing(6)
+    .spacing(crate::layout_tokens::POINTER_SPACE_S)
     .width(Length::Fill)
     .into()
 }
@@ -211,21 +225,23 @@ pub fn column_chart<'a, M: 'a>(series: &[Series], groups: &[(String, Vec<i64>)],
     let most = groups.iter().flat_map(|g| g.1.iter().copied()).max().unwrap_or(1).max(1) as f32;
     let legend = row(series.iter().enumerate().map(|(i, s)| {
         row![
-            container(Space::new().width(8).height(8)).style(move |t: &Theme| container::Style {
-                background: Some(Background::Color(crate::theme::chart(t, i))),
-                border: Border {
-                    radius: 4.0.into(),
-                    ..Border::default()
-                },
-                ..container::Style::default()
+            container(Space::new().width(crate::layout_tokens::DOT_SIZE).height(crate::layout_tokens::DOT_SIZE)).style(move |t: &Theme| {
+                container::Style {
+                    background: Some(Background::Color(crate::theme::chart(t, i))),
+                    border: Border {
+                        radius: crate::layout_tokens::INSET_CORNER.into(),
+                        ..Border::default()
+                    },
+                    ..container::Style::default()
+                }
             }),
-            text(s.name.clone()).size(11).style(style::dim)
+            text(s.name.clone()).size(crate::layout_tokens::TYPE_CAPTION).style(style::dim)
         ]
-        .spacing(4)
+        .spacing(crate::layout_tokens::SPACE_XS)
         .align_y(Alignment::Center)
         .into()
     }))
-    .spacing(12);
+    .spacing(crate::layout_tokens::SPACE_M);
     let columns = row(groups.iter().map(|(label, values)| {
         let bars = row(values.iter().enumerate().map(|(i, v)| {
             let h = (*v as f32 / most * height).max(1.0);
@@ -234,26 +250,26 @@ pub fn column_chart<'a, M: 'a>(series: &[Series], groups: &[(String, Vec<i64>)],
                 .style(move |t: &Theme| container::Style {
                     background: Some(Background::Color(crate::theme::chart(t, i))),
                     border: Border {
-                        radius: 3.0.into(),
+                        radius: crate::layout_tokens::INSET_CORNER.into(),
                         ..Border::default()
                     },
                     ..container::Style::default()
                 })
                 .into()
         }))
-        .spacing(6)
+        .spacing(crate::layout_tokens::POINTER_SPACE_S)
         .height(height)
         .align_y(Alignment::End);
         column![
-            container(bars).padding([0, 10]),
-            container(text(label.clone()).size(11).style(style::dim)).center_x(Length::Fill)
+            container(bars).padding([0.0, crate::layout_tokens::POINTER_SPACE_M]),
+            container(text(label.clone()).size(crate::layout_tokens::TYPE_CAPTION).style(style::dim)).center_x(Length::Fill)
         ]
-        .spacing(4)
+        .spacing(crate::layout_tokens::SPACE_XS)
         .width(Length::Fill)
         .into()
     }))
-    .spacing(8);
-    column![legend, columns].spacing(8).into()
+    .spacing(crate::layout_tokens::SPACE_S);
+    column![legend, columns].spacing(crate::layout_tokens::SPACE_S).into()
 }
 
 /// A line through `points` (oldest first) over a light area, in the

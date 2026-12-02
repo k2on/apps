@@ -28,7 +28,7 @@ use iced::{Element, Length, Shadow, Vector};
 use crate::motion::{self, Slide, Spring};
 
 /// How far, in pixels, a press travels before it is a drag.
-pub const THRESHOLD: f32 = 4.0;
+pub const THRESHOLD: f32 = crate::layout_tokens::DRAG_THRESHOLD;
 
 /// What a row slides out of the way on: the shared move
 /// ([`motion::SMOOTH`]), critically damped, so the gap is open by the time
@@ -51,7 +51,7 @@ pub fn settling(speed: f32) -> Spring {
 const HELD: Duration = Duration::from_millis(60);
 
 /// How much bigger a lifted row is drawn than its place.
-pub const LIFT: f32 = 1.02;
+pub const LIFT: f32 = crate::motion_tokens::LIFT;
 
 /// A press on one row of a list `rows` long, each `row` tall, and the drag
 /// it may become.
@@ -288,8 +288,8 @@ pub fn list<'a, M: 'a>(rows: Vec<Element<'a, M>>, row: f32, drag: Option<&Reorde
     let shadowed = container(r).style(|_| container::Style {
         shadow: Shadow {
             color: iced::Color::from_rgba(0.0, 0.0, 0.0, 0.35),
-            offset: Vector::new(0.0, 4.0),
-            blur_radius: 12.0,
+            offset: Vector::new(0.0, crate::layout_tokens::SPACE_XS),
+            blur_radius: crate::layout_tokens::SHADOW_BLUR,
         },
         ..container::Style::default()
     });

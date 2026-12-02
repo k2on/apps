@@ -80,7 +80,9 @@ impl<M> From<GoalRow<M>> for View<M> {
         ))
         .spacing(Space::S);
         let bar = match r.meter {
-            Some((fraction, tint)) => when_some(fraction, "fraction", move |f| meter(f, tint)),
+            Some((fraction, tint)) => when_some(fraction, "fraction", move |f| {
+                hstack(meter(f, tint)).fill_width().max_width(Measure::Progress).into()
+            }),
             None => View::Empty,
         };
         let note = hstack((
@@ -98,19 +100,30 @@ impl<M> From<GoalRow<M>> for View<M> {
         let end: View<M> = match r.columns {
             Some((first, second)) => adaptive(
                 hstack((
-                    text(first).lines(1).width(Measure::AmountColumn),
-                    text(second).ink(Ink::Quiet).lines(1).width(Measure::AmountColumn),
-                    badge(),
+                    text(first).lines(1).fill_width_at(Align::End).width(Measure::AmountColumn),
+                    text(second)
+                        .ink(Ink::Quiet)
+                        .lines(1)
+                        .fill_width_at(Align::End)
+                        .width(Measure::AmountColumn),
+                    hstack((spacer(), badge())).width(Measure::AmountColumn),
                 ))
                 .spacing(Space::S),
                 badge(),
             ),
             None => badge(),
         };
-        hstack((vstack((name, bar, note)).spacing(Space::Xs).align(Align::Start).grow(), end))
-            .spacing(Space::M)
-            .padding(Edges::Vertical, Space::Xs)
-            .fill_width()
-            .into()
+        hstack((
+            vstack((name, bar, note))
+                .spacing(Space::Xs)
+                .align(Align::Start)
+                .fill_width_at(Align::Start)
+                .grow(),
+            end,
+        ))
+        .spacing(Space::M)
+        .padding(Edges::Vertical, Space::Xs)
+        .fill_width()
+        .into()
     }
 }
