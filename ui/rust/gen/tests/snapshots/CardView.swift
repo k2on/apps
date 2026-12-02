@@ -11,7 +11,13 @@ struct CardView: View {
         DetailPage {
             CardSection {
                 VStack(alignment: .center, spacing: Space.xs) {
-                    Tile("target", tint: p.tint)
+                    Image(systemName: ArkGlyphs.sf("target"))
+                        .arkType(.headline)
+                        .foregroundStyle(Tint(named: p.tint).color)
+                        .accessibilityHidden(true)
+                        .frame(width: ArkMeasure.tile, height: ArkMeasure.tile)
+                        .background(Tint(named: p.tint).color.opacity(LayoutTokens.washOpacity))
+                        .clipShape(RoundedRectangle(cornerRadius: ArkCorner.small, style: .continuous))
                     if !p.name.isEmpty {
                         Text(p.name)
                             .arkType(.headline)

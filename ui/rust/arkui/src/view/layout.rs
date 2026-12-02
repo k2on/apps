@@ -193,6 +193,33 @@ fn modified<M: 'static>(mut el: Element<'static, M>, mods: &[Modifier]) -> Eleme
                     })
                     .into()
             }
+            // Its tint at `wash-opacity` behind it, rounded by a corner
+            // that follows (a tile's, a badge's capsule).
+            Modifier::Wash(t) => {
+                let radius = match mods.get(i + 1) {
+                    Some(Modifier::Corner(Corner::Circle)) => {
+                        i += 1;
+                        // Half the side whatever it is: a capsule.
+                        1.0e4
+                    }
+                    Some(Modifier::Corner(c)) => {
+                        i += 1;
+                        corner(*c)
+                    }
+                    _ => 0.0,
+                };
+                let ink = colour(Ink::Tint(t.clone()));
+                container(el)
+                    .style(move |th: &Theme| container::Style {
+                        background: Some(Background::Color(ink(th).scale_alpha(tokens::WASH_OPACITY))),
+                        border: Border {
+                            radius: radius.into(),
+                            ..Border::default()
+                        },
+                        ..container::Style::default()
+                    })
+                    .into()
+            }
             // A corner on nothing filled rounds nothing iced draws; a
             // square's is its leaves' (above).
             Modifier::Corner(_) => el,
@@ -310,6 +337,7 @@ fn measure(m: Measure) -> f32 {
         Measure::ArtShelf => tokens::ART_SHELF,
         Measure::ArtHeader => tokens::ART_HEADER,
         Measure::Actions => tokens::ACTIONS_WIDTH,
+        Measure::Tile => tokens::TILE_SIDE,
     }
 }
 

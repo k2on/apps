@@ -106,43 +106,6 @@ public struct DetailPage<Content: View>: View {
     }
 }
 
-/// A button in a capsule: an action that sits on a page (Auto-Assign by
-/// the headline, Review on a notice bar); `prominent` fills it.
-public struct CapsuleButton: View {
-    let title: String
-    let glyph: String?
-    let prominent: Bool
-    let small: Bool
-    let action: () -> Void
-
-    public init(_ title: String, glyph: String? = nil, prominent: Bool = false, action: @escaping () -> Void) {
-        self.title = title
-        self.glyph = glyph
-        self.prominent = prominent
-        self.small = true
-        self.action = action
-    }
-
-    /// A view's capsule (`ark_app::view::capsule_button`): at the control's
-    /// own size, its glyph and its title whatever the label style around it.
-    public init(_ title: String, glyph: String? = nil, prominent: Bool, onTap: @escaping () -> Void) {
-        self.title = title
-        self.glyph = glyph
-        self.prominent = prominent
-        self.small = false
-        self.action = onTap
-    }
-
-    public var body: some View {
-        let b = Button(action: action) {
-            if let glyph { Label(title, systemImage: ArkGlyphs.sf(glyph)) } else { Text(title) }
-        }
-        .labelStyle(.titleAndIcon)
-        .controlSize(small ? .small : .regular)
-        if prominent { b.buttonStyle(.borderedProminent) } else { b.buttonStyle(.bordered) }
-    }
-}
-
 /// A notice across the top of a list with what can be done about it: its
 /// glyph in the accent, its sentence, its actions at its end, on the bar's
 /// material.

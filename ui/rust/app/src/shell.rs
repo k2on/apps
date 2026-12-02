@@ -27,7 +27,7 @@
 //! }
 //! ```
 
-use crate::view::{DialogAction, Input, Part, Placement, Val, View};
+use crate::view::{button, dialog_face, overlay, text, Align, ButtonLook, DialogAction, Ink, Input, Modify, OverlayKind, Part, Placement, Val, View};
 use crate::App;
 
 /// A shell that routes move (`ark_router::routes!`): a tab selected for a
@@ -432,26 +432,34 @@ impl<M> Confirming<M> {
     }
 }
 
-impl<M> From<Confirming<M>> for View<M> {
+impl<M: Clone> From<Confirming<M>> for View<M> {
+    /// A dialog's face (`dialog_face`): the question, what it means, and
+    /// Cancel then each action, a destructive one in the error colour.
     fn from(c: Confirming<M>) -> View<M> {
-        Part::Confirm {
-            title: c.title,
-            message: c.message,
-            actions: c.actions,
-            cancel: c.cancel,
-        }
-        .into()
+        let mut actions: Vec<View<M>> = vec![button("Cancel", ButtonLook::Plain, c.cancel.clone()).into()];
+        actions.extend(c.actions.into_iter().map(|a| {
+            let look = if a.destructive { ButtonLook::Destructive } else { ButtonLook::Prominent };
+            button(a.title, look, a.tap).into()
+        }));
+        overlay(
+            OverlayKind::Dialog,
+            c.cancel,
+            dialog_face(c.title, text(c.message).ink(Ink::Quiet).if_any().fill_width_at(Align::Start), actions),
+        )
     }
 }
 
 /// Something the person has to know, and OK.
-pub fn alert<M>(title: impl Into<Val<String>>, message: impl Into<Val<String>>, ok: M) -> View<M> {
-    Part::Alert {
-        title: title.into(),
-        message: message.into(),
-        ok,
-    }
-    .into()
+pub fn alert<M: Clone>(title: impl Into<Val<String>>, message: impl Into<Val<String>>, ok: M) -> View<M> {
+    overlay(
+        OverlayKind::Dialog,
+        ok.clone(),
+        dialog_face(
+            title,
+            text(message).ink(Ink::Quiet).if_any().fill_width_at(Align::Start),
+            button("OK", ButtonLook::Prominent, ok),
+        ),
+    )
 }
 
 /// The Settings scene's panes ([`settings_pane`]s): one shown at a time,

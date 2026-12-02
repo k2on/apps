@@ -21,6 +21,12 @@ public object LayoutTokens {
     public const val SHEET_WIDTH: Float = 520.0f
     /** A sheet on the Mac at its least: it grows to what it holds, up to its window. */
     public const val SHEET_HEIGHT: Float = 560.0f
+    /** A dialog in the middle of a wide window: a question, a notice, a form's sheet on the desktop and in the browser. */
+    public const val DIALOG_WIDTH: Float = 420.0f
+    /** How much of the scrim's colour lies over the page under an overlay, where the toolkit draws its own. */
+    public const val SCRIM_OPACITY: Float = 0.32f
+    /** How much of a tint lies behind what wears it: a tile's ground, a badge's. */
+    public const val WASH_OPACITY: Float = 0.16f
     /** A window's toolbar row. */
     public const val TOOLBAR_HEIGHT: Float = 52.0f
     /** The search field at a toolbar's trailing end. */
@@ -75,6 +81,8 @@ public object LayoutTokens {
     public const val ART_SHELF: Float = 148.0f
     /** Artwork beside a page's title: a record's cover. */
     public const val ART_HEADER: Float = 132.0f
+    /** A glyph's tile: a row's mark, a header card's. */
+    public const val TILE_SIDE: Float = 32.0f
     /** The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window. */
     public const val ACTIONS_WIDTH: Float = 360.0f
     /** The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it). */

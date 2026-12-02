@@ -26,8 +26,6 @@ use crate::text::text;
 use iced::widget::{container, mouse_area, pin};
 use iced::{Background, Element, Length, Point};
 
-use crate::theme::of;
-
 /// A clear backdrop the size of the window: a click or a right click closes,
 /// the wheel is swallowed.
 pub fn backdrop<'a, M: Clone + 'a>(close: M, swallow: M) -> Element<'a, M> {
@@ -46,7 +44,7 @@ pub fn dimmed<'a, M: Clone + 'a>(close: M, swallow: M) -> Element<'a, M> {
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|theme| container::Style {
-                background: Some(Background::Color(of(theme).background.base.color.scale_alpha(0.72))),
+                background: Some(Background::Color(crate::theme::scrim(theme))),
                 ..container::Style::default()
             }),
     )

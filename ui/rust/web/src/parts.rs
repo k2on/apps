@@ -5,7 +5,7 @@
 
 use std::rc::Rc;
 
-use ark_app::view::{ActionButton, Confirm, Input, ListRow, MeterRow, Part, Picture, Section, View};
+use ark_app::view::{ActionButton, Input, ListRow, MeterRow, Part, Picture, Section, View};
 use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
@@ -36,14 +36,18 @@ pub(crate) fn nodes<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Vec<Any
 /// A tab's page: a scrolling column, its sheets and prompts over it. Its
 /// title is the toolbar's.
 pub(crate) fn page<M: Clone + std::fmt::Debug + 'static>(content: View<M>) -> AnyView {
-    let mut body = vec![];
-    let mut over = vec![];
-    for v in flatten(content) {
-        match v {
-            View::Part(p @ (Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. })) => over.push(dialog(p)),
-            v => body.extend(nodes(v)),
-        }
-    }
+    let (content, lifted) = ark_app::view::lift_overlays(content);
+    let body: Vec<AnyView> = flatten(content).into_iter().flat_map(nodes).collect();
+    // The last is over the rest: the one shown.
+    let over: Vec<AnyView> = lifted
+        .into_iter()
+        .last()
+        .into_iter()
+        .filter_map(|v| match v {
+            View::Part(p) => Some(dialog(p)),
+            _ => None,
+        })
+        .collect();
     html::div()
         .class("ark-page")
         .child((html::div().class("ark-page-column").child(body), over))
@@ -111,8 +115,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
                 .child(html::div().class("ark-page-column ark-detail").child(nodes(*content)))
                 .into_any(),
         },
-        Part::Tile { glyph, tint } => tile(&glyph.get(), crate::figures::Tint::named(&tint.get()).tile()),
-        Part::StatusBadge { figure, tint } => crate::figures::status_badge(figure.get(), crate::figures::Tint::named(&tint.get())),
         Part::Meter { fraction, tint } => {
             let tint = match crate::figures::Tint::named(&tint.get()) {
                 crate::figures::Tint::Neutral => crate::figures::Tint::Positive,
@@ -126,12 +128,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         Part::Section(s) => section(s),
         Part::Row(r) => list_row(*r),
         Part::MeterRow(r) => meter_row(*r),
-        Part::CapsuleButton {
-            title,
-            glyph,
-            prominent,
-            tap,
-        } => crate::figures::capsule_button(glyph.map(|g| g.get()).as_deref(), &title.get(), prominent, tap),
         Part::NameField {
             label,
             value,
@@ -224,15 +220,15 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
                 ))
                 .into_any()
         }
-        Part::Button { title, enabled, tap } => {
-            let enabled = enabled.get();
-            crate::wired!(html::button(), crate::tapped(title, &tap))
-                .class("ark-button")
-                .prop("disabled", !enabled)
-                .on(leptos::ev::click, move |_| send(tap.clone()))
-                .child(title)
-                .into_any()
-        }
+        Part::Button {
+            title,
+            glyph: g,
+            look,
+            wide,
+            enabled,
+            busy,
+            tap,
+        } => button(&title.get(), g.map(|g| g.get()).as_deref(), look, wide, enabled.get(), busy.get(), tap),
         // A first run's page (welcome.rs's look): centred, its mark on a
         // tile in the accent, the title large, the sentence quiet.
         Part::FirstRunPage {
@@ -287,41 +283,12 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
                 ))
                 .into_any()
         }
-        Part::WideButton {
-            title,
-            prominent,
-            enabled,
-            busy,
-            tap,
-        } => {
-            let title = title.get();
-            let busy = busy.get();
-            crate::wired!(html::button(), crate::tapped(&title, &tap))
-                .class(if prominent {
-                    "ark-push ark-default ark-wide"
-                } else {
-                    "ark-push ark-wide"
-                })
-                .prop("disabled", !enabled.get() || busy)
-                .attr("aria-busy", busy.then_some("true"))
-                .on(leptos::ev::click, move |_| send(tap.clone()))
-                .child(title)
-                .into_any()
-        }
-        Part::StatusLine { text, busy, problem } => html::div()
-            .class("ark-status-line")
-            .child((
-                text.get().map(|t| {
-                    html::p()
-                        .class("ark-caption ark-welcome-status")
-                        .attr("role", "status")
-                        .attr("aria-busy", busy.get().then_some("true"))
-                        .child(t)
-                }),
-                problem
-                    .get()
-                    .map(|p| html::p().class("ark-problem ark-welcome-error").attr("role", "alert").child(p)),
-            ))
+        // A still glyph: the browser's spinners would be motion of its own.
+        Part::Spinner => html::span()
+            .class("ark-spinner ark-ink-quiet")
+            .attr("role", "progressbar")
+            .attr("aria-busy", "true")
+            .child(glyph("refresh-cw", 16))
             .into_any(),
         Part::CodeImage { size, dark } => crate::figures::qr_svg(size.get().max(0) as usize, &dark.get()),
         Part::Photo { url, label, zoom } => {
@@ -457,7 +424,8 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         }
         Part::TableRow(r) => data_table(vec![], View::Part(Part::TableRow(r))),
         Part::TableHeading { title } => html::div().class("ark-caption").child(title.get()).into_any(),
-        p @ (Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. }) => dialog(p),
+        p @ Part::Overlay { .. } => dialog(p),
+        Part::Form { content } => html::div().class("ark-form").child(nodes(*content)).into_any(),
         // A screen searchable on its own (one the shell hosts, harken's
         // Search): its field over it, as the shell draws one.
         Part::Searchable {
@@ -769,123 +737,56 @@ pub fn field<M: Clone + std::fmt::Debug + 'static>(label: &str, value: String, p
         .into_any()
 }
 
-/// A sheet, a prompt, a question or a notice over the page, centred (a
-/// modal belongs to the window, motion.md), the page dimmed under it;
-/// pressing outside or Esc is its dismissal.
+/// What goes over the window (`Part::Overlay`): its face as it was
+/// composed (`ark_app::view::dialog_face`), in a panel centred over the
+/// dimmed page, or along the foot of a compact window as a sheet (a modal
+/// belongs to the window, motion.md); pressing outside or Esc is its
+/// dismissal. An overlay over this one is the one drawn while it is up.
 pub(crate) fn dialog<M: Clone + std::fmt::Debug + 'static>(p: Part<M>) -> AnyView {
-    let (dismiss, title, body, buttons): (M, String, Vec<AnyView>, Vec<AnyView>) = match p {
-        Part::Sheet {
-            title,
-            dismiss,
-            confirm,
-            content,
-        } => {
-            // A sheet over this one (a receipt typed over its transaction), or
-            // a question it asks: the page draws the top one alone, and this
-            // one again once it is put away, as the desktop does.
-            let mut parts = flatten(*content);
-            if let Some(i) = parts.iter().position(|v| {
-                matches!(
-                    v,
-                    View::Part(Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. })
-                )
-            }) {
-                if let View::Part(over) = parts.swap_remove(i) {
-                    return dialog(over);
-                }
-            }
-            let content = Box::new(View::List(parts));
-            let mut b = vec![push_button("Cancel", true, false, dismiss.clone())];
-            if let Some(Confirm { title, enabled, tap }) = confirm {
-                b.push(push_button(title, enabled.get(), true, tap));
-            }
-            (dismiss, title.to_string(), nodes(*content), b)
-        }
-        Part::Prompt {
-            title,
-            text,
-            typed,
-            confirm,
-            ok,
-            cancel,
-        } => {
-            let submit = ok.clone();
-            let now = text.get();
-            let wired = {
-                let typed = typed.clone();
-                crate::page::text(title, &now, Rc::new(move |s| send(typed.call(s))))
-            };
-            let input = crate::wired!(html::input(), wired)
-                .class("ark-input")
-                .attr("autofocus", "")
-                .prop("value", text.get())
-                .on(leptos::ev::input, move |e| send(typed.call(event_target_value(&e))))
+    let Part::Overlay { dismiss, content, .. } = p else {
+        return ().into_any();
+    };
+    let (face, over) = ark_app::view::lift_overlays(*content);
+    if let Some(View::Part(top)) = over.into_iter().last() {
+        return dialog(top);
+    }
+    layer(nodes(face), Rc::new(move || send(dismiss.clone())))
+}
+
+/// A panel over the dimmed window holding `face`, put away by `dismiss`.
+fn layer(face: Vec<AnyView>, dismiss: crate::Action) -> AnyView {
+    let away = dismiss.clone();
+    let esc = dismiss.clone();
+    // In a specimen it is drawn in its frame: the window's keys stay the
+    // window's, and it is there as written, so nothing moves in.
+    let here = crate::in_specimen();
+    if !here {
+        crate::drawn(|d| d.modal = Some(dismiss.clone()));
+    }
+    let compact = crate::shell::size_class() == crate::shell::SizeClass::Compact;
+    let motion = match (here, compact) {
+        (true, _) => "none",
+        (false, true) => "rise",
+        (false, false) => "grow",
+    };
+    html::div()
+        .class(if here { "ark-modal-layer ark-in-place" } else { "ark-modal-layer" })
+        .child((
+            html::div().class("ark-scrim").on(leptos::ev::mousedown, move |_| away()),
+            html::div()
+                .class(if compact { "ark-overlay ark-overlay-sheet" } else { "ark-overlay" })
+                .role("dialog")
+                .attr("aria-modal", (!here).then_some("true"))
+                .attr("data-motion", motion)
                 .on(leptos::ev::keydown, move |e: web_sys::KeyboardEvent| {
-                    if e.key() == "Enter" {
-                        send(submit.clone())
+                    if e.key() == "Escape" {
+                        e.stop_propagation();
+                        esc();
                     }
                 })
-                .into_any();
-            (
-                cancel.clone(),
-                title.to_string(),
-                vec![input],
-                vec![push_button("Cancel", true, false, cancel), push_button(confirm, true, true, ok)],
-            )
-        }
-        Part::Confirm {
-            title,
-            message,
-            actions,
-            cancel,
-        } => {
-            // Its choices one under another, as wide as the dialog, as the
-            // Mac's and the desktop's are: the first that goes ahead in the
-            // accent, the rest plain, one that cannot be undone in the
-            // danger colour, Cancel last.
-            let mut b = vec![];
-            let mut lead = true;
-            for a in actions {
-                let class = match (a.destructive, lead) {
-                    (true, _) => "ark-push ark-choice ark-destructive",
-                    (false, true) => "ark-push ark-choice ark-default",
-                    (false, false) => "ark-push ark-choice",
-                };
-                lead &= a.destructive;
-                let tap = a.tap;
-                let words = a.title.get();
-                b.push(
-                    crate::wired!(html::button(), crate::tapped(&words, &tap))
-                        .class(class)
-                        .on(leptos::ev::click, move |_| send(tap.clone()))
-                        .child(a.title.get())
-                        .into_any(),
-                );
-            }
-            let away = cancel.clone();
-            b.push(
-                crate::wired!(html::button(), crate::tapped("Cancel", &away))
-                    .class("ark-push ark-choice")
-                    .on(leptos::ev::click, move |_| send(away.clone()))
-                    .child("Cancel")
-                    .into_any(),
-            );
-            (
-                cancel,
-                title.get(),
-                vec![html::p().class("ark-dialog-message").child(message.get()).into_any()],
-                b,
-            )
-        }
-        Part::Alert { title, message, ok } => (
-            ok.clone(),
-            title.get(),
-            vec![html::p().class("ark-dialog-message").child(message.get()).into_any()],
-            vec![push_button("OK", true, true, ok)],
-        ),
-        _ => return ().into_any(),
-    };
-    modal(title, body, buttons, Rc::new(move || send(dismiss.clone())))
+                .child(face),
+        ))
+        .into_any()
 }
 
 /// An app's Settings in the browser, a sheet over the page the theme's
@@ -952,6 +853,34 @@ pub fn push_button<M: Clone + std::fmt::Debug + 'static>(title: &'static str, en
         .prop("disabled", !enabled)
         .on(leptos::ev::click, move |_| send(tap.clone()))
         .child(title)
+        .into_any()
+}
+
+/// A button (`Part::Button`): its glyph and its title, drawn as `look`
+/// says, as wide as its column while `wide`; a spinner before its title and
+/// no press while `busy`.
+pub fn button<M: Clone + std::fmt::Debug + 'static>(
+    title: &str,
+    g: Option<&str>,
+    look: ark_app::view::ButtonLook,
+    wide: bool,
+    enabled: bool,
+    busy: bool,
+    tap: M,
+) -> AnyView {
+    use ark_app::view::ButtonLook;
+    let look = match look {
+        ButtonLook::Plain => "ark-push ark-plain",
+        ButtonLook::Bordered => "ark-push",
+        ButtonLook::Prominent => "ark-push ark-default",
+        ButtonLook::Destructive => "ark-push ark-destructive",
+    };
+    crate::wired!(html::button(), crate::tapped(title, &tap))
+        .class(if wide { format!("{look} ark-wide") } else { look.to_string() })
+        .prop("disabled", !enabled || busy)
+        .attr("aria-busy", busy.then_some("true"))
+        .on(leptos::ev::click, move |_| send(tap.clone()))
+        .child((g.map(|g| crate::glyph(g, 13)), html::span().child(title.to_string())))
         .into_any()
 }
 

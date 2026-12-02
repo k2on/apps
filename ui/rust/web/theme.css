@@ -16,6 +16,9 @@
   --ark-page-width: 960px;
   --ark-sheet-width: 520px;
   --ark-sheet-height: 560px;
+  --ark-dialog-width: 420px;
+  --ark-scrim-opacity: 0.32;
+  --ark-wash-opacity: 0.16;
   --ark-toolbar-height: 52px;
   --ark-search-width: 320px;
   --ark-amount-column-width: 112px;
@@ -43,6 +46,7 @@
   --ark-art-row: 48px;
   --ark-art-shelf: 148px;
   --ark-art-header: 132px;
+  --ark-tile-side: 32px;
   --ark-actions-width: 360px;
   --ark-type-large-title: 28px;
   --ark-type-title: 20px;

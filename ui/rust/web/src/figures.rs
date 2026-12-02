@@ -6,7 +6,7 @@
 use leptos::html;
 use leptos::prelude::*;
 
-use crate::{glyph, send};
+use crate::glyph;
 
 /// What a figure says about itself (`parts::Tint`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,15 +93,6 @@ pub fn headline(label: &str, figure: impl Into<String>, tint: Tint, caption: &st
             )),
             trailing,
         ))
-        .into_any()
-}
-
-/// A capsule button: bordered, or filled in the accent when prominent.
-pub fn capsule_button<M: Clone + std::fmt::Debug + 'static>(g: Option<&str>, title: &str, prominent: bool, press: M) -> AnyView {
-    crate::wired!(html::button(), crate::tapped(title, &press))
-        .class(if prominent { "ark-capsule ark-prominent" } else { "ark-capsule" })
-        .on(leptos::ev::click, move |_| send(press.clone()))
-        .child((g.map(|g| glyph(g, 13)), html::span().child(title.to_string())))
         .into_any()
 }
 

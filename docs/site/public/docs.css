@@ -17,6 +17,8 @@
 .docs-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 270px)); gap: 16px; }
 .docs-pair .capture { width: auto; }
 .capture { margin: 0; width: min(270px, 100%); }
+/* An app's capture on every platform: the wide windows (the Mac's, the desktop's, the browser's) twice a phone's width. */
+.docs-every .capture[data-phone="mac"], .docs-every .capture[data-phone="desktop"], .docs-every .capture[data-phone="web"], .docs-every .capture[data-phone="ipad-portrait"], .docs-every .capture[data-phone="android-tablet"], .docs-every .capture[data-phone="fold-unfolded"] { width: min(540px, 100%); }
 .capture small { display: block; font-size: 11px; color: var(--ark-quiet); }
 .device { --bezel: 10px; padding: var(--bezel); background: #111; border-radius: calc(var(--corner, 0.09) * 250px + var(--bezel)); box-shadow: 0 0 0 1px var(--ark-hairline); }
 .screen { position: relative; aspect-ratio: var(--aspect, 1080 / 2400); border-radius: calc(var(--corner, 0.09) * 250px); overflow: hidden; background: var(--ark-background); display: grid; place-items: center; }

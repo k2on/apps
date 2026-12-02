@@ -114,6 +114,19 @@ pub struct Shot {
     pub phones: &'static [&'static str],
 }
 
+/// One app's capture of a component in use, taken on every platform the
+/// app's screenshots are (`.github/screens/apps.md`): its id in that app's
+/// `shots.json` walk.
+#[derive(Debug, Clone, Serialize)]
+pub struct InApp {
+    /// The app (`harken`): its captures are `apps/<app>/` on the screens branch.
+    pub app: &'static str,
+    /// The shot's id in the app's walk.
+    pub id: &'static str,
+    /// What it shows.
+    pub what: &'static str,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Component {
     /// The page's fragment.
@@ -129,6 +142,8 @@ pub struct Component {
     pub android: Option<Mobile>,
     pub ios: Option<Mobile>,
     pub shots: &'static [Shot],
+    /// Where an app uses it, captured on every platform.
+    pub in_apps: &'static [InApp],
 }
 
 const ANDROID: &[&str] = &["android"];
@@ -176,6 +191,7 @@ pub const COMPONENTS: &[Component] = &[
             ],
         }),
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "style",
@@ -187,6 +203,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "icons",
@@ -201,6 +218,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "text",
@@ -212,6 +230,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "writing",
@@ -223,6 +242,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "art",
@@ -240,6 +260,7 @@ pub const COMPONENTS: &[Component] = &[
             how: &["Square(seed:): the same square for the same name as Android's and the desktop's.", "Art.hash and Art.pick are in ArkUICore, which needs only Foundation."],
         }),
         shots: &[shot("art", "Squares derived from twelve names.", BOTH)],
+        in_apps: &[],
     },
     // Components.
     Component {
@@ -255,6 +276,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "lists",
@@ -269,6 +291,70 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[shot("lists", "Rows with a picture and a line under each.", ANDROID)],
+        in_apps: &[],
+    },
+    Component {
+        id: "compositions",
+        name: "Primitives and Compositions",
+        section: Section::Components,
+        glyph: glyphs::ALBUM,
+        summary: "Every primitive (`vstack`, `hstack`, `zstack`, `spacer`, `scroll`, `text`, `glyph`, `image`, `swatch`, `grid`) and every composition built of them (ui/docs/primitives.md), each where an app uses it, captured on every platform: written once in Rust, drawn natively everywhere.",
+        desktop: &[],
+        android: None,
+        ios: None,
+        shots: &[],
+        in_apps: &[
+            InApp {
+                app: "harken",
+                id: "album",
+                what: "`vstack`, `hstack`, `text`, `glyph` and `spacer`: `title_stack` and harken's `media_header` (the cover beside its titles), its `media_row`s, and `play_shuffle`, a `button` of each wide look (prominent, bordered).",
+            },
+            InApp {
+                app: "harken",
+                id: "albums",
+                what: "`grid`, `zstack`, `image` (filling) over a `swatch`: harken's `artwork`, `artwork_tile` and `artwork_grid`.",
+            },
+            InApp {
+                app: "harken",
+                id: "home",
+                what: "`scroll_across`, `.bleed`: harken's `artwork_shelf`.",
+            },
+            InApp {
+                app: "harken",
+                id: "library",
+                what: "`chip_row` and a `card_section` of `list_row`s.",
+            },
+            InApp {
+                app: "harken",
+                id: "new-playlist",
+                what: "`overlay`, `form` and `dialog_face`: a form's sheet, Cancel (a plain `button`) and Make Playlist (a prominent one).",
+            },
+            InApp {
+                app: "harken",
+                id: "player",
+                what: "harken's `transport` and `glyph_button`s, the scrubber and the volume.",
+            },
+            InApp {
+                app: "money",
+                id: "category",
+                what: "money's `header_card`: a `status_badge` (a `text` on its tint's `.wash`, a capsule) and a `title_stack`; `goal_progress`, a `meter`.",
+            },
+            InApp {
+                app: "money",
+                id: "add-transaction",
+                what: "`form_sheet`: a `dialog_face` of a `form` of fields, Cancel and Add Transaction.",
+            },
+            InApp {
+                app: "money",
+                id: "budget",
+                what: "`capsule_button` (Auto-Assign), sections of rows.",
+            },
+            InApp {
+                app: "harken",
+                id: "welcome",
+                what: "the first run's `wide_button`s.",
+            },
+        ],
     },
     Component {
         id: "reorder",
@@ -293,6 +379,7 @@ pub const COMPONENTS: &[Component] = &[
             ],
         }),
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "cards",
@@ -306,6 +393,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "headers",
@@ -320,6 +408,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[shot("headers", "A page's bar and a tab's title.", ANDROID)],
+        in_apps: &[],
     },
     Component {
         id: "empty",
@@ -333,6 +422,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "account",
@@ -347,6 +437,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[shot("sign-in", "Signing in to a server.", ANDROID)],
+        in_apps: &[],
     },
     Component {
         id: "slider",
@@ -361,6 +452,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[shot("slider", "A level and its mute.", ANDROID)],
+        in_apps: &[],
     },
     // Overlays.
     Component {
@@ -374,6 +466,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "command",
@@ -385,6 +478,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "picker",
@@ -396,17 +490,23 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "dialog",
         name: "Dialog",
         section: Section::Overlays,
         glyph: glyphs::CLOSE,
-        summary: "A window over the page as the page dims, a sheet along its edge, and what goes under every overlay.",
+        summary: "A window over the page as the page dims, a sheet along its edge, and what goes under every overlay. Its face is one composition on every platform (`dialog_face`: its title, its body, Cancel and what it confirms at its foot); only how it comes over the window is each platform's own (`overlay`).",
         desktop: &["dialog", "sheet", "layer"],
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[InApp {
+            app: "harken",
+            id: "new-playlist",
+            what: "harken's New Playlist sheet: its name, then Cancel and Make Playlist.",
+        }],
     },
     // Motion.
     Component {
@@ -431,6 +531,7 @@ pub const COMPONENTS: &[Component] = &[
             ],
         }),
         shots: &[recording("expanding-card", "The bar rising to the screen, and falling back.", BOTH)],
+        in_apps: &[],
     },
     Component {
         id: "glass",
@@ -465,6 +566,7 @@ pub const COMPONENTS: &[Component] = &[
             recording("glass-merge", "Three capsules of glass sliding together into one, and parting.", BOTH),
             shot("glass-menu-open", "The menu, open over its page.", BOTH),
         ],
+        in_apps: &[],
     },
     Component {
         id: "pages",
@@ -479,6 +581,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "springs",
@@ -496,6 +599,7 @@ pub const COMPONENTS: &[Component] = &[
             how: &["Springs.move, Springs.size, Springs.fade: Android's springs converted exactly (docs/plan-arkui-swift.md)."],
         }),
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "scroll",
@@ -516,6 +620,7 @@ pub const COMPONENTS: &[Component] = &[
             ],
         }),
         shots: &[recording("scroll-to-top", "A long list scrolled down, then asked to go to its top.", BOTH)],
+        in_apps: &[],
     },
     // Behaviour.
     Component {
@@ -528,6 +633,7 @@ pub const COMPONENTS: &[Component] = &[
         android: None,
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "routes",
@@ -545,6 +651,7 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
     Component {
         id: "waking",
@@ -559,5 +666,6 @@ pub const COMPONENTS: &[Component] = &[
         }),
         ios: None,
         shots: &[],
+        in_apps: &[],
     },
 ];

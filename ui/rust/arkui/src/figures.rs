@@ -10,7 +10,7 @@
 //! wrote, a state is a [`Tint`]. Every colour is the palette's.
 
 use crate::text::{self, text};
-use iced::widget::{button, column, container, row, svg, Space};
+use iced::widget::{column, container, row, svg, Space};
 use iced::{Alignment, Background, Border, Element, Length, Padding, Theme};
 
 use crate::layout_tokens::PROGRESS_WIDTH;
@@ -110,52 +110,6 @@ pub fn headline<'a, M: 'a>(label: &str, figure: impl Into<String>, tint: Tint, c
         line = line.push(t);
     }
     line.into()
-}
-
-/// A button in a capsule: an action that sits on a page rather than in its
-/// toolbar (Auto-Assign by the headline figure, Review on a notice bar).
-/// `prominent` fills it with the accent.
-pub fn capsule_button<'a, M: Clone + 'a>(glyph: Option<&'static [u8]>, title: &str, prominent: bool, press: M) -> Element<'a, M> {
-    let mut label = row![].spacing(6).align_y(Alignment::Center);
-    if let Some(g) = glyph {
-        label = label.push(icon::tinted(g, 13.0, move |p| match prominent {
-            true => p.primary.base.text,
-            false => p.background.base.text.scale_alpha(0.8),
-        }));
-    }
-    label = label.push(text(title.to_string()).size(12).style(move |t| text::Style {
-        color: Some(match prominent {
-            true => of(t).primary.base.text,
-            false => of(t).background.base.text,
-        }),
-        ..Default::default()
-    }));
-    button(label)
-        .padding([3, 10])
-        .style(move |t: &Theme, s| {
-            let p = of(t);
-            let base = match prominent {
-                true => p.primary.base.color,
-                false => p.background.base.text.scale_alpha(0.07),
-            };
-            let wash = match s {
-                button::Status::Hovered => 0.85,
-                button::Status::Pressed => 0.7,
-                _ => 1.0,
-            };
-            button::Style {
-                background: Some(Background::Color(base.scale_alpha(wash))),
-                text_color: p.background.base.text,
-                border: Border {
-                    radius: 7.0.into(),
-                    width: if prominent { 0.0 } else { 1.0 },
-                    color: style::edge_color(t),
-                },
-                ..button::Style::default()
-            }
-        })
-        .on_press(press)
-        .into()
 }
 
 /// A notice across the top of a list with what can be done about it: its

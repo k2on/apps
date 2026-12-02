@@ -653,7 +653,15 @@ where
             width: self.width,
             focus: self.cursor.get().focus,
         };
-        let mut hosts = |name: &'static str| -> Element<'static, Msg<AppMsg<W>>> { crate::view::element(app.hosted(name, &seen, now).map(Msg::App)) };
+        // What a hosted screen puts over itself (a sheet, a question) goes
+        // over the whole window, not its pane: a modal belongs to the
+        // window (ui/docs/motion.md), so the sidebar dims with the page.
+        let lifted = std::cell::RefCell::new(vec![]);
+        let mut hosts = |name: &'static str| -> Element<'static, Msg<AppMsg<W>>> {
+            let (screen, over) = ark_app::view::lift_overlays(app.hosted(name, &seen, now).map(Msg::App));
+            lifted.borrow_mut().extend(over);
+            crate::view::element(screen)
+        };
         let settings = app.settings(&seen, now);
         let wide = self.width >= crate::layout_tokens::COMPACT_WIDTH;
         // Narrow, Settings takes the window's place; wide, it is a sheet
@@ -674,9 +682,21 @@ where
             None => crate::view::shell(app.window(&seen, now).map(Msg::App), frame, &mut hosts),
         };
         let over = app.over(&seen, now);
-        match over {
+        let base = match over {
             ark_app::view::View::Empty => base,
             over => stack![base, crate::view::shell(over.map(Msg::App), frame, &mut hosts)].into(),
+        };
+        // The last lifted is over the rest: the one shown.
+        let top = lifted.into_inner().into_iter().last();
+        match top.and_then(|v| match v {
+            ark_app::view::View::Part(p) => crate::view::overlay(p),
+            _ => None,
+        }) {
+            Some((dismiss, panel)) => {
+                cursor::modal_drawn(&dismiss);
+                stack![base, crate::layer::dimmed(dismiss.clone(), dismiss), crate::layer::centred(panel)].into()
+            }
+            None => base,
         }
     }
 

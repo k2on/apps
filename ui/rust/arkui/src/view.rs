@@ -13,7 +13,7 @@ use crate::text::{self, text};
 use crate::text_input::text_input;
 use ark_app::shell::compact_tag;
 use ark_app::view::{
-    ActionButton, ActionItem, ColumnAlign, ColumnWidth, Confirm, Input, ListRow, MeterRow, Part, Picture, Placement, Section, TableCell, TableColumn,
+    ActionButton, ActionItem, ColumnAlign, ColumnWidth, Input, ListRow, MeterRow, Part, Picture, Placement, Section, TableCell, TableColumn,
     TableRow, Val, View,
 };
 use iced::widget::{button, checkbox, column, container, row, rule, scrollable, stack, tooltip, Column, Space};
@@ -68,12 +68,7 @@ pub fn element<M: Clone + 'static>(view: View<M>) -> Element<'static, M> {
         v => {
             // What goes over (a sheet, a question) over the rest, as a
             // page's is: in a column it would be drawn nowhere.
-            let (over, body): (Vec<View<M>>, Vec<View<M>>) = flatten(v).into_iter().partition(|v| {
-                matches!(
-                    v,
-                    View::Part(Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. })
-                )
-            });
+            let (over, body): (Vec<View<M>>, Vec<View<M>>) = flatten(v).into_iter().partition(|v| matches!(v, View::Part(Part::Overlay { .. })));
             let base: Element<'static, M> = column(body.into_iter().flat_map(nodes)).spacing(8).into();
             overlaid(base, over)
         }
@@ -88,8 +83,8 @@ fn overlaid<M: Clone + 'static>(base: Element<'static, M>, over: Vec<View<M>>) -
     let mut layers = stack![base];
     for v in over {
         let asked = match v {
-            View::Part(p) => notice(p),
-            v => dialog(v),
+            View::Part(p) => overlay(p),
+            _ => None,
         };
         if let Some((dismiss, dialog)) = asked {
             cursor::modal_drawn(&dismiss);
@@ -106,7 +101,7 @@ fn page<M: Clone + 'static>(title: Val<String>, content: View<M>) -> Element<'st
     let wide = flatten_ref(&content).iter().any(|v| matches!(v, View::Part(Part::Table { .. })));
     for v in flatten(content) {
         match v {
-            View::Part(Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. }) => over.push(v),
+            View::Part(Part::Overlay { .. }) => over.push(v),
             v => body.extend(nodes(v)),
         }
     }
@@ -173,11 +168,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             .style(style::card)
             .into()
         }
-        Part::Tile { glyph, tint } => {
-            let tint = crate::parts::Tint::named(&tint.get());
-            parts::tile(shape(&glyph.get()), move |t| tint.color(t), 36.0)
-        }
-        Part::StatusBadge { figure, tint } => crate::figures::status_badge(figure.get(), crate::parts::Tint::named(&tint.get())),
         Part::Meter { fraction, tint } => {
             let tint = match crate::parts::Tint::named(&tint.get()) {
                 crate::parts::Tint::Neutral => crate::parts::Tint::Positive,
@@ -191,12 +181,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         Part::Section(s) => section(s),
         Part::Row(r) => list_row(*r),
         Part::MeterRow(r) => meter_row(*r),
-        Part::CapsuleButton {
-            title,
-            glyph,
-            prominent,
-            tap,
-        } => crate::figures::capsule_button(glyph.and_then(|g| glyphs::named(&g.get())), &title.get(), prominent, tap),
         Part::NameField {
             label,
             value,
@@ -300,46 +284,18 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
                 .width(Length::Fill)
                 .into()
         }
-        Part::WideButton {
+        Part::Button {
             title,
-            prominent,
+            glyph,
+            look,
+            wide,
             enabled,
             busy,
             tap,
-        } => {
-            let busy = busy.get();
-            let label = row![]
-                .push_maybe(busy.then(|| icon::plain(shape("refresh-cw"), true)))
-                .push(text(title.get()))
-                .spacing(6)
-                .align_y(Alignment::Center);
-            // A capsule as the phones' (`WideButton`): filled when prominent.
-            button(container(label).center_x(Length::Fill))
-                .width(Length::Fill)
-                .padding([crate::layout_tokens::SPACE_M, crate::layout_tokens::SPACE_L])
-                .style(style::wide(prominent))
-                .on_press_maybe((enabled.get() && !busy).then_some(tap))
-                .into()
-        }
-        Part::StatusLine { text: said, busy, problem } => {
-            let mut c = column![].spacing(4).align_x(Alignment::Center);
-            if let Some(t) = said.get() {
-                let busy = busy.get();
-                c = c.push(
-                    row![]
-                        .push_maybe(busy.then(|| icon::plain(shape("refresh-cw"), true)))
-                        .push(text(t).size(13).style(style::dim))
-                        .spacing(6),
-                );
-            }
-            if let Some(p) = problem.get() {
-                c = c.push(text(p).size(13).style(|t| iced::widget::text::Style {
-                    color: Some(crate::theme::of(t).danger.base.color),
-                    ..Default::default()
-                }));
-            }
-            c.into()
-        }
+        } => ark_button(title.get(), glyph.map(|g| g.get()), look, wide, enabled.get(), busy.get(), tap),
+        Part::Form { content } => column(nodes(*content)).spacing(crate::layout_tokens::SPACE_M).into(),
+        // A still glyph: a spinner would want a clock of its own.
+        Part::Spinner => icon::plain(shape("refresh-cw"), true).into(),
         Part::CodeImage { size, dark } => crate::qr::qr_code(size.get().max(0) as usize, dark.get(), 220.0),
         Part::Photo { url, label, zoom } => {
             let url = url.get();
@@ -480,11 +436,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             notes,
             total,
         } => paper(heading.get(), date.get(), names.get(), figures.get(), notes.get(), total.get()),
-        Part::Button { title, enabled, tap } => button(text(title).size(13))
-            .padding([4, 10])
-            .style(style::action)
-            .on_press_maybe(enabled.get().then_some(tap))
-            .into(),
         Part::DateField { label, day, typed } => column![
             text(label).size(12).style(style::dim),
             text_input("2026-11-11", &day.get())
@@ -520,8 +471,7 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         // The shell's are drawn by `shell`, with the window's frame; a
         // hosted screen and the dialogs need it too.
         Part::Page { .. }
-        | Part::Sheet { .. }
-        | Part::Prompt { .. }
+        | Part::Overlay { .. }
         | Part::Tabs { .. }
         | Part::SectionTab { .. }
         | Part::TabGroup { .. }
@@ -534,8 +484,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         // A toolkit's specimen of its own part is the browser's: the
         // desktop's are the docs' pictures, drawn when the site is built.
         | Part::Specimen { .. }
-        | Part::Confirm { .. }
-        | Part::Alert { .. }
         | Part::SettingsPanes { .. }
         | Part::SettingsPane { .. } => return None,
     })
@@ -619,8 +567,8 @@ fn draw<'a, M: Clone + 'static>(v: View<M>, ctx: &mut Ctx<'a, '_, M>) -> Element
     for v in flatten(v) {
         let View::Part(p) = v else { continue };
         match p {
-            Part::Confirm { .. } | Part::Alert { .. } | Part::Sheet { .. } | Part::Prompt { .. } => {
-                if let Some((dismiss, panel)) = notice(p) {
+            Part::Overlay { .. } => {
+                if let Some((dismiss, panel)) = overlay(p) {
                     cursor::modal_drawn(&dismiss);
                     over.push(layer::dimmed(dismiss.clone(), dismiss));
                     over.push(layer::centred(panel));
@@ -1272,173 +1220,64 @@ fn search<'a, M: Clone + 'static>(prompt: &'static str, value: String, typed: In
     parts::search_field(prompt, &value).on_input(move |s| typed.call(s)).into()
 }
 
-/// A question or a notice over the window, and what puts it away.
-fn notice<M: Clone + 'static>(p: Part<M>) -> Option<(M, Element<'static, M>)> {
-    let (dismiss, content): (M, Column<'static, M>) = match p {
-        Part::Confirm {
-            title,
-            message,
-            actions,
-            cancel,
-        } => {
-            // Its choices one under another, as wide as the dialog, as the
-            // Mac's and the browser's are: the first that goes ahead filled
-            // in the accent, the rest plain, one that cannot be undone in
-            // the danger colour, Cancel last.
-            let mut buttons = column![].spacing(6);
-            let mut lead = true;
-            for a in actions {
-                let role = match (a.destructive, lead) {
-                    (true, _) => Role::Destructive,
-                    (false, true) => Role::Lead,
-                    (false, false) => Role::Default,
-                };
-                lead &= a.destructive;
-                buttons = buttons.push(choice_button(a.title.get(), role, a.tap));
-            }
-            buttons = buttons.push(choice_button("Cancel", Role::Cancel, cancel.clone()));
-            (
-                cancel,
-                column![
-                    text(title.get()).size(18).font(crate::hero::BOLD),
-                    text(message.get()).size(13).style(style::dim),
-                    buttons
-                ],
-            )
-        }
-        Part::Alert { title, message, ok } => (
-            ok.clone(),
-            column![
-                text(title.get()).size(18).font(crate::hero::BOLD),
-                text(message.get()).size(13).style(style::dim),
-                row![Space::new().width(Length::Fill), dialog_button("OK", Role::Default, Some(ok))]
-            ],
-        ),
-        p => return dialog(View::Part(p)),
-    };
-    let panel = container(content.spacing(12)).padding(20).width(DIALOG).style(style::card);
-    Some((dismiss, panel.into()))
-}
-
-/// What a dialog's button does, which says how it is drawn: Cancel quiet,
-/// the one that goes ahead in the accent, one that cannot be undone in the
-/// danger colour — ArkUI's buttons (`style`), never iced's own.
-#[derive(Clone, Copy)]
-enum Role {
-    Cancel,
-    Default,
-    Destructive,
-    /// A confirmation's first choice that goes ahead: filled.
-    Lead,
-}
-
-/// A confirmation's choice, as wide as its dialog, its words in the
-/// middle: the lead filled in the accent ([`style::wide`]), the rest on
-/// the surface in the accent, the danger colour or the ink (Cancel).
-fn choice_button<'a, M: Clone + 'a>(title: impl Into<String>, role: Role, press: M) -> Element<'a, M> {
-    let title: String = title.into();
-    let words = text(title).size(13).font(crate::hero::BOLD).center().width(Length::Fill);
-    let b = button(words).padding([6, 12]).width(Length::Fill).on_press(press);
-    match role {
-        Role::Lead => b.style(style::wide(true)),
-        Role::Destructive => b.style(|t, s| iced::widget::button::Style {
-            text_color: crate::theme::of(t).danger.base.color,
-            ..style::wide(false)(t, s)
-        }),
-        Role::Cancel => b.style(|t, s| iced::widget::button::Style {
-            text_color: crate::theme::of(t).background.base.text,
-            ..style::wide(false)(t, s)
-        }),
-        Role::Default => b.style(style::wide(false)),
+/// What goes over the window (`Part::Overlay`) and what puts it away: its
+/// face as it was composed (`ark_app::view::dialog_face`) on a card in the
+/// middle of the window, `DIALOG_WIDTH` wide; never taller than the window,
+/// what it holds scrolls. An overlay over this one (a receipt typed over its
+/// transaction) is the one drawn while it is up, and this one again once it
+/// is put away.
+pub fn overlay<M: Clone + 'static>(p: Part<M>) -> Option<(M, Element<'static, M>)> {
+    let Part::Overlay { dismiss, content, .. } = p else { return None };
+    let (face, over) = ark_app::view::lift_overlays(*content);
+    if let Some(View::Part(top)) = over.into_iter().last() {
+        return overlay(top);
     }
-    .into()
-}
-
-/// A dialog's button, pressable while it has a message.
-fn dialog_button<'a, M: Clone + 'a>(title: impl Into<String>, role: Role, press: Option<M>) -> Element<'a, M> {
-    let title: String = title.into();
-    let words = match role {
-        Role::Cancel => text(title).size(13),
-        _ => text(title).size(13).font(crate::hero::BOLD),
-    };
-    button(words)
-        .padding([5, 12])
-        .style(match role {
-            Role::Cancel => style::quiet,
-            Role::Default | Role::Lead => style::action,
-            Role::Destructive => style::destructive,
-        })
-        .on_press_maybe(press)
-        .into()
-}
-
-/// A dialog for a sheet or a prompt, and what puts it away.
-fn dialog<M: Clone + 'static>(v: View<M>) -> Option<(M, Element<'static, M>)> {
-    let View::Part(p) = v else { return None };
-    let (dismiss, content): (M, Column<'static, M>) = match p {
-        Part::Sheet {
-            title,
-            dismiss,
-            confirm,
-            content,
-        } => {
-            // A sheet over this one (a receipt typed over its transaction), or
-            // a question it asks: a window draws the top one alone, over the
-            // page, and this one again once it is put away.
-            let mut parts = flatten(*content);
-            if let Some(i) = parts.iter().position(|v| {
-                matches!(
-                    v,
-                    View::Part(Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. })
-                )
-            }) {
-                let View::Part(over) = parts.swap_remove(i) else { return None };
-                return notice(over);
-            }
-            // Never taller than the window: the title (and the buttons) stay,
-            // what is between them scrolls.
-            let body = scrollable(column(parts.into_iter().flat_map(nodes)).spacing(12)).height(Length::Shrink);
-            let mut c = column![text(title).size(18).font(crate::hero::BOLD), body];
-            if let Some(Confirm { title, enabled, tap }) = confirm {
-                c = c.push(
-                    row![
-                        Space::new().width(Length::Fill),
-                        dialog_button("Cancel", Role::Cancel, Some(dismiss.clone())),
-                        dialog_button(title, Role::Default, enabled.get().then_some(tap)),
-                    ]
-                    .spacing(8),
-                );
-            }
-            (dismiss, c)
-        }
-        Part::Prompt {
-            title,
-            text: t,
-            typed,
-            confirm,
-            ok,
-            cancel,
-        } => (
-            cancel.clone(),
-            column![
-                text(title).size(18).font(crate::hero::BOLD),
-                text_input("Name", &t.get())
-                    .on_input(move |s| typed.call(s))
-                    .on_submit(ok.clone())
-                    .style(style::field),
-                row![
-                    Space::new().width(Length::Fill),
-                    dialog_button("Cancel", Role::Cancel, Some(cancel)),
-                    dialog_button(confirm, Role::Default, Some(ok))
-                ]
-                .spacing(8),
-            ],
-        ),
-        _ => return None,
-    };
-    let panel = container(content.spacing(12)).padding(20).width(DIALOG).style(style::card);
+    let panel = container(scrollable(column(nodes(face))).height(Length::Shrink))
+        .width(crate::layout_tokens::DIALOG_WIDTH)
+        .style(style::overlay);
     // A margin to the window's edges, so a tall one is never cut at them.
-    Some((dismiss, container(panel).padding(PAD).into()))
+    Some((dismiss, container(panel).padding(crate::layout_tokens::SPACE_L).into()))
+}
+
+/// A button (`Part::Button`): its glyph and its title, in the accent's
+/// words (`Plain`), a capsule on the card's ground (`Bordered`), filled in
+/// the accent (`Prominent`) or in the danger colour's words
+/// (`Destructive`); as wide as its column while `wide`; a spinner's glyph
+/// before its title and no press while `busy`.
+fn ark_button<M: Clone + 'static>(
+    title: String,
+    glyph: Option<String>,
+    look: ark_app::view::ButtonLook,
+    wide: bool,
+    enabled: bool,
+    busy: bool,
+    tap: M,
+) -> Element<'static, M> {
+    use crate::layout_tokens::{SPACE_L, SPACE_M, SPACE_S, TYPE_BODY};
+    use ark_app::view::ButtonLook;
+    let mark = match busy {
+        true => Some(shape("refresh-cw")),
+        false => glyph.and_then(|g| glyphs::named(&g)),
+    };
+    let label = row![]
+        .push_maybe(mark.map(|g| icon::plain(g, true)))
+        .push(text(title).size(TYPE_BODY).font(crate::hero::BOLD))
+        .spacing(SPACE_S)
+        .align_y(Alignment::Center);
+    let label: Element<'static, M> = match wide {
+        true => container(label).center_x(Length::Fill).into(),
+        false => label.into(),
+    };
+    let b = button(label).padding([if wide { SPACE_M } else { SPACE_S }, SPACE_L]);
+    let b = match look {
+        ButtonLook::Plain => b.style(style::action),
+        ButtonLook::Bordered => b.style(style::wide(false)),
+        ButtonLook::Prominent => b.style(style::wide(true)),
+        ButtonLook::Destructive => b.style(style::destructive),
+    };
+    b.width(if wide { Length::Fill } else { Length::Shrink })
+        .on_press_maybe((enabled && !busy).then_some(tap))
+        .into()
 }
 
 fn section<M: Clone + 'static>(s: Section<M>) -> Element<'static, M> {

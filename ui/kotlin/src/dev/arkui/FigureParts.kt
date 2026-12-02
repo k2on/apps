@@ -28,10 +28,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,16 +72,6 @@ public fun StatusBadge(figure: String, tint: Tint) {
 @Composable
 public fun GoalBar(fraction: Float, tint: Tint) {
     ProgressBar(fraction, Modifier.widthIn(max = LayoutTokens.PROGRESS_WIDTH.dp), color = tintInk(if (tint == Tint.Neutral) Tint.Positive else tint), height = LayoutTokens.PROGRESS_HEIGHT.dp)
-}
-
-/** A button in a capsule: an action that sits on a page; `prominent` fills it. */
-@Composable
-public fun CapsuleButton(title: String, glyph: String? = null, prominent: Boolean = false, onTap: () -> Unit) {
-    val label: @Composable () -> Unit = {
-        glyph?.let { g -> ArkGlyphs.named(g)?.let { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp).padding(end = 4.dp)) } }
-        Text(title)
-    }
-    if (prominent) Button(onClick = onTap) { label() } else OutlinedButton(onClick = onTap) { label() }
 }
 
 /** A notice across the top of a list with what can be done about it, its actions at its end. */

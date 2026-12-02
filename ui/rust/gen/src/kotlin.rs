@@ -345,6 +345,10 @@ fn chain(mods: &[Modifier]) -> Option<String> {
             Modifier::FillHeight => "fillMaxHeight()".into(),
             Modifier::Background(Surface::Card) => "background(ArkSurface.card)".into(),
             Modifier::Background(Surface::Raised) => "background(ArkSurface.raised)".into(),
+            Modifier::Wash(t) => format!(
+                "background(ArkInk.tint({}).copy(alpha = LayoutTokens.WASH_OPACITY))",
+                value(&lit(t), "null")
+            ),
             Modifier::Corner(Corner::Card) => "clip(RoundedCornerShape(ArkCorner.card))".into(),
             Modifier::Corner(Corner::Small) => "clip(RoundedCornerShape(ArkCorner.small))".into(),
             Modifier::Corner(Corner::Circle) => "clip(CircleShape)".into(),

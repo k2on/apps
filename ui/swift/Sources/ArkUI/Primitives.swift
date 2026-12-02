@@ -58,6 +58,7 @@ public enum ArkMeasure {
     public static let artRow = CGFloat(LayoutTokens.artRow)
     public static let artShelf = CGFloat(LayoutTokens.artShelf)
     public static let artHeader = CGFloat(LayoutTokens.artHeader)
+    public static let tile = CGFloat(LayoutTokens.tileSide)
     public static let actionsWidth = CGFloat(LayoutTokens.actionsWidth)
 }
 
@@ -180,6 +181,16 @@ extension StatusBadge {
     /// A figure in a badge of the tint a view names.
     public init(_ figure: String, tint: String) {
         self.init(figure, tint: Tint(named: tint))
+    }
+}
+
+/// Something is being waited on (ark_app's `Part::Spinner`): the system's
+/// activity indicator.
+public struct Spinner: View {
+    public init() {}
+
+    public var body: some View {
+        ProgressView()
     }
 }
 

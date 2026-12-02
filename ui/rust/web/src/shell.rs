@@ -151,7 +151,7 @@ fn draw<M: Clone + std::fmt::Debug + 'static>(v: View<M>, ctx: &mut Ctx<'_>) -> 
     for v in flatten(v) {
         let View::Part(p) = v else { continue };
         match p {
-            p @ (Part::Confirm { .. } | Part::Alert { .. } | Part::Sheet { .. } | Part::Prompt { .. }) => over.push(dialog(p)),
+            p @ Part::Overlay { .. } => over.push(dialog(p)),
             p => body.push(shell_part(p, ctx)),
         }
     }

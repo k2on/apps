@@ -36,9 +36,6 @@ pub const DIM_LEAD: f32 = 0.75;
 /// How small it starts and ends: `zoom-in-95`, `zoom-out-95`.
 pub const FROM: f32 = 0.95;
 
-/// The page's dimming once it is open: [`crate::layer::dimmed`]'s.
-const DIM: f32 = 0.72;
-
 /// Its padding and its corner.
 const PADDING: f32 = 20.0;
 const RADIUS: f32 = 12.0;
@@ -68,7 +65,7 @@ pub fn backdrop<'a, M: Clone + 'a>(close: M, swallow: M, dim: f32) -> Element<'a
             .width(Length::Fill)
             .height(Length::Fill)
             .style(move |theme| container::Style {
-                background: Some(Background::Color(of(theme).background.base.color.scale_alpha(DIM * dim))),
+                background: Some(Background::Color(crate::theme::scrim(theme).scale_alpha(dim))),
                 ..container::Style::default()
             }),
     )

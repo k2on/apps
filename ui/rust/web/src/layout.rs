@@ -27,6 +27,7 @@ pub(crate) fn layout<M: Clone + std::fmt::Debug + 'static>(l: Layout<M>) -> Opti
             Modifier::FillWidth(a) => class.push(format!("ark-fill-w ark-fill-{}", align(*a))),
             Modifier::FillHeight => class.push("ark-fill-h".into()),
             Modifier::Background(s) => class.push(format!("ark-surface-{}", s.case())),
+            Modifier::Wash(t) => class.push(format!("ark-wash ark-wash-{}", t.get())),
             Modifier::Corner(Corner::Card) => class.push("ark-corner-card".into()),
             Modifier::Corner(Corner::Small) => class.push("ark-corner-small".into()),
             Modifier::Corner(Corner::Circle) => class.push("ark-corner-circle".into()),

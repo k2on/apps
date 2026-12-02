@@ -190,6 +190,11 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-push:active, .ark-button:active { background: var(--ark-container-high); }
 .ark-push.ark-default { background: var(--ark-accent); color: var(--ark-on-accent); border-color: transparent; }
 .ark-push.ark-destructive { color: var(--ark-error); }
+/* A button (Part::Button): as iced's, a capsule, its title bold at the body's size. */
+.ark-push { display: inline-flex; align-items: center; justify-content: center; gap: var(--ark-space-s);
+  padding: var(--ark-space-s) var(--ark-space-l); border-radius: 9999px; font-weight: 600; font-size: var(--ark-type-body); }
+.ark-push.ark-plain { background: transparent; border-color: transparent; box-shadow: none; color: var(--ark-accent-text); }
+.ark-push.ark-plain:active { background: var(--ark-container); }
 .ark-push:disabled:not([data-ark-off]) { opacity: 0.5; }
 /* A confirmation's choices: one under another, as wide as the dialog. */
 .ark-dialog-buttons:has(> .ark-choice) { flex-direction: column; align-items: stretch; }
@@ -289,7 +294,7 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 
 /* * Dialogs and sheets: centred, the page dimmed */
 .ark-modal-layer { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; }
-.ark-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ark-scrim) 32%, transparent); animation: ark-fade var(--ark-fade-ms) var(--ark-fade); }
+.ark-scrim { position: absolute; inset: 0; background: var(--ark-scrim); opacity: var(--ark-scrim-opacity); animation: ark-fade var(--ark-fade-ms) var(--ark-fade); }
 .ark-scrim.ark-clear { background: transparent; }
 .ark-dialog {
   position: relative; width: 420px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); box-sizing: border-box;
@@ -297,6 +302,18 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
   display: flex; flex-direction: column; gap: 12px; box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
 }
 .ark-modal-layer:has(.ark-dialog-sheet) { align-items: flex-end; }
+/* An overlay (Part::Overlay): its face is composed (dialog_face), so the
+   panel is only the panel. Never taller than the window: it scrolls. */
+.ark-overlay {
+  position: relative; width: var(--ark-dialog-width); max-width: calc(100vw - 2 * var(--ark-space-l));
+  max-height: calc(100vh - 2 * var(--ark-space-l)); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  background: var(--ark-surface); border: 1px solid var(--ark-hairline); border-radius: var(--ark-card-corner);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+}
+.ark-modal-layer:has(.ark-overlay-sheet) { align-items: flex-end; }
+.ark-overlay.ark-overlay-sheet { width: 100%; max-width: 100%; max-height: 92vh; border-radius: var(--ark-card-corner) var(--ark-card-corner) 0 0; border-bottom: 0; }
+/* A form's fields (Part::Form), a section's gap apart. */
+.ark-form { display: flex; flex-direction: column; gap: var(--ark-section-gap); align-self: stretch; }
 .ark-dialog.ark-dialog-sheet { width: 100%; max-width: 100%; max-height: 92vh; border-radius: 12px 12px 0 0; border-bottom: 0; }
 .ark-dialog-title { font-size: 18px; font-weight: 700; flex: none; margin: 0; }
 .ark-dialog-message { color: var(--ark-quiet); }
@@ -596,9 +613,6 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-headline.ark-tint-positive { color: var(--ark-positive); }
 .ark-headline.ark-tint-negative { color: var(--ark-error); }
 .ark-headline.ark-tint-caution { color: var(--ark-caution); }
-.ark-capsule { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--ark-hairline); background: var(--ark-surface); white-space: nowrap; }
-.ark-capsule:hover { background: var(--ark-container); }
-.ark-capsule.ark-prominent { background: var(--ark-accent); color: var(--ark-on-accent); border-color: transparent; }
 .ark-notice { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--ark-container-low); border-bottom: 1px solid var(--ark-hairline); }
 .ark-notice-glyph { color: var(--ark-accent); display: inline-flex; }
 .ark-notice-words { flex: 1; }
@@ -710,6 +724,7 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-w-art-row, .ark-w-art-shelf, .ark-w-art-header { min-width: 0; flex: none; }
 .ark-w-art-row > *, .ark-w-art-shelf > *, .ark-w-art-header > * { max-width: 100%; }
 .ark-side-art-row { width: var(--ark-art-row); height: var(--ark-art-row); }
+.ark-side-tile-side { width: var(--ark-tile-side); height: var(--ark-tile-side); flex: none; display: flex; align-items: center; justify-content: center; }
 .ark-side-art-shelf { width: var(--ark-art-shelf); height: var(--ark-art-shelf); }
 .ark-side-art-header { width: var(--ark-art-header); height: var(--ark-art-header); }
 .ark-side-art-row, .ark-side-art-shelf, .ark-side-art-header { flex: none; overflow: hidden; }
@@ -723,7 +738,14 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-bleed-section { margin-inline: calc(-1 * var(--ark-section-gap)); width: calc(100% + 2 * var(--ark-section-gap)); max-width: none; }
 .ark-max-w-actions-width { width: 100%; max-width: var(--ark-actions-width); }
 .ark-square { width: 100%; aspect-ratio: 1; min-height: 0; overflow: hidden; }
-.ark-corner-circle { border-radius: 50%; overflow: hidden; }
+/* Half the side: a circle of a square, a capsule of anything else. */
+.ark-corner-circle { border-radius: 9999px; overflow: hidden; }
+/* A tint behind (Modifier::Wash), at wash-opacity: neutral the quiet colour. */
+.ark-wash { --ark-washed: var(--ark-quiet); background: color-mix(in srgb, var(--ark-washed) calc(var(--ark-wash-opacity) * 100%), transparent); }
+.ark-wash-positive { --ark-washed: var(--ark-positive); }
+.ark-wash-negative { --ark-washed: var(--ark-error); }
+.ark-wash-caution { --ark-washed: var(--ark-caution); }
+.ark-wash-accent { --ark-washed: var(--ark-accent); }
 
 /* A filled picture (`image(..).fill()`): exactly its box, covering it and cut
    to it, never sizing anything by its own aspect; the derived square

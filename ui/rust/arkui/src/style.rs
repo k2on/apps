@@ -460,6 +460,18 @@ pub fn card(theme: &Theme) -> container::Style {
     }
 }
 
+/// An overlay's panel (`view::overlay`): the surface at `card-corner`,
+/// as the browser's `.ark-overlay` and the phones' sheets are rounded.
+pub fn overlay(theme: &Theme) -> container::Style {
+    container::Style {
+        border: Border {
+            radius: crate::layout_tokens::CARD_CORNER.into(),
+            ..Border::default()
+        },
+        ..card(theme)
+    }
+}
+
 /// The capsule a regular width's tab bar at the top sits in (an iPad
 /// upright's): the surface's step, fully rounded.
 pub fn capsule_group(theme: &Theme) -> container::Style {

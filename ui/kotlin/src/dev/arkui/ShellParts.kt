@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
@@ -66,7 +65,6 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -645,45 +643,6 @@ public fun WithInspector(title: String, isShown: Boolean, onToggle: (Boolean) ->
 
 /** The inspector's title and its toggle, for the top app bar over it. */
 internal val LocalInspectorToggle = compositionLocalOf<Pair<String, () -> Unit>?> { null }
-
-// * A question and a notice
-
-/** One action of a `ConfirmDialog`. */
-public class DialogAction(public val title: String, public val destructive: Boolean, public val onTap: () -> Unit)
-
-/** A question before something that cannot be undone: up while it is composed. */
-@Composable
-public fun ConfirmDialog(title: String, message: String, actions: List<DialogAction>, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(title) },
-        text = { Text(message) },
-        // The actions stacked, Cancel last, each on a line of its own at the
-        // trailing edge: Material's stacked buttons, so long titles never
-        // overflow a row and the dialog is as tall as what it holds.
-        confirmButton = {
-            Column(horizontalAlignment = Alignment.End) {
-                actions.forEach { a ->
-                    TextButton(onClick = a.onTap) {
-                        Text(a.title, color = if (a.destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                    }
-                }
-                TextButton(onClick = onCancel) { Text("Cancel") }
-            }
-        },
-    )
-}
-
-/** Something the person has to know, and OK: up while it is composed. */
-@Composable
-public fun NoticeAlert(title: String, message: String, onOk: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onOk,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onOk) { Text("OK") } },
-    )
-}
 
 // * Settings
 

@@ -43,7 +43,7 @@ fun CardScreen(screen: CardHolder) {
     DetailPage {
         CardSection {
             Column(modifier = Modifier.semantics(mergeDescendants = true) {}.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).padding(vertical = Space.xl).padding(horizontal = Space.l), verticalArrangement = Arrangement.spacedBy(Space.xs), horizontalAlignment = Alignment.CenterHorizontally) {
-                Tile("target", tint = p.tint)
+                ArkGlyph("target", ArkType.Headline, color = ArkInk.tint(p.tint), modifier = Modifier.clip(RoundedCornerShape(ArkCorner.small)).background(ArkInk.tint(p.tint).copy(alpha = LayoutTokens.WASH_OPACITY)).size(ArkMeasure.tile))
                 if (p.name.isNotEmpty()) {
                     Text(p.name, style = ArkType.Headline.style, color = ArkInk.ink, textAlign = TextAlign.Center)
                 }

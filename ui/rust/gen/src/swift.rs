@@ -93,12 +93,12 @@ fn node<M: Debug>(o: &mut Out, v: &View<M>, ctx: Ctx) {
 }
 
 /// A page's content, its lists opened out: what is laid out in its list,
-/// and what comes up over it — a sheet, a prompt, a confirmation dialog,
-/// an alert, or a `for`/`if` of nothing else.
+/// and what comes up over it — an overlay (a sheet, a prompt, a dialog,
+/// an alert), or a `for`/`if` of nothing else.
 fn overs<M>(v: &View<M>) -> (Vec<&View<M>>, Vec<&View<M>>) {
     fn over<M>(v: &View<M>) -> bool {
         match v {
-            View::Part(Part::Sheet { .. } | Part::Prompt { .. } | Part::Confirm { .. } | Part::Alert { .. }) => true,
+            View::Part(Part::Overlay { .. }) => true,
             View::List(vs) => !vs.is_empty() && vs.iter().all(over),
             View::When { yes, no, .. } | View::WhenSome { yes, no, .. } => over(yes) && (matches!(**no, View::Empty) || over(no)),
             View::Each { body, .. } => over(body),
@@ -300,7 +300,12 @@ fn modifier(m: &Modifier) -> String {
         Modifier::FillHeight => ".frame(maxHeight: .infinity)".into(),
         Modifier::Background(Surface::Card) => ".background(ArkSurface.card)".into(),
         Modifier::Background(Surface::Raised) => ".background(ArkSurface.raised)".into(),
-        Modifier::Corner(Corner::Circle) => ".clipShape(Circle())".into(),
+        // Half the side: a circle of a square, a capsule of anything else.
+        Modifier::Corner(Corner::Circle) => ".clipShape(Capsule())".into(),
+        Modifier::Wash(t) => format!(
+            ".background(Tint(named: {}).color.opacity(LayoutTokens.washOpacity))",
+            value(&lit(t), "nil")
+        ),
         Modifier::Corner(c) => format!(
             ".clipShape(RoundedRectangle(cornerRadius: {}, style: .continuous))",
             match c {

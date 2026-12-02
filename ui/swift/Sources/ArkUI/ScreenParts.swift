@@ -540,30 +540,31 @@ public struct ListRow: View {
 
 // MARK: what rises over a page
 
-/// A sheet up for as long as it is drawn (inside the `if let` of what it
-/// edits); put away by the person, `onDismiss`. With a `confirm`, its bar
-/// has the system's two: Cancel (an ✕) and the confirming ✓, named
-/// `confirm` and enabled while `canConfirm`. On the Mac it is a sheet as the
-/// Mac draws one: a grouped form (each label in its column, its field
-/// beside it, as System Settings), at `LayoutTokens.sheetWidth` and at
-/// least `sheetHeight`, Cancel and `confirm` said in words at its foot —
-/// Esc cancels and Return confirms — and Done there with no `confirm`
-/// (a Mac's sheet has no swipe down to put it away).
-public struct FormSheet<Content: View>: View {
-    let title: String
+/// How an `Overlay` is presented (ark_app's `OverlayKind`).
+public enum OverlayKind {
+    /// A form to fill in: the system's sheet, as tall as the screen allows.
+    case sheet
+    /// A question or a notice: the system's sheet at its medium detent.
+    case dialog
+}
+
+/// What goes over the window (ark_app's `Part::Overlay`), up for as long as
+/// it is drawn (inside the `if let` of what it edits); put away by the
+/// person (a swipe down, Esc on the Mac), `onDismiss`. Only the
+/// presentation is native: the system's sheet, which dims what is under it
+/// and moves as the system's does (ui/docs/motion.md: "use the platform's
+/// sheet wherever it exists"). What it holds is the composed face every
+/// toolkit draws alike (`dialog_face`: its title, its body, its buttons at
+/// its foot), at the top of the sheet. On the Mac a sheet is a window over
+/// the window, at least `LayoutTokens.sheetWidth` wide.
+public struct Overlay<Content: View>: View {
+    let kind: OverlayKind
     let onDismiss: () -> Void
-    let confirm: String?
-    let canConfirm: Bool
-    let onConfirm: (() -> Void)?
     let content: Content
 
-    public init(_ title: String, onDismiss: @escaping () -> Void, confirm: String? = nil, canConfirm: Bool = true,
-                onConfirm: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title
+    public init(kind: OverlayKind, onDismiss: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.kind = kind
         self.onDismiss = onDismiss
-        self.confirm = confirm
-        self.canConfirm = canConfirm
-        self.onConfirm = onConfirm
         self.content = content()
     }
 
@@ -574,87 +575,35 @@ public struct FormSheet<Content: View>: View {
             .accessibilityHidden(true)
             .sheet(isPresented: Binding(get: { true }, set: { if !$0 { onDismiss() } })) {
                 #if os(macOS)
-                NavigationStack {
-                    Form { content }
-                        .formStyle(.grouped)
-                        .navigationTitle(title)
-                        .toolbar {
-                            if let confirm, let onConfirm {
-                                ToolbarItem(placement: .cancellationAction) {
-                                    Button("Cancel", role: .cancel, action: onDismiss)
-                                        .keyboardShortcut(.cancelAction)
-                                }
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(confirm, action: onConfirm)
-                                        .keyboardShortcut(.defaultAction)
-                                        .disabled(!canConfirm)
-                                }
-                            } else {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button("Done", action: onDismiss)
-                                        .keyboardShortcut(.defaultAction)
-                                }
-                            }
-                        }
-                }
-                .frame(minWidth: CGFloat(LayoutTokens.sheetWidth), idealWidth: CGFloat(LayoutTokens.sheetWidth),
-                       minHeight: CGFloat(LayoutTokens.sheetHeight))
+                content
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .frame(minWidth: CGFloat(LayoutTokens.sheetWidth), idealWidth: CGFloat(LayoutTokens.sheetWidth),
+                           minHeight: kind == .sheet ? CGFloat(LayoutTokens.sheetHeight) : nil)
+                    .onExitCommand(perform: onDismiss)
                 #else
-                NavigationStack {
-                    Form { content }
-                        // What scrolls under the sheet's bar is cut off there, not blurred
-                        // through it: a large figure under the title read as a smudge.
-                        .sheetBarEdge()
-                        .navigationTitle(title)
-                        .inlineTitle()
-                        .toolbar {
-                            if let confirm, let onConfirm {
-                                ToolbarItem(placement: .cancellationAction) {
-                                    Button(role: .cancel, action: onDismiss) { Image(systemName: "xmark") }
-                                        .accessibilityLabel("Cancel")
-                                }
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button(role: .confirm, action: onConfirm) { Image(systemName: "checkmark") }
-                                        .accessibilityLabel(confirm)
-                                        .disabled(!canConfirm)
-                                }
-                            }
-                        }
-                }
+                content
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .presentationDetents(kind == .sheet ? [.large] : [.medium])
+                    .presentationDragIndicator(.visible)
                 #endif
             }
     }
 }
 
-/// An alert with one text field, up for as long as it is drawn.
-public struct Prompt: View {
-    let title: String
-    let text: String
-    let onChange: (String) -> Void
-    let confirm: String
-    let onConfirm: () -> Void
-    let onCancel: () -> Void
+/// A form's fields as the system holds them (ark_app's `Part::Form`): a
+/// grouped `Form`, its rows the fields' own, on the sheet's ground. It
+/// takes the room the sheet leaves between the face's title and its
+/// buttons, and scrolls in it.
+public struct FormBody<Content: View>: View {
+    let content: Content
 
-    public init(_ title: String, text: String, onChange: @escaping (String) -> Void, confirm: String,
-                onConfirm: @escaping () -> Void, onCancel: @escaping () -> Void) {
-        self.title = title
-        self.text = text
-        self.onChange = onChange
-        self.confirm = confirm
-        self.onConfirm = onConfirm
-        self.onCancel = onCancel
-    }
+    public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
-        Color.clear
-            .frame(width: 0, height: 0)
-            .listRowBackground(Color.clear)
-            .accessibilityHidden(true)
-            .alert(title, isPresented: Binding(get: { true }, set: { if !$0 { onCancel() } })) {
-                TextField("Name", text: Binding(get: { text }, set: onChange))
-                Button("Cancel", role: .cancel, action: onCancel)
-                Button(confirm, action: onConfirm)
-            }
+        Form { content }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .frame(maxHeight: .infinity)
     }
 }
 
@@ -813,23 +762,6 @@ public struct SwitchRow: View {
     }
 }
 
-/// A form's button.
-public struct FormButton: View {
-    let title: String
-    let enabled: Bool
-    let onTap: () -> Void
-
-    public init(_ title: String, enabled: Bool, onTap: @escaping () -> Void) {
-        self.title = title
-        self.enabled = enabled
-        self.onTap = onTap
-    }
-
-    public var body: some View {
-        Button(title, action: onTap).disabled(!enabled)
-    }
-}
-
 // MARK: A first run's parts (ark_app::welcome)
 
 /// A first run's page: the app's mark on glass in its accent, a large
@@ -900,50 +832,74 @@ public struct AddressField: View {
     }
 }
 
-/// A button the width of its page: the accent filled on glass, or glass;
-/// while busy, a spinner before its title and no press.
+/// How an `ArkButton` is drawn (ark_app's `ButtonLook`).
+public enum ButtonLook {
+    /// Words alone, in the accent: Cancel, Done.
+    case plain
+    /// Glass (bordered on the Mac): a second choice.
+    case bordered
+    /// Filled in the accent: the one thing to do.
+    case prominent
+    /// In the error colour: what cannot be undone.
+    case destructive
+}
+
+/// A button (ark_app's `Part::Button`): its glyph and its title, drawn as
+/// `look` says, as wide as its column while `wide` (a page's Continue, an
+/// album's Play); while `busy`, a spinner before its title and no press.
+/// The system's own button and its own press: glass on the iPhone and the
+/// iPad, the Mac's push button on the Mac.
 @available(iOS 26.0, *)
-public struct WideButton: View {
+public struct ArkButton: View {
     let title: String
-    let prominent: Bool
+    let glyph: String?
+    let look: ButtonLook
+    let wide: Bool
     let enabled: Bool
     let busy: Bool
     let onTap: () -> Void
 
-    public init(_ title: String, prominent: Bool, enabled: Bool, busy: Bool, onTap: @escaping () -> Void) {
+    public init(_ title: String, glyph: String? = nil, look: ButtonLook, wide: Bool = false, enabled: Bool = true,
+                busy: Bool = false, onTap: @escaping () -> Void) {
         self.title = title
-        self.prominent = prominent
+        self.glyph = glyph
+        self.look = look
+        self.wide = wide
         self.enabled = enabled
         self.busy = busy
         self.onTap = onTap
     }
 
     public var body: some View {
-        let b = Button(action: onTap) {
-            HStack {
-                if busy { ProgressView() }
+        let b = Button(role: look == .destructive ? .destructive : nil, action: onTap) {
+            HStack(spacing: Space.s) {
+                if busy {
+                    ProgressView()
+                } else if let glyph {
+                    Image(systemName: ArkGlyphs.sf(glyph)).accessibilityHidden(true)
+                }
                 Text(title)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: wide ? .infinity : nil)
         }
-        .controlSize(.large)
+        .controlSize(wide ? .large : .regular)
         .disabled(!enabled || busy)
         // Its title is its name, whatever the spinner beside it says.
         .accessibilityLabel(title)
         // On the Mac a push button as the Mac draws one, the default one
-        // filled with the accent: its glass drew a pale grey bar there with
+        // filled with the accent: glass drew a pale grey bar there with
         // faint words (app-screens 43796348626, Welcome's Get Started).
         #if os(macOS)
-        if prominent {
-            b.buttonStyle(.borderedProminent).tint(Color.accent)
-        } else {
-            b.buttonStyle(.bordered)
+        switch look {
+        case .plain: b.buttonStyle(.borderless)
+        case .bordered, .destructive: b.buttonStyle(.bordered)
+        case .prominent: b.buttonStyle(.borderedProminent).tint(Color.accent)
         }
         #else
-        if prominent {
-            b.buttonStyle(.glassProminent).tint(Color.accent)
-        } else {
-            b.buttonStyle(.glass)
+        switch look {
+        case .plain: b.buttonStyle(.borderless)
+        case .bordered, .destructive: b.buttonStyle(.glass)
+        case .prominent: b.buttonStyle(.glassProminent).tint(Color.accent)
         }
         #endif
     }

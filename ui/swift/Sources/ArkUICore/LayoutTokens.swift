@@ -21,6 +21,12 @@ public enum LayoutTokens {
     public static let sheetWidth: Double = 520.0
     /// A sheet on the Mac at its least: it grows to what it holds, up to its window.
     public static let sheetHeight: Double = 560.0
+    /// A dialog in the middle of a wide window: a question, a notice, a form's sheet on the desktop and in the browser.
+    public static let dialogWidth: Double = 420.0
+    /// How much of the scrim's colour lies over the page under an overlay, where the toolkit draws its own.
+    public static let scrimOpacity: Double = 0.32
+    /// How much of a tint lies behind what wears it: a tile's ground, a badge's.
+    public static let washOpacity: Double = 0.16
     /// A window's toolbar row.
     public static let toolbarHeight: Double = 52.0
     /// The search field at a toolbar's trailing end.
@@ -75,6 +81,8 @@ public enum LayoutTokens {
     public static let artShelf: Double = 148.0
     /// Artwork beside a page's title: a record's cover.
     public static let artHeader: Double = 132.0
+    /// A glyph's tile: a row's mark, a header card's.
+    public static let tileSide: Double = 32.0
     /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
     public static let actionsWidth: Double = 360.0
     /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).

@@ -23,16 +23,34 @@ struct ListView: View {
         }
             .background {
                 if let draft = p.adding {
-                    FormSheet("Add Thing", onDismiss: { screen.send(.dismiss) }, confirm: "Add", canConfirm: draft.canSave, onConfirm: { screen.send(.save) }) {
-                        FormSection {
-                            NameField("Name", text: draft.name, problem: draft.problem, onChange: { screen.send(.name(name: $0)) })
-                                .accessibilityIdentifier("list.name")
-                            SearchPicker("Kind", selection: draft.kind, unset: "Needs a Kind", prompt: "Search Kinds", onChange: { screen.send(.kind(key: $0)) }) {
-                                ForEach(draft.kinds, id: \.self) { k in
-                                    SearchChoice(k.title, glyph: k.glyph, tag: k.key, group: k.group, detail: k.count, tint: k.tint)
+                    Overlay(kind: .sheet, onDismiss: { screen.send(.dismiss) }) {
+                        VStack(alignment: .leading, spacing: Space.l) {
+                            Text("Add Thing")
+                                .arkType(.title)
+                                .foregroundStyle(Color.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            FormBody {
+                                FormSection {
+                                    NameField("Name", text: draft.name, problem: draft.problem, onChange: { screen.send(.name(name: $0)) })
+                                        .accessibilityIdentifier("list.name")
+                                    SearchPicker("Kind", selection: draft.kind, unset: "Needs a Kind", prompt: "Search Kinds", onChange: { screen.send(.kind(key: $0)) }) {
+                                        ForEach(draft.kinds, id: \.self) { k in
+                                            SearchChoice(k.title, glyph: k.glyph, tag: k.key, group: k.group, detail: k.count, tint: k.tint)
+                                        }
+                                    }
                                 }
                             }
+                            HStack(alignment: .center, spacing: Space.s) {
+                                Spacer(minLength: 0)
+                                ArkButton("Cancel", look: .plain, enabled: true, busy: false, onTap: { screen.send(.dismiss) })
+                                    .accessibilityIdentifier("list.dismiss")
+                                ArkButton("Add", look: .prominent, enabled: draft.canSave, busy: false, onTap: { screen.send(.save) })
+                                    .accessibilityIdentifier("list.save")
+                            }
+                                .frame(maxWidth: .infinity, alignment: .center)
                         }
+                            .padding(Space.xl)
+                            .listRowInsets(EdgeInsets())
                     }
                 }
             }

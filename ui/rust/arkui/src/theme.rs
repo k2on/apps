@@ -112,6 +112,17 @@ pub fn is_dark(theme: &Theme) -> bool {
     theme.extended_palette().is_dark
 }
 
+/// What lies over the page under an overlay (a dialog, a sheet, Settings):
+/// the theme's scrim at `scrim-opacity` (ui/theme.toml), as the browser's
+/// `.ark-scrim` and Compose's dialogs draw it.
+pub fn scrim(theme: &Theme) -> Color {
+    let c = match is_dark(theme) {
+        true => crate::tokens::dark::SCRIM,
+        false => crate::tokens::light::SCRIM,
+    };
+    c.scale_alpha(crate::layout_tokens::SCRIM_OPACITY)
+}
+
 /// The app's colours for whichever of the two themes iced picked.
 pub fn of(theme: &Theme) -> &'static Extended {
     let expanded = current();

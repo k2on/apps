@@ -5,7 +5,10 @@
 // it is on screen. The appearance the reader chose is the <head>'s.
 (() => {
   const base = document.querySelector("meta[name=screens]").content;
-  let manifest;
+  // Each manifest by where it is under the branch: "" the phones' showcase,
+  // "apps/<app>/" an app's (a figure's data-from); undefined while it is
+  // asked for, null when it could not be had.
+  const manifests = {};
   const videos = [];
   const seen = new IntersectionObserver((all) => all.forEach((e) => (e.target.inView = e.isIntersecting)) || play());
   const play = () =>
@@ -23,6 +26,9 @@
   const fill = (f) => {
     const screen = f.querySelector(".screen");
     if (!screen || screen.querySelector("img, video") || f.dataset.said) return;
+    const from = f.dataset.from || "";
+    if (!(from in manifests)) return load(from);
+    const manifest = manifests[from];
     if (manifest === null) return say(f, "No captures published yet: the screens workflow has not run.");
     if (!manifest) return;
     const p = manifest.platforms[f.dataset.phone];
@@ -39,7 +45,7 @@
     }
     const about = f.querySelector("figcaption").textContent;
     for (const theme of ["light", "dark"]) {
-      const at = `${base}${f.dataset.phone}/${shot.themes.includes(theme) ? theme : shot.themes[0]}/${shot.id}`;
+      const at = `${base}${from}${f.dataset.phone}/${shot.themes.includes(theme) ? theme : shot.themes[0]}/${shot.id}`;
       let shown;
       if (shot.kind === "recording") {
         shown = document.createElement("video");
@@ -66,14 +72,15 @@
   new MutationObserver(play).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   if (!document.querySelector(".capture")) {
     // Fetched once a page with captures is shown.
-    const wait = new MutationObserver(() => document.querySelector(".capture") && (wait.disconnect(), load()));
+    const wait = new MutationObserver(() => document.querySelector(".capture") && (wait.disconnect(), fillAll()));
     wait.observe(document.body, { childList: true, subtree: true });
-  } else load();
-  function load() {
-    fetch(base + "manifest.json", { cache: "no-cache" })
+  } else fillAll();
+  function load(from) {
+    manifests[from] = undefined;
+    fetch(`${base}${from}manifest.json`, { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((m) => (manifest = m))
-      .catch(() => (manifest = null))
+      .then((m) => (manifests[from] = m))
+      .catch(() => (manifests[from] = null))
       .finally(fillAll);
   }
 })();

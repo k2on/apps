@@ -90,6 +90,8 @@ pub enum Measure {
     ArtHeader,
     /// `actions-width`: the most a row of wide buttons is across.
     Actions,
+    /// `tile-side`: a glyph's tile.
+    Tile,
 }
 
 impl Measure {
@@ -100,6 +102,7 @@ impl Measure {
             Measure::ArtShelf => "artShelf",
             Measure::ArtHeader => "artHeader",
             Measure::Actions => "actionsWidth",
+            Measure::Tile => "tile",
         }
     }
 
@@ -110,6 +113,7 @@ impl Measure {
             Measure::ArtShelf => "art-shelf",
             Measure::ArtHeader => "art-header",
             Measure::Actions => "actions-width",
+            Measure::Tile => "tile-side",
         }
     }
 }
@@ -248,6 +252,9 @@ pub enum Modifier {
     /// As tall as it is given.
     FillHeight,
     Background(Surface),
+    /// Behind it, its tint (`neutral` the quiet colour) at `wash-opacity`:
+    /// a tile's ground, a badge's.
+    Wash(Val<String>),
     /// Clipped to the corner.
     Corner(Corner),
     /// One element to a screen reader, its words in order.
@@ -533,6 +540,10 @@ pub trait Modify: Sized {
     fn background(self, s: Surface) -> Self {
         self.modify(Modifier::Background(s))
     }
+    /// Its tint behind it, at `wash-opacity` ([`Modifier::Wash`]).
+    fn wash(self, tint: impl Into<Val<String>>) -> Self {
+        self.modify(Modifier::Wash(tint.into()))
+    }
     /// Clipped to `c`.
     fn corner(self, c: Corner) -> Self {
         self.modify(Modifier::Corner(c))
@@ -680,22 +691,32 @@ pub fn grid<M>(min: Measure, content: impl Into<View<M>>) -> Layout<M> {
 
 // * Leaves the primitives hold
 
-/// A glyph on a rounded tile of its tint (ArkUI's `Tile`).
-pub fn tile<M>(glyph: impl Into<Val<String>>, tint: impl Into<Val<String>>) -> View<M> {
-    Part::Tile {
-        glyph: glyph.into(),
-        tint: tint.into(),
-    }
-    .into()
+/// A glyph on a rounded tile of its tint, composed: the glyph in its tint
+/// on its tint's wash, `tile-side` a side, its corner the small one.
+pub fn tile<M>(glyph_name: impl Into<Val<String>>, tint: impl Into<Val<String>>) -> View<M> {
+    let tint = tint.into();
+    glyph(glyph_name)
+        .style(TextStyle::Headline)
+        .ink(Ink::Tint(tint.clone()))
+        .side(Measure::Tile)
+        .wash(tint)
+        .corner(Corner::Small)
+        .into()
 }
 
-/// A figure in a capsule of its tint (ArkUI's `StatusBadge`).
+/// A figure in a capsule of its tint, composed: the figure in its tint on
+/// its tint's wash, one line.
 pub fn status_badge<M>(figure: impl Into<Val<String>>, tint: impl Into<Val<String>>) -> View<M> {
-    Part::StatusBadge {
-        figure: figure.into(),
-        tint: tint.into(),
-    }
-    .into()
+    let tint = tint.into();
+    text(figure)
+        .style(TextStyle::Subheadline)
+        .ink(Ink::Tint(tint.clone()))
+        .lines(1)
+        .padding(Edges::Horizontal, Space::S)
+        .padding(Edges::Vertical, Space::Xs)
+        .wash(tint)
+        .corner(Corner::Circle)
+        .into()
 }
 
 /// A bar of how far (`fraction`, 0 to 1) in a tint, `neutral` the

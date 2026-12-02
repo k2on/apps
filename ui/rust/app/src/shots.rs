@@ -244,7 +244,6 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                 let label = first.unwrap_or_else(|| r.said.as_ref().map(|s| s.get()).unwrap_or_default());
                 self.push((shown, modal), label, Role::Row, r.tap.as_ref(), None, &r.menu);
             }
-            P::CapsuleButton { title, tap, .. } => self.push((shown, modal), title.get(), Role::Button, Some(tap), None, &[]),
             // What it holds, then each button by its label.
             P::ActionBar { items, content } => {
                 self.view(content, shown, modal);
@@ -252,20 +251,12 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                     self.push((shown, modal), i.label.get(), Role::Button, Some(&i.tap), None, &[]);
                 }
             }
-            P::Sheet {
-                title,
-                dismiss,
-                confirm,
-                content,
-            } => {
+            // Over the page: what it holds, every element of it the modal's.
+            P::Overlay { content, .. } => {
                 let m = self.modal();
-                self.text(shown, m, title.to_string());
-                self.push((shown, m), "Cancel".into(), Role::Button, Some(dismiss), None, &[]);
-                if let Some(c) = confirm.as_ref().filter(|c| c.enabled.get()) {
-                    self.push((shown, m), c.title.into(), Role::Button, Some(&c.tap), None, &[]);
-                }
                 self.view(content, shown, m);
             }
+            P::Form { content } => self.view(content, shown, modal),
             P::FormSection { header, content, .. } => {
                 if let Some(h) = header {
                     self.text(shown, modal, h.get());
@@ -318,27 +309,16 @@ impl<M: Clone + Debug + 'static> Walk<M> {
             P::AmountField { label, on, .. } => self.push((shown, modal), label.get(), Role::Field, None, Some(on), &[]),
             P::NameField { label, typed, .. } => self.push((shown, modal), label.to_string(), Role::Field, None, Some(typed), &[]),
             P::DateField { label, typed, .. } => self.push((shown, modal), label.to_string(), Role::Field, None, Some(typed), &[]),
-            P::Prompt {
-                title,
-                typed,
-                confirm,
-                ok,
-                cancel,
-                ..
-            } => {
-                let m = self.modal();
-                self.push((shown, m), title.to_string(), Role::Field, None, Some(typed), &[]);
-                self.push((shown, m), confirm.to_string(), Role::Button, Some(ok), None, &[]);
-                self.push((shown, m), "Cancel".into(), Role::Button, Some(cancel), None, &[]);
-            }
             P::Chip { label, tap, .. } => self.push((shown, modal), label.get(), Role::Button, Some(tap), None, &[]),
             P::Toggle { title, on, change, .. } => {
                 let to = change.call(!on.get());
                 self.push((shown, modal), title.to_string(), Role::Button, Some(&to), None, &[]);
             }
-            P::Button { title, enabled, tap } => {
-                let tap = enabled.get().then_some(tap);
-                self.push((shown, modal), title.to_string(), Role::Button, tap, None, &[]);
+            P::Button {
+                title, enabled, busy, tap, ..
+            } => {
+                let tap = (enabled.get() && !busy.get()).then_some(tap);
+                self.push((shown, modal), title.get(), Role::Button, tap, None, &[]);
             }
             P::Table { rows, .. } => self.view(rows, shown, modal),
             P::TableHeading { title } => self.text(shown, modal, title.get()),
@@ -347,12 +327,6 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                 self.view(content, shown, modal);
             }
             P::AddressField { label, typed, .. } => self.push((shown, modal), label.to_string(), Role::Field, None, Some(typed), &[]),
-            P::WideButton {
-                title, enabled, busy, tap, ..
-            } => {
-                let tap = (enabled.get() && !busy.get()).then_some(tap);
-                self.push((shown, modal), title.get(), Role::Button, tap, None, &[]);
-            }
             P::Tabs {
                 selected,
                 select,
@@ -437,19 +411,6 @@ impl<M: Clone + Debug + 'static> Walk<M> {
             }),
             // The toolkit's own: no element of the app's.
             P::Specimen { .. } => {}
-            P::Confirm { title, actions, cancel, .. } => {
-                let m = self.modal();
-                self.text(shown, m, title.get());
-                for a in actions {
-                    self.push((shown, m), a.title.get(), Role::Button, Some(&a.tap), None, &[]);
-                }
-                self.push((shown, m), "Cancel".into(), Role::Button, Some(cancel), None, &[]);
-            }
-            P::Alert { title, ok, .. } => {
-                let m = self.modal();
-                self.text(shown, m, title.get());
-                self.push((shown, m), "OK".into(), Role::Button, Some(ok), None, &[]);
-            }
             P::SettingsPanes { select, panes, .. } => {
                 let mut found = vec![];
                 collect_panes(panes, &mut found);
@@ -462,14 +423,12 @@ impl<M: Clone + Debug + 'static> Walk<M> {
             P::SettingsPane { content, .. } => self.view(content, shown, modal),
             P::Summary { label, .. } => self.text(shown, modal, label.to_string()),
             P::ClockWords { text, .. } => self.text(shown, modal, text.get()),
-            P::Tile { .. }
-            | P::Timeline { .. }
+            P::Timeline { .. }
             | P::Volume { .. }
-            | P::StatusBadge { .. }
             | P::Meter { .. }
             | P::Choice { .. }
             | P::BarChart { .. }
-            | P::StatusLine { .. }
+            | P::Spinner
             | P::CodeImage { .. }
             | P::Photo { .. }
             | P::Paper { .. }
@@ -603,8 +562,7 @@ pub fn recorded<M: Debug>(screen: &str, p: &Part<M>) -> Option<Vec<Piece>> {
             label,
             Some(format!("{tap:?}")),
         ),
-        Part::Button { title, tap, .. } => of(Role::Button, &Val::Is(title.to_string()), Some(format!("{tap:?}"))),
-        Part::WideButton { title, tap, .. } | Part::CapsuleButton { title, tap, .. } => of(Role::Button, title, Some(format!("{tap:?}"))),
+        Part::Button { title, tap, .. } => of(Role::Button, title, Some(format!("{tap:?}"))),
         Part::Toggle { title, change, .. } => of(Role::Button, &Val::Is(title.to_string()), Some(format!("{:?}", change.call(true)))),
         Part::NameField { label, typed: t, .. } | Part::DateField { label, typed: t, .. } | Part::AddressField { label, typed: t, .. } => {
             of(Role::Field, &Val::Is(label.to_string()), typed(t))

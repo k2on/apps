@@ -81,11 +81,9 @@ pub fn library(p: &LibraryPage) -> View<LibraryMsg> {
                 form_sheet(
                     "New Playlist",
                     LibraryMsg::Dismiss,
-                    (
-                        name_field("Name", form.name, form.problem, |name| LibraryMsg::Name { name }),
-                        form_button("Make Playlist", form.can_save, LibraryMsg::SavePlaylist),
-                    ),
+                    name_field("Name", form.name, form.problem, |name| LibraryMsg::Name { name }),
                 )
+                .confirm("Make Playlist", form.can_save, LibraryMsg::SavePlaylist)
             },
         ),
     )

@@ -43,6 +43,9 @@ LAYOUT = {
     "page-width": "A page's readable column on a wide window, centred: its cards, shelves and forms no wider.",
     "sheet-width": "A sheet on the Mac, a window over the one that opened it: a grouped form's labels and fields side by side.",
     "sheet-height": "A sheet on the Mac at its least: it grows to what it holds, up to its window.",
+    "dialog-width": "A dialog in the middle of a wide window: a question, a notice, a form's sheet on the desktop and in the browser.",
+    "scrim-opacity": "How much of the scrim's colour lies over the page under an overlay, where the toolkit draws its own.",
+    "wash-opacity": "How much of a tint lies behind what wears it: a tile's ground, a badge's.",
     "toolbar-height": "A window's toolbar row.",
     "search-width": "The search field at a toolbar's trailing end.",
     "amount-column-width": "A column of figures in a table or a budget's row.",
@@ -70,6 +73,7 @@ LAYOUT = {
     "art-row": "Artwork beside a row's words: a track's cover, a person's face.",
     "art-shelf": "Artwork on a shelf's tile; a grid's columns are at least this wide.",
     "art-header": "Artwork beside a page's title: a record's cover.",
+    "tile-side": "A glyph's tile: a row's mark, a header card's.",
     "actions-width": "The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.",
     "type-large-title": "The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).",
     "type-title": "The desktop's title.",
@@ -1016,7 +1020,7 @@ def css(t):
     out += [":root {"]
     for k in LAYOUT:
         v = lay[k]
-        out.append(f"  --ark-{k}: {v if k == 'line-height' else css_px(v)};")
+        out.append(f"  --ark-{k}: {v if k in ('line-height', 'scrim-opacity', 'wash-opacity') else css_px(v)};")
     move_ms, move_curve = spring_curve(m["stiffness"], m["move"], m["rest"])
     size_ms, size_curve = spring_curve(m["stiffness"], m["size"], m["rest"])
     fade_ms, fade_curve = spring_curve(m["fade-stiffness"], m["move"], m["rest"])

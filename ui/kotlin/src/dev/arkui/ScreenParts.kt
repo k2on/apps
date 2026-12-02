@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -67,6 +66,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogWindowProvider
 
 // * What the app provides
 
@@ -400,35 +404,52 @@ public fun SheetBar(title: String, onClose: () -> Unit, confirm: String? = null,
     }
 }
 
+/** How an [Overlay] is presented (ark_app's `OverlayKind`). */
+public enum class OverlayKind {
+    /** A form to fill in: Material's bottom sheet. */
+    Sheet,
+
+    /** A question or a notice: a dialog in the middle of the screen. */
+    Dialog,
+}
+
 /**
- * A sheet with a form, up for as long as it is composed; put away by the person, `onDismiss`. Its
- * bar is the iPhone's ([SheetBar]): ✕ puts it away, ✓ confirms, enabled while `canConfirm`.
+ * What goes over the window (ark_app's `Part::Overlay`), up for as long as it is composed; put
+ * away by the person (a swipe down, back, a tap outside), [onDismiss]. Only the presentation is
+ * native: Material's bottom sheet ([OverlayKind.Sheet]) or a dialog's window in the middle of the
+ * screen, the screen under it dimmed at `LayoutTokens.SCRIM_OPACITY` ([OverlayKind.Dialog]). What
+ * it holds is the composed face every toolkit draws alike (`dialog_face`: its title, its body, its
+ * buttons at its foot); never taller than the screen, it scrolls.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun FormSheet(
-    title: String,
-    onDismiss: () -> Unit,
-    confirm: String? = null,
-    canConfirm: Boolean = true,
-    onConfirm: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        SheetBar(title, onClose = onDismiss, confirm = confirm, canConfirm = canConfirm, onConfirm = onConfirm)
-        // Never taller than the sheet: its bar stays, and what is under it scrolls.
-        Column(
-            Modifier.weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Space.page)
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(top = Space.s, bottom = Space.xl),
-            verticalArrangement = Arrangement.spacedBy(Space.section),
-        ) {
-            content()
-        }
+public fun Overlay(kind: OverlayKind, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    when (kind) {
+        OverlayKind.Sheet ->
+            ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()) {
+                    content()
+                }
+            }
+        OverlayKind.Dialog ->
+            Dialog(onDismissRequest = onDismiss) {
+                // The window's own dimming, at the theme's scrim (as the desktop's and the browser's).
+                (LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(LayoutTokens.SCRIM_OPACITY.toFloat())
+                Surface(
+                    shape = RoundedCornerShape(LayoutTokens.CARD_CORNER.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.widthIn(max = LayoutTokens.DIALOG_WIDTH.dp),
+                ) {
+                    Column(Modifier.verticalScroll(rememberScrollState())) { content() }
+                }
+            }
     }
+}
+
+/** A form's fields (ark_app's `Part::Form`): a column, a section's gap apart. */
+@Composable
+public fun FormBody(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.section)) { content() }
 }
 
 /** A group of a form's fields: its heading over them, its note under them. */
@@ -481,18 +502,6 @@ public fun AmountEntry(
     AmountField(label, text = text, problem = problem, onChange = onType)
 }
 
-/** An alert with one text field, up for as long as it is composed. */
-@Composable
-public fun Prompt(title: String, text: String, onChange: (String) -> Unit, confirm: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(title) },
-        text = { OutlinedTextField(value = text, onValueChange = onChange, singleLine = true) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
-    )
-}
-
 // * A form's fields
 
 /** A name typed, the domain's sentence under it. */
@@ -541,13 +550,6 @@ public fun SwitchRow(title: String, note: String? = null, isOn: Boolean, onChang
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
-
-/** A form's button, the width of the form. */
-@Composable
-public fun FormButton(title: String, enabled: Boolean, onTap: () -> Unit) {
-    Button(onClick = onTap, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(title) }
-}
-
 
 /** The tint a view names (`ark_app::view`'s words); anything else neutral. */
 public fun tintNamed(name: String): Tint = when (name) {

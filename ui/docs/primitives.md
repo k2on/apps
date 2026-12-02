@@ -139,13 +139,48 @@ a `Corner`, every colour an `Ink` or a `Surface`, every face a `TextStyle`:
 |---|---|---|---|---|---|
 | `Space::Xs` … `Xxl`, `Page`, `Section` | `[layout]`'s `space-*`, `page-margin`, `section-gap` | `Space.xs` … | `Space.xs` … | `layout_tokens::SPACE_XS` … | `var(--ark-space-xs)` … |
 | `Corner::Card`, `Small`, `Circle` | `card-corner`, `corner`, round | `LayoutTokens.cardCorner` | `LayoutTokens.CARD_CORNER.dp` | `CARD_CORNER` — the desktop's card is 8 (`style::card`) | `var(--ark-card-corner)` |
-| `Measure::ArtRow`, `ArtShelf`, `ArtHeader`, `Actions` | `[layout]`'s `art-row`, `art-shelf`, `art-header`, `actions-width` | `ArkMeasure.artRow` … | `ArkMeasure.artRow` … | `layout_tokens::ART_ROW` … | `var(--ark-art-row)` … |
+| `Measure::ArtRow`, `ArtShelf`, `ArtHeader`, `Actions`, `Tile` | `[layout]`'s `art-row`, `art-shelf`, `art-header`, `actions-width`, `tile-side` | `ArkMeasure.artRow` … | `ArkMeasure.artRow` … | `layout_tokens::ART_ROW` … | `var(--ark-art-row)` … |
 | `TextStyle::LargeTitle`, `Title`, `Headline`, `Body`, `Subheadline`, `Footnote`, `Caption`, `Figure` | the system's named styles on the phones (they follow Dynamic Type and the font scale); the desktop's sizes, `[layout]`'s `type-*` | `.arkType(_:)`: `.largeTitle`, `.title2`, `.headline`, `.body`, `.subheadline`, `.footnote`, `.caption`, the large rounded bold figure | `ArkType.*.style`: `headlineLarge`, `titleLarge`, `titleMedium`, `bodyLarge`, `bodyMedium`, `bodySmall`, `labelSmall`, `displaySmall` bold | `layout_tokens::TYPE_*`, bold for the headline, titles and the figure | `.ark-type-*` over `var(--ark-type-*)` |
 | `Ink::Ink`, `Quiet`, `Accent`, `Tint(name)`, `Figure(name)` | the theme's roles; a tint by name (`neutral` is quiet), or as a figure (`neutral` is the ink) | `Color.ink`, `.quiet`, `.accentText`, `Tint(named:).color`, `.figure` | `ArkInk.*` over the scheme, `tintInk` | `theme::of(t)…`, `parts::Tint` | `.ark-ink-*`, `.ark-tint-*` |
+| `.wash(tint)` | the tint at `wash-opacity` | `Tint(named:).color.opacity(LayoutTokens.washOpacity)` | `ArkInk.tint(…).copy(alpha = LayoutTokens.WASH_OPACITY)` | `colour(Ink::Tint)` at `WASH_OPACITY` | `.ark-wash-<tint>` |
 | `Surface::Card`, `Raised` | `container-low`, `container-high` | `Color.surfaceContainerLow`… via `ArkSurface` | `surfaceContainerLow`, `surfaceContainerHigh` | `style::card`'s colours | `var(--ark-container-low)` |
 
 So CLAUDE.md's rule holds for layout as it does for motion: a value is
 written once, in `ui/theme.toml`, and a view names it.
+
+## Overlay and Button
+
+What goes over a page is two things: **how** it goes over, which is the
+platform's (`overlay(kind, dismiss, content)`, `Part::Overlay`), and
+**what** it holds, which is composed once in Rust and drawn alike
+everywhere (`dialog_face(title, body, actions)`). A form's sheet, a
+prompt, a confirmation and an alert are all `dialog_face`s in an overlay:
+the same title, the same body, the same buttons in the same order on every
+toolkit, so a sheet with no confirming action has Done on all of them, and
+one with one has Cancel and it on all of them.
+
+| `OverlayKind` | SwiftUI | Compose | iced | Browser |
+|---|---|---|---|---|
+| `Sheet` | `.sheet` at the large detent (the Mac's sheet, `sheet-width` wide) | `ModalBottomSheet` | a card `dialog-width` wide in the middle of the window | `.ark-overlay` in the middle of the window, along its foot when compact |
+| `Dialog` | `.sheet` at the medium detent | `Dialog`, the window dimmed at `scrim-opacity` | as `Sheet` | as `Sheet` |
+
+An overlay belongs to the window, not to the pane that put it up
+(ui/docs/motion.md): `lift_overlays` takes every overlay out of a view
+(a hosted screen's, a page's), and the desktop and the browser draw the
+last over the whole window, the scrim (`scrim`, at `scrim-opacity`) over
+the sidebar too. An overlay over another (a receipt typed over its
+transaction) is the one drawn while it is up.
+
+A button is one control, `button(title, look, tap)` (`Part::Button`):
+`.glyph(g)`, `.wide()`, `.enabled(on)`, `.busy(on)`; `ButtonLook::Plain`
+(Cancel, Done), `Bordered`, `Prominent` (the one thing to do) and
+`Destructive`. `form_button`, `capsule_button` and `wide_button` are
+shorthands for it.
+
+`when(cond, yes)` and `when_some(opt, item, yes)` are a component's own
+`if` and `if let` over what it was handed: the value itself when it is
+drawn, `View::When`/`WhenSome` when it is recorded, so a composition that
+shows a part only sometimes (`status_line`'s spinner) is written once.
 
 ## The Boundary
 
@@ -154,9 +189,11 @@ written once, in `ui/theme.toml`, and a view names it.
 | `tab_page`, `detail_page` | the large title, pull to refresh, the inset-grouped `List` and its scroll |
 | `card_section` | a `Section`: its card, separators, header, footer, the list's VoiceOver grouping, swipe and reorder on its rows |
 | `list_row`, `meter_row`, `table_row`, `data_table` | presses, menus, the disclosure chevron, the table that becomes a list |
-| `form_sheet`, `form_section`, the fields, pickers, `switch_row`, `date_field` | the keyboard, focus, the system's pickers |
+| `overlay` (`Part::Overlay`): only how something goes over the window | the system's sheet (detents, a swipe down, back), the window's dimming at `scrim-opacity`, Esc and a press outside |
+| `form` (`Part::Form`), `form_section`, the fields, pickers, `switch_row`, `date_field` | the keyboard, focus, the system's pickers, the iPhone's grouped `Form` |
+| `button` (`Part::Button`, every look: plain, bordered, prominent, destructive; wide; busy) | the platform's button and its press: glass, Material's buttons |
+| `spinner` (`Part::Spinner`), `meter` (`Part::Meter`) | the platform's activity indicator and progress bar, said as busy and as a share |
 | `tabs`, `toolbar`, `split`, `push`, `inspector`, `searchable` | navigation |
-| `confirm`, `alert`, `prompt` | the system's dialogs |
 | `photo`, `zoom_photo`, `scrubber`, `hairline`, `volume`, the charts | gestures, a clock, decoding, drawing |
 | `action_bar` (`Part::ActionBar`) | a device's own buttons: Pebble's `ActionBarLayer`; a column of glyph buttons, each a give, elsewhere |
 | `pressable`, `press_row` (`Part::Press`) | the platform's button, its press feedback and its context menu |
@@ -167,6 +204,10 @@ written once, in `ui/theme.toml`, and a view names it.
 | `header_card` (money-app's `parts`) | a `card_section` holding a centred `vstack` (tile, title stack, figure, line, caption), then its actions as rows |
 | `goal_progress` (money-app's `parts`) | a leading `vstack` of a `meter` and a quiet footnote, at the row's inset |
 | `empty_state` (new) | a centred `vstack` of a quiet glyph and a title stack |
+| `dialog_face`, and so `form_sheet`, `prompt`, `confirmation_dialog`, `alert` | an `overlay` holding a `vstack` of its title, its body (a `form` of fields, or a quiet sentence) and an `hstack` of its buttons at the trailing end: Cancel (plain) and the confirming one (prominent, or destructive), or Done, or OK |
+| `tile` | a `glyph` in its tint, `.side(Measure::Tile)`, `.wash(tint)`, `.corner(Small)` |
+| `status_badge` | a one-line `text` in its tint, padded, `.wash(tint)`, `.corner(Circle)` (a capsule) |
+| `status_line` | a centred `vstack` of the problem in the error colour and an `hstack` of a `spinner` (while busy) and the quiet words, each by `when`/`when_some` |
 | `title_stack` (new) | a `vstack` of up to four `text`s, each only while it has words |
 | next: `summary_card`, `hero_figure`, `headline`, `paper` | they need what is below under Hard Cases (a figure in cents, "fits", parallel lists) |
 
@@ -253,11 +294,14 @@ the primitives — moved, or still to move.
 | Part / helper (`ark_app::view`) | Toolkits' own | Is | Who uses it |
 |---|---|---|---|
 | `vstack`, `hstack`, `zstack`, `spacer`, `scroll`, `text`, `glyph`, `image` (fit and fill), `swatch`, `grid`, and the modifiers | SwiftUI's and Compose's own layout; `ArkPicture`, `PictureCache`, `UrlCovers`, `ArkGrid`, `Square` | primitive | every app |
-| `tile`, `status_badge`, `meter` (`Part::Tile`, `StatusBadge`, `Meter`) | `Tile`, `StatusBadge`, `MeterBar` | primitive (leaves) | money (a header card's glyph, a category's badge, a goal's bar), harken (an episode's progress) |
+| `tile`, `status_badge` | — (`Tile`, `StatusBadge` are no longer called by a view) | shared composition | money (a header card's glyph, a category's badge) |
+| `meter` (`Part::Meter`), `spinner` (`Part::Spinner`) | `MeterBar`, `Spinner` | native control | money (a goal's bar), harken (an episode's progress), the first run |
 | `tab_page`, `detail_page` (`Part::Page`), `Part::Detail` | `TabPage`, `DetailPage` | native container | every app |
 | `card_section` (`Part::Section`), `list_row` (`Part::Row`), `chip_row`/`chip` | `CardSection`, `ListRow`, `ChipRow`, `Chip` | native container | every app |
-| `form_sheet`, `form_section`, `prompt`, `confirm`, `alert` | `FormSheet`, `FormSection`, the system's dialogs | native container | every app |
-| `name_field`, `amount_field`, `date_field`, `address_field`, `picker`/`choice`, `search_picker`, `switch_row`, `form_button`, `wide_button`, `status_line` | the fields, pickers, toggles and buttons | native control | money, harken, the first run |
+| `overlay`, `form`, `form_section` (`Part::Overlay`, `Form`, `FormSection`) | `Overlay`, `FormBody`, `FormSection` | native container | every app |
+| `form_sheet`, `prompt`, `confirmation_dialog`, `alert` (`dialog_face`) | — (`FormSheet`, `Prompt`, `ConfirmDialog`, `NoticeAlert` are gone) | shared composition | every app |
+| `name_field`, `amount_field`, `date_field`, `address_field`, `picker`/`choice`, `search_picker`, `switch_row` | the fields, pickers and toggles | native control | money, harken, the first run |
+| `button`, and so `form_button`, `capsule_button`, `wide_button` (`Part::Button`) | `ArkButton` (`FormButton`, `CapsuleButton`, `WideButton` are gone) | native control | every app |
 | `tabs`, `adaptive_tabs`, `section_tab`, `tab_group`, `push`, `split`, `toolbar`, `bar_item`, `account_item`, `inspector`, `searchable`, `hosted`, `settings_panes` | ArkShell's, `ExpandingCard`, the accessory | native container (the shell) | every app |
 | `pressable`, `press_row` (`Part::Press`) | `Pressable` (Controls.swift, Controls.kt), a bare button, `<button class="ark-press">` | native control | harken; any app |
 | `scrubber`, `hairline` (`Part::Timeline`), `volume` (`Part::Volume`) | `ClockScrubber`, `ClockHairline`, `VolumePart`, `Scrubber`, `VolumeSlider` | native control | harken |
@@ -272,7 +316,6 @@ the primitives — moved, or still to move.
 | `artwork`, `artwork_tile`, `artwork_shelf`, `artwork_grid`, `media_row`, `media_header`, `play_shuffle`, `glyph_button`, `transport`, `figure_label` | — (the hand-written `Artwork`, `ArtworkGrid`, `ArtSize`, `artWidth`, `ArtworkCache`, `LocalGridCell`, `art::picture` callers and `.ark-art*` are gone) | one app's: **moved**, `harken-app`'s `parts` | harken |
 | `header_card` (`Part::Section` of a composed face), `goal_progress` | — | one app's: **moved**, `money-app`'s `parts` | money |
 | `headline` | — (`Headline`, `HeadlineAction` and the hero figure, `HeroFigure`/`Part::Hero`, which nothing used, are gone) | one app's: **moved**, `money-app`'s `parts`: a card of a quiet label, the figure in its tint (one line), a caption, and a `capsule_button` | money |
-| `capsule_button(title, prominent, tap).glyph(g)` (`Part::CapsuleButton`) | `CapsuleButton` (SwiftUI `.borderedProminent`/`.bordered`, Compose `Button`/`OutlinedButton`, iced's and the browser's capsule) | native control | money (Auto-Assign); any app |
 | `summary_card` (`Part::Summary`), `meter_row` (`Part::MeterRow`), `paper` (`Part::Paper`), `amount_entry` (`Part::AmountEntry`'s face) | `SummaryCard`, `MeterRow`, `Paper`, `AmountEntry` (FigureParts, PhotoParts, Parts, ScreenParts) | one app's, hand-written per toolkit: **still to move** to money-app as compositions; each needs a primitive not built yet: a figure formatted from cents (`ark-format`), "fits" (beside, else under), parallel lists (a receipt's names, figures and notes), a sparkline leaf, and a row's columns on a regular width | money |
 | `Cover`, `CoverLoader`, `HeroBanner`/`HeroHeading`/`HeroEntry`/`HeroMore`, `Components.kt`'s `CoverCard`, `Shelf`, `Heading`, `Empty`, `Fetching`, `SheetRow`, `MoreButton` | — | one app's (harken's old native screens'): **deleted**, nothing called them | — |
 | `MarkTile`, the account face (`Part::Account`) | `MarkTile`, `AccountFace` | native (the shell's mark and account) | every app |

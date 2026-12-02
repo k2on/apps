@@ -11,6 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -101,6 +104,12 @@ public fun Tile(glyph: String, tint: String) {
 @Composable
 public fun StatusBadge(figure: String, tint: String) {
     StatusBadge(figure, tintNamed(tint))
+}
+
+/** Something is being waited on (ark_app's `Part::Spinner`): Material's circular indicator, a glyph's size. */
+@Composable
+public fun Spinner() {
+    CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), strokeWidth = ProgressIndicatorDefaults.CircularStrokeWidth)
 }
 
 /** How far, 0 to 1, as a bar in the tint a view names (neutral is the positive's), the width it is given. */

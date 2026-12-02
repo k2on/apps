@@ -2,8 +2,37 @@
 // The layout is said once, in Rust; change it there.
 package dev.things.android
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.arkui.*
 import uniffi.things_app.ListMsg
@@ -28,14 +57,28 @@ fun ListScreen(screen: ListHolder) {
             }
         }
         p.adding?.let { draft ->
-            FormSheet("Add Thing", onDismiss = { screen.send(ListMsg.Dismiss) }, confirm = "Add", canConfirm = draft.canSave, onConfirm = { screen.send(ListMsg.Save) }) {
-                FormSection {
-                    ArkId("list.name") {
-                        NameField("Name", text = draft.name, problem = draft.problem, onChange = { screen.send(ListMsg.Name(name = it)) })
+            Overlay(kind = OverlayKind.Sheet, onDismiss = { screen.send(ListMsg.Dismiss) }) {
+                Column(modifier = Modifier.padding(Space.xl), verticalArrangement = Arrangement.spacedBy(Space.l), horizontalAlignment = Alignment.Start) {
+                    Text("Add Thing", style = ArkType.Title.style, color = ArkInk.ink, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.Start))
+                    FormBody {
+                        FormSection {
+                            ArkId("list.name") {
+                                NameField("Name", text = draft.name, problem = draft.problem, onChange = { screen.send(ListMsg.Name(name = it)) })
+                            }
+                            SearchPicker("Kind", selection = draft.kind, unset = "Needs a Kind", prompt = "Search Kinds", onChange = { screen.send(ListMsg.Kind(key = it)) }) {
+                                for (k in draft.kinds) {
+                                    SearchChoice(k.title, glyph = k.glyph, tag = k.key, group = k.group, detail = k.count, tint = k.tint)
+                                }
+                            }
+                        }
                     }
-                    SearchPicker("Kind", selection = draft.kind, unset = "Needs a Kind", prompt = "Search Kinds", onChange = { screen.send(ListMsg.Kind(key = it)) }) {
-                        for (k in draft.kinds) {
-                            SearchChoice(k.title, glyph = k.glyph, tag = k.key, group = k.group, detail = k.count, tint = k.tint)
+                    Row(modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.weight(1f))
+                        ArkId("list.dismiss") {
+                            ArkButton("Cancel", look = ButtonLook.Plain, enabled = true, busy = false, onTap = { screen.send(ListMsg.Dismiss) })
+                        }
+                        ArkId("list.save") {
+                            ArkButton("Add", look = ButtonLook.Prominent, enabled = draft.canSave, busy = false, onTap = { screen.send(ListMsg.Save) })
                         }
                     }
                 }

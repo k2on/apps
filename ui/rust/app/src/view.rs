@@ -586,18 +586,9 @@ pub enum Part<M> {
     Detail {
         content: Box<View<M>>,
     },
-    /// A glyph on a rounded tile of its tint (ArkUI's `Tile`): a leaf the
-    /// primitives hold.
-    Tile {
-        glyph: Val<String>,
-        tint: Val<String>,
-    },
-    /// A figure in a capsule of its tint (ArkUI's `StatusBadge`).
-    StatusBadge {
-        figure: Val<String>,
-        tint: Val<String>,
-    },
-    /// A bar of how far, 0 to 1, in a tint (`neutral` the positive's).
+    /// A bar of how far, 0 to 1, in a tint (`neutral` the positive's): the
+    /// platform's own progress bar (SwiftUI's linear `ProgressView`,
+    /// Compose's `LinearProgressIndicator`), said as a share.
     Meter {
         fraction: Val<f64>,
         tint: Val<String>,
@@ -610,13 +601,22 @@ pub enum Part<M> {
     /// under it in a tint and quiet ones at their end; on a regular width
     /// two figures in columns; its figure in a status badge at its end.
     MeterRow(Box<MeterRow<M>>),
-    /// A sheet: its title, its content; put away, `dismiss`; kept with
-    /// its confirming action, while there is one (the iPhone's checkmark in
-    /// the sheet's bar, a full-width button under the form elsewhere).
-    Sheet {
-        title: &'static str,
+    /// What goes over the window (ui/docs/primitives.md, "Overlay"): the
+    /// platform's own presentation of `content`, a sheet along its edge or
+    /// a dialog in its middle, the page dimmed under it; put away by the
+    /// person (a swipe, back, Esc, a press outside), `dismiss`. Only the
+    /// presentation is native: what it holds is a composition
+    /// ([`form_sheet`], [`prompt`], [`crate::shell::confirmation_dialog`],
+    /// [`crate::shell::alert`] are [`dialog_face`]s).
+    Overlay {
+        kind: OverlayKind,
         dismiss: M,
-        confirm: Option<Confirm<M>>,
+        content: Box<View<M>>,
+    },
+    /// A form's fields, held as the platform holds them: the iPhone's and
+    /// the Mac's `Form` (grouped, its rows the fields' own), a column
+    /// elsewhere, the fields a section's gap apart.
+    Form {
         content: Box<View<M>>,
     },
     /// A group of a form's fields, a heading over it and a note under it:
@@ -683,15 +683,6 @@ pub enum Part<M> {
         on_typed: Input<String, M>,
         on_cents: Input<i64, M>,
     },
-    /// An alert with one text field.
-    Prompt {
-        title: &'static str,
-        text: Val<String>,
-        typed: Input<String, M>,
-        confirm: &'static str,
-        ok: M,
-        cancel: M,
-    },
     NameField {
         label: &'static str,
         value: Val<String>,
@@ -719,9 +710,19 @@ pub enum Part<M> {
         on: Val<bool>,
         change: Input<bool, M>,
     },
+    /// A button (ui/docs/primitives.md, "Button"): its title, a glyph
+    /// before it, drawn as `look` says, as wide as its column while `wide`;
+    /// pressed, `tap`, while `enabled` and not `busy` (a spinner before its
+    /// title). The platform's button on each toolkit: SwiftUI's `Button`
+    /// with `.bordered`/`.borderedProminent`, Compose's `TextButton`,
+    /// `OutlinedButton` or `Button`, iced's and the browser's.
     Button {
-        title: &'static str,
+        title: Val<String>,
+        glyph: Option<Val<String>>,
+        look: ButtonLook,
+        wide: bool,
         enabled: Val<bool>,
+        busy: Val<bool>,
         tap: M,
     },
     /// Bars against the largest, each its label over it and its figure said
@@ -780,32 +781,10 @@ pub enum Part<M> {
         typed: Input<String, M>,
         submit: M,
     },
-    /// A button in a capsule at its own size, its glyph before its title:
-    /// an action that sits on a page (money's Auto-Assign); `prominent`
-    /// fills it in the accent (SwiftUI's `.borderedProminent`, Compose's
-    /// `Button`; else `.bordered`, `OutlinedButton`).
-    CapsuleButton {
-        title: Val<String>,
-        glyph: Option<Val<String>>,
-        prominent: bool,
-        tap: M,
-    },
-    /// A button the width of its page: the accent filled (`prominent`) or
-    /// glass; while `busy`, a spinner before its title and no press.
-    WideButton {
-        title: Val<String>,
-        prominent: bool,
-        enabled: Val<bool>,
-        busy: Val<bool>,
-        tap: M,
-    },
-    /// What a page waits on, quietly (a spinner beside it while `busy`),
-    /// and what went wrong, in the error colour; either may be none.
-    StatusLine {
-        text: Val<Option<String>>,
-        busy: Val<bool>,
-        problem: Val<Option<String>>,
-    },
+    /// Something is being waited on: the platform's own activity indicator
+    /// (SwiftUI's `ProgressView`, Compose's `CircularProgressIndicator`), a
+    /// still glyph on the desktop and in the browser.
+    Spinner,
     /// A QR code: `size` modules a side, row by row from the top left,
     /// each dark or not; drawn with the quiet zone a scanner needs.
     CodeImage {
@@ -1024,20 +1003,6 @@ pub enum Part<M> {
     Writing {
         markdown: Val<String>,
     },
-    /// A question before something that cannot be undone
-    /// (`.confirmationDialog`): its actions, then Cancel.
-    Confirm {
-        title: Val<String>,
-        message: Val<String>,
-        actions: Vec<DialogAction<M>>,
-        cancel: M,
-    },
-    /// Something the person has to know (`.alert`): OK.
-    Alert {
-        title: Val<String>,
-        message: Val<String>,
-        ok: M,
-    },
     /// The Settings scene: its panes ([`Part::SettingsPane`]), a window of
     /// tabs on the Mac and the desktop, a list of screens elsewhere.
     SettingsPanes {
@@ -1069,6 +1034,57 @@ impl Press {
         match self {
             Press::Give => "give",
             Press::Highlight => "highlight",
+        }
+    }
+}
+
+/// How an [`Part::Overlay`] is presented: the platform's own way, the same
+/// on every toolkit that has one (ui/docs/motion.md: "use the platform's
+/// sheet wherever it exists"; modals stay centred on the window).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OverlayKind {
+    /// A form to fill in: the phones' sheet from the foot of the screen
+    /// (SwiftUI's `.sheet`, Compose's `ModalBottomSheet`), the Mac's sheet,
+    /// a dialog in the middle of the window on the desktop and in the
+    /// browser (a sheet from the foot of a compact one).
+    Sheet,
+    /// A question or a notice: a short sheet on the iPhone (its medium
+    /// detent), Compose's `Dialog`, a dialog in the middle of the window on
+    /// the desktop and in the browser.
+    Dialog,
+}
+
+impl OverlayKind {
+    /// As the phones' `OverlayKind` spells it.
+    pub fn case(self) -> &'static str {
+        match self {
+            OverlayKind::Sheet => "sheet",
+            OverlayKind::Dialog => "dialog",
+        }
+    }
+}
+
+/// How a [`Part::Button`] is drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ButtonLook {
+    /// Words alone, in the accent: Cancel, Done.
+    Plain,
+    /// An outline (glass on the iPhone): a second choice.
+    Bordered,
+    /// Filled in the accent: the one thing to do.
+    Prominent,
+    /// In the error colour: what cannot be undone (Delete).
+    Destructive,
+}
+
+impl ButtonLook {
+    /// As the phones' `ButtonLook` spells it.
+    pub fn case(self) -> &'static str {
+        match self {
+            ButtonLook::Plain => "plain",
+            ButtonLook::Bordered => "bordered",
+            ButtonLook::Prominent => "prominent",
+            ButtonLook::Destructive => "destructive",
         }
     }
 }
@@ -1736,16 +1752,111 @@ impl<M> SheetBuilder<M> {
     }
 }
 
-impl<M> From<SheetBuilder<M>> for View<M> {
+impl<M: Clone> From<SheetBuilder<M>> for View<M> {
+    /// The sheet's face, composed: its title, its fields in a [`form`], and
+    /// at its foot Cancel and its confirming action, or Done alone.
     fn from(b: SheetBuilder<M>) -> View<M> {
-        Part::Sheet {
-            title: b.title,
-            dismiss: b.dismiss,
-            confirm: b.confirm,
-            content: Box::new(b.content),
-        }
-        .into()
+        let actions: View<M> = match b.confirm {
+            Some(Confirm { title, enabled, tap }) => (
+                button("Cancel", ButtonLook::Plain, b.dismiss.clone()),
+                button(title, ButtonLook::Prominent, tap).enabled(enabled),
+            )
+                .into(),
+            None => button("Done", ButtonLook::Prominent, b.dismiss.clone()).into(),
+        };
+        overlay(OverlayKind::Sheet, b.dismiss, dialog_face(b.title, form(b.content), actions))
     }
+}
+
+/// What goes over the window ([`Part::Overlay`]): `content` presented the
+/// platform's way, `dismiss` sent when the person puts it away.
+pub fn overlay<M>(kind: OverlayKind, dismiss: M, content: impl Into<View<M>>) -> View<M> {
+    Part::Overlay {
+        kind,
+        dismiss,
+        content: Box::new(content.into()),
+    }
+    .into()
+}
+
+/// `view` with every [`Part::Overlay`] in it taken out, and those
+/// overlays, outermost first: what a desktop window and the browser draw
+/// over the whole window (a modal belongs to the window, ui/docs/motion.md),
+/// whichever page or pane put it up. An overlay over another (a receipt
+/// typed over its transaction) comes after the one it is over, and is the
+/// one shown while it is up.
+pub fn lift_overlays<M>(view: View<M>) -> (View<M>, Vec<View<M>>) {
+    fn walk<M>(v: View<M>, out: &mut Vec<View<M>>) -> View<M> {
+        match v {
+            View::List(vs) => View::List(vs.into_iter().map(|v| walk(v, out)).collect()),
+            View::Part(Part::Overlay { kind, dismiss, content }) => {
+                let at = out.len();
+                out.push(View::Empty);
+                let content = walk(*content, out);
+                out[at] = View::Part(Part::Overlay {
+                    kind,
+                    dismiss,
+                    content: Box::new(content),
+                });
+                View::Empty
+            }
+            View::Part(Part::Page {
+                title,
+                refresh,
+                top,
+                content,
+            }) => View::Part(Part::Page {
+                title,
+                refresh,
+                top: Box::new(walk(*top, out)),
+                content: Box::new(walk(*content, out)),
+            }),
+            View::Part(Part::Detail { content }) => View::Part(Part::Detail {
+                content: Box::new(walk(*content, out)),
+            }),
+            View::Part(Part::Form { content }) => View::Part(Part::Form {
+                content: Box::new(walk(*content, out)),
+            }),
+            View::Part(Part::FormSection { header, footer, content }) => View::Part(Part::FormSection {
+                header,
+                footer,
+                content: Box::new(walk(*content, out)),
+            }),
+            View::Layout(mut l) => {
+                if let layout::Prim::Stack { content, .. } | layout::Prim::Scroll { content, .. } = &mut l.prim {
+                    let inner = std::mem::replace(&mut **content, View::Empty);
+                    **content = walk(inner, out);
+                }
+                View::Layout(l)
+            }
+            v => v,
+        }
+    }
+    let mut out = vec![];
+    let rest = walk(view, &mut out);
+    (rest, out)
+}
+
+/// A form's fields, held as the platform holds them ([`Part::Form`]).
+pub fn form<M>(content: impl Into<View<M>>) -> View<M> {
+    Part::Form {
+        content: Box::new(content.into()),
+    }
+    .into()
+}
+
+/// Every overlay's face, one composition on every toolkit: its title, what
+/// it holds, and its actions in a row at its foot, at the trailing end.
+pub fn dialog_face<M>(title: impl Into<Val<String>>, body: impl Into<View<M>>, actions: impl Into<View<M>>) -> View<M> {
+    vstack((
+        text(title).style(TextStyle::Title).fill_width_at(Align::Start),
+        body.into(),
+        hstack((spacer(), actions.into())).spacing(Space::S).fill_width(),
+    ))
+    .spacing(Space::L)
+    .align(Align::Start)
+    .padding(Edges::All, Space::Xl)
+    .into()
 }
 
 /// A group of a form's fields.
@@ -1976,8 +2087,9 @@ impl<M> From<Amount<M>> for View<M> {
     }
 }
 
-/// An alert with one text field.
-pub fn prompt<M: 'static>(
+/// A question with one text field: what is typed, `confirm` sending `ok`,
+/// Cancel `cancel`.
+pub fn prompt<M: Clone + 'static>(
     title: &'static str,
     text: impl Into<Val<String>>,
     typed: fn(String) -> M,
@@ -1985,15 +2097,15 @@ pub fn prompt<M: 'static>(
     ok: M,
     cancel: M,
 ) -> View<M> {
-    Part::Prompt {
-        title,
-        text: text.into(),
-        typed: Input::new(typed),
-        confirm,
-        ok,
-        cancel,
-    }
-    .into()
+    overlay(
+        OverlayKind::Dialog,
+        cancel.clone(),
+        dialog_face(
+            title,
+            form(name_field(title, text, Val::Is(None), typed)),
+            (button("Cancel", ButtonLook::Plain, cancel), button(confirm, ButtonLook::Prominent, ok)),
+        ),
+    )
 }
 
 /// A field for a name, the domain's sentence under it.
@@ -2067,14 +2179,74 @@ pub fn switch<M: 'static>(title: &'static str, on: impl Into<Val<bool>>, change:
     .into()
 }
 
-/// A form's button.
+/// A form's button: as wide as the form, outlined.
 pub fn form_button<M>(title: &'static str, enabled: impl Into<Val<bool>>, tap: M) -> View<M> {
-    Part::Button {
-        title,
-        enabled: enabled.into(),
+    button(title, ButtonLook::Bordered, tap).wide().enabled(enabled).into()
+}
+
+/// A button ([`Part::Button`]), at its own size until [`ButtonBuilder::wide`].
+pub fn button<M>(title: impl Into<Val<String>>, look: ButtonLook, tap: M) -> ButtonBuilder<M> {
+    ButtonBuilder {
+        title: title.into(),
+        glyph: None,
+        look,
+        wide: false,
+        enabled: Val::Is(true),
+        busy: Val::Is(false),
         tap,
     }
-    .into()
+}
+
+/// A button being built ([`button`]).
+pub struct ButtonBuilder<M> {
+    title: Val<String>,
+    glyph: Option<Val<String>>,
+    look: ButtonLook,
+    wide: bool,
+    enabled: Val<bool>,
+    busy: Val<bool>,
+    tap: M,
+}
+
+impl<M> ButtonBuilder<M> {
+    /// A glyph (a Lucide name) before its title.
+    pub fn glyph(mut self, g: impl Into<Val<String>>) -> Self {
+        self.glyph = Some(g.into());
+        self
+    }
+
+    /// As wide as its column (a form's, a page's).
+    pub fn wide(mut self) -> Self {
+        self.wide = true;
+        self
+    }
+
+    /// Pressed only while this holds.
+    pub fn enabled(mut self, on: impl Into<Val<bool>>) -> Self {
+        self.enabled = on.into();
+        self
+    }
+
+    /// While this holds, a spinner before its title and no press.
+    pub fn busy(mut self, on: impl Into<Val<bool>>) -> Self {
+        self.busy = on.into();
+        self
+    }
+}
+
+impl<M> From<ButtonBuilder<M>> for View<M> {
+    fn from(b: ButtonBuilder<M>) -> View<M> {
+        Part::Button {
+            title: b.title,
+            glyph: b.glyph,
+            look: b.look,
+            wide: b.wide,
+            enabled: b.enabled,
+            busy: b.busy,
+            tap: b.tap,
+        }
+        .into()
+    }
 }
 
 /// Bars of `values` against the largest, each `labels`' over it and
@@ -2438,64 +2610,71 @@ pub fn address_field<M: 'static>(
     .into()
 }
 
-/// A button in a capsule sending `tap`: `prominent` filled in the accent
-/// ([`Part::CapsuleButton`]); [`Capsule::glyph`] puts a glyph before its title.
-pub fn capsule_button<M>(title: impl Into<Val<String>>, prominent: bool, tap: M) -> Capsule<M> {
-    Capsule {
-        title: title.into(),
-        glyph: None,
-        prominent,
-        tap,
-    }
+/// A button at its own size sending `tap`: `prominent` filled in the
+/// accent, outlined otherwise; [`ButtonBuilder::glyph`] puts a glyph before
+/// its title.
+pub fn capsule_button<M>(title: impl Into<Val<String>>, prominent: bool, tap: M) -> ButtonBuilder<M> {
+    button(title, if prominent { ButtonLook::Prominent } else { ButtonLook::Bordered }, tap)
 }
 
-/// A capsule button being built ([`capsule_button`]).
-pub struct Capsule<M> {
-    pub title: Val<String>,
-    pub glyph: Option<Val<String>>,
-    pub prominent: bool,
-    pub tap: M,
-}
-
-impl<M> Capsule<M> {
-    /// A glyph (a Lucide name) before its title.
-    pub fn glyph(mut self, g: impl Into<Val<String>>) -> Self {
-        self.glyph = Some(g.into());
-        self
-    }
-}
-
-impl<M> From<Capsule<M>> for View<M> {
-    fn from(c: Capsule<M>) -> View<M> {
-        Part::CapsuleButton {
-            title: c.title,
-            glyph: c.glyph,
-            prominent: c.prominent,
-            tap: c.tap,
-        }
-        .into()
-    }
-}
-
-/// A page-wide button: `prominent` the accent filled, glass otherwise.
+/// A page-wide button: `prominent` the accent filled, outlined otherwise.
 pub fn wide_button<M>(title: impl Into<Val<String>>, prominent: bool, enabled: impl Into<Val<bool>>, busy: impl Into<Val<bool>>, tap: M) -> View<M> {
-    Part::WideButton {
-        title: title.into(),
-        prominent,
-        enabled: enabled.into(),
-        busy: busy.into(),
-        tap,
-    }
-    .into()
+    capsule_button(title, prominent, tap).wide().enabled(enabled).busy(busy).into()
 }
 
-/// What a page waits on and what went wrong.
-pub fn status_line<M>(text: impl Into<Val<Option<String>>>, busy: impl Into<Val<bool>>, problem: impl Into<Val<Option<String>>>) -> View<M> {
-    Part::StatusLine {
-        text: text.into(),
-        busy: busy.into(),
-        problem: problem.into(),
+/// Something is being waited on ([`Part::Spinner`]).
+pub fn spinner<M>() -> View<M> {
+    Part::Spinner.into()
+}
+
+/// `yes` while `cond` holds: a component's own `if`, recorded as the
+/// view's are (`View::When`) when `cond` is read from the record.
+pub fn when<M>(cond: impl Into<Val<bool>>, yes: impl Into<View<M>>) -> View<M> {
+    match cond.into() {
+        Val::Is(true) => yes.into(),
+        Val::Is(false) => View::Empty,
+        Val::At(path) => View::When {
+            cond: path,
+            yes: Box::new(yes.into()),
+            no: Box::new(View::Empty),
+        },
     }
+}
+
+/// `yes` of what `opt` holds, while it holds something: a component's own
+/// `if let`, recorded as the view's are (`View::WhenSome`, the words bound
+/// as `item`) when `opt` is read from the record.
+pub fn when_some<M>(opt: impl Into<Val<Option<String>>>, item: &'static str, yes: impl FnOnce(Val<String>) -> View<M>) -> View<M> {
+    match opt.into() {
+        Val::Is(Some(t)) => yes(Val::Is(t)),
+        Val::Is(None) => View::Empty,
+        Val::At(path) => View::WhenSome {
+            opt: path,
+            item: item.into(),
+            yes: Box::new(yes(Val::At(item.into()))),
+            no: Box::new(View::Empty),
+        },
+    }
+}
+
+/// What a page waits on, quietly, a spinner beside it while `busy`, and
+/// what went wrong, in the error colour; either may be none. Composed: a
+/// centred column of words and the platform's spinner.
+pub fn status_line<M>(text: impl Into<Val<Option<String>>>, busy: impl Into<Val<bool>>, problem: impl Into<Val<Option<String>>>) -> View<M> {
+    vstack((
+        when_some(problem, "problem", |p| {
+            layout::text(p).ink(Ink::Tint(Val::Is("negative".into()))).centred().into()
+        }),
+        hstack((
+            when(busy, spinner()),
+            when_some(text, "said", |t| {
+                layout::text(t).style(TextStyle::Footnote).ink(Ink::Quiet).centred().into()
+            }),
+        ))
+        .spacing(Space::S),
+    ))
+    .spacing(Space::S)
+    .fill_width()
     .into()
 }
 
@@ -2884,8 +3063,6 @@ impl<M> Part<M> {
                 ],
                 vec![],
             ),
-            Part::Tile { glyph, tint } => c("Tile", Some(G::Val(lit(glyph))), vec![("tint", G::Val(lit(tint)))], vec![]),
-            Part::StatusBadge { figure, tint } => c("StatusBadge", Some(G::Val(lit(figure))), vec![("tint", G::Val(lit(tint)))], vec![]),
             Part::Meter { fraction, tint } => c("MeterBar", Some(G::Val(lit(fraction))), vec![("tint", G::Val(lit(tint)))], vec![]),
             Part::Detail { content } => c("DetailPage", None, vec![], vec![("", &**content)]),
             Part::Section(s) => {
@@ -2999,20 +3176,22 @@ impl<M> Part<M> {
                 }
                 c("ListRow", Some(G::Val(lit(&r.title))), args, vec![])
             }
-            Part::Sheet {
-                title,
-                dismiss,
-                confirm,
-                content,
-            } => {
-                let mut args = vec![("onDismiss", G::Act(dismiss))];
-                if let Some(k) = confirm {
-                    args.push(("confirm", G::Text(k.title)));
-                    args.push(("canConfirm", G::Val(lit(&k.enabled))));
-                    args.push(("onConfirm", G::Act(&k.tap)));
-                }
-                c("FormSheet", Some(G::Text(title)), args, vec![("", &**content)])
-            }
+            Part::Overlay { kind, dismiss, content } => c(
+                "Overlay",
+                None,
+                vec![
+                    (
+                        "kind",
+                        G::Case {
+                            of: "OverlayKind",
+                            case: kind.case(),
+                        },
+                    ),
+                    ("onDismiss", G::Act(dismiss)),
+                ],
+                vec![("", &**content)],
+            ),
+            Part::Form { content } => c("FormBody", None, vec![], vec![("", &**content)]),
             Part::FormSection { header, footer, content } => {
                 let mut args = vec![];
                 if let Some(h) = header {
@@ -3095,25 +3274,6 @@ impl<M> Part<M> {
                 ],
                 vec![],
             ),
-            Part::Prompt {
-                title,
-                text,
-                typed,
-                confirm,
-                ok,
-                cancel,
-            } => c(
-                "Prompt",
-                Some(G::Text(title)),
-                vec![
-                    ("text", G::Val(lit(text))),
-                    ("onChange", G::Typed(typed)),
-                    ("confirm", G::Text(confirm)),
-                    ("onConfirm", G::Act(ok)),
-                    ("onCancel", G::Act(cancel)),
-                ],
-                vec![],
-            ),
             Part::NameField {
                 label,
                 value,
@@ -3187,43 +3347,7 @@ impl<M> Part<M> {
                 ],
                 vec![],
             ),
-            Part::CapsuleButton {
-                title,
-                glyph,
-                prominent,
-                tap,
-            } => {
-                let mut args = vec![];
-                if let Some(g) = glyph {
-                    args.push(("glyph", G::Val(lit(g))));
-                }
-                args.push(("prominent", G::Val(prominent.to_string())));
-                args.push(("onTap", G::Act(tap)));
-                c("CapsuleButton", Some(G::Val(lit(title))), args, vec![])
-            }
-            Part::WideButton {
-                title,
-                prominent,
-                enabled,
-                busy,
-                tap,
-            } => c(
-                "WideButton",
-                Some(G::Val(lit(title))),
-                vec![
-                    ("prominent", G::Val(prominent.to_string())),
-                    ("enabled", G::Val(lit(enabled))),
-                    ("busy", G::Val(lit(busy))),
-                    ("onTap", G::Act(tap)),
-                ],
-                vec![],
-            ),
-            Part::StatusLine { text, busy, problem } => c(
-                "StatusLine",
-                Some(G::Val(lit(text))),
-                vec![("busy", G::Val(lit(busy))), ("problem", G::Val(lit(problem)))],
-                vec![],
-            ),
+            Part::Spinner => c("Spinner", None, vec![], vec![]),
             Part::CodeImage { size, dark } => c("CodeImage", Some(G::Val(lit(size))), vec![("dark", G::Val(lit(dark)))], vec![]),
             Part::Photo { url, label, zoom } => c(
                 "Photo",
@@ -3441,12 +3565,34 @@ impl<M> Part<M> {
                 c("DataTableRow", Some(G::Val(lit(&r.cells))), args, vec![])
             }
             Part::TableHeading { title } => c("DataTableHeading", Some(G::Val(lit(title))), vec![], vec![]),
-            Part::Button { title, enabled, tap } => c(
-                "FormButton",
-                Some(G::Text(title)),
-                vec![("enabled", G::Val(lit(enabled))), ("onTap", G::Act(tap))],
-                vec![],
-            ),
+            Part::Button {
+                title,
+                glyph,
+                look,
+                wide,
+                enabled,
+                busy,
+                tap,
+            } => {
+                let mut args = vec![];
+                if let Some(g) = glyph {
+                    args.push(("glyph", G::Val(lit(g))));
+                }
+                args.push((
+                    "look",
+                    G::Case {
+                        of: "ButtonLook",
+                        case: look.case(),
+                    },
+                ));
+                if *wide {
+                    args.push(("wide", G::Val("true".into())));
+                }
+                args.push(("enabled", G::Val(lit(enabled))));
+                args.push(("busy", G::Val(lit(busy))));
+                args.push(("onTap", G::Act(tap)));
+                c("ArkButton", Some(G::Val(lit(title))), args, vec![])
+            }
             Part::Tabs {
                 selected,
                 select,
@@ -3570,40 +3716,6 @@ impl<M> Part<M> {
             Part::Hosted { name } => c("HostedScreen", Some(G::Text(name)), vec![], vec![]),
             Part::Specimen { name } => c("Specimen", Some(G::Text(name)), vec![], vec![]),
             Part::Writing { markdown } => c("Writing", Some(G::Val(lit(markdown))), vec![], vec![]),
-            Part::Confirm {
-                title,
-                message,
-                actions,
-                cancel,
-            } => {
-                let items = actions
-                    .iter()
-                    .map(|a| {
-                        c(
-                            "DialogAction",
-                            Some(G::Val(lit(&a.title))),
-                            vec![("destructive", G::Val(a.destructive.to_string())), ("onTap", G::Act(&a.tap))],
-                            vec![],
-                        )
-                    })
-                    .collect();
-                c(
-                    "ConfirmDialog",
-                    Some(G::Val(lit(title))),
-                    vec![
-                        ("message", G::Val(lit(message))),
-                        ("actions", G::Items(items)),
-                        ("onCancel", G::Act(cancel)),
-                    ],
-                    vec![],
-                )
-            }
-            Part::Alert { title, message, ok } => c(
-                "NoticeAlert",
-                Some(G::Val(lit(title))),
-                vec![("message", G::Val(lit(message))), ("onOk", G::Act(ok))],
-                vec![],
-            ),
             Part::SettingsPanes { selected, select, panes } => c(
                 "SettingsPanes",
                 None,
@@ -3691,8 +3803,6 @@ impl<M: 'static> Part<M> {
                 second_cents,
                 trend,
             },
-            Part::Tile { glyph, tint } => Part::Tile { glyph, tint },
-            Part::StatusBadge { figure, tint } => Part::StatusBadge { figure, tint },
             Part::Meter { fraction, tint } => Part::Meter { fraction, tint },
             Part::Detail { content } => Part::Detail { content: b(content) },
             Part::Section(s) => Part::Section(Section {
@@ -3753,21 +3863,12 @@ impl<M: 'static> Part<M> {
                         .collect(),
                 }))
             }
-            Part::Sheet {
-                title,
-                dismiss,
-                confirm,
-                content,
-            } => Part::Sheet {
-                title,
+            Part::Overlay { kind, dismiss, content } => Part::Overlay {
+                kind,
                 dismiss: f(dismiss),
-                confirm: confirm.map(|k| Confirm {
-                    title: k.title,
-                    enabled: k.enabled,
-                    tap: f(k.tap),
-                }),
                 content: b(content),
             },
+            Part::Form { content } => Part::Form { content: b(content) },
             Part::FormSection { header, footer, content } => Part::FormSection {
                 header,
                 footer,
@@ -3832,21 +3933,6 @@ impl<M: 'static> Part<M> {
                 on_typed: input(on_typed, f),
                 on_cents: input(on_cents, f),
             },
-            Part::Prompt {
-                title,
-                text,
-                typed,
-                confirm,
-                ok,
-                cancel,
-            } => Part::Prompt {
-                title,
-                text,
-                typed: input(typed, f),
-                confirm,
-                ok: f(ok),
-                cancel: f(cancel),
-            },
             Part::NameField {
                 label,
                 value,
@@ -3905,31 +3991,7 @@ impl<M: 'static> Part<M> {
                 typed: input(typed, f),
                 submit: f(submit),
             },
-            Part::CapsuleButton {
-                title,
-                glyph,
-                prominent,
-                tap,
-            } => Part::CapsuleButton {
-                title,
-                glyph,
-                prominent,
-                tap: f(tap),
-            },
-            Part::WideButton {
-                title,
-                prominent,
-                enabled,
-                busy,
-                tap,
-            } => Part::WideButton {
-                title,
-                prominent,
-                enabled,
-                busy,
-                tap: f(tap),
-            },
-            Part::StatusLine { text, busy, problem } => Part::StatusLine { text, busy, problem },
+            Part::Spinner => Part::Spinner,
             Part::CodeImage { size, dark } => Part::CodeImage { size, dark },
             Part::Photo { url, label, zoom } => Part::Photo { url, label, zoom },
             Part::Press {
@@ -4034,7 +4096,23 @@ impl<M: 'static> Part<M> {
                 }))
             }
             Part::TableHeading { title } => Part::TableHeading { title },
-            Part::Button { title, enabled, tap } => Part::Button { title, enabled, tap: f(tap) },
+            Part::Button {
+                title,
+                glyph,
+                look,
+                wide,
+                enabled,
+                busy,
+                tap,
+            } => Part::Button {
+                title,
+                glyph,
+                look,
+                wide,
+                enabled,
+                busy,
+                tap: f(tap),
+            },
             Part::Tabs {
                 selected,
                 select,
@@ -4147,25 +4225,6 @@ impl<M: 'static> Part<M> {
             Part::Hosted { name } => Part::Hosted { name },
             Part::Specimen { name } => Part::Specimen { name },
             Part::Writing { markdown } => Part::Writing { markdown },
-            Part::Confirm {
-                title,
-                message,
-                actions,
-                cancel,
-            } => Part::Confirm {
-                title,
-                message,
-                actions: actions
-                    .into_iter()
-                    .map(|a| DialogAction {
-                        title: a.title,
-                        destructive: a.destructive,
-                        tap: f(a.tap),
-                    })
-                    .collect(),
-                cancel: f(cancel),
-            },
-            Part::Alert { title, message, ok } => Part::Alert { title, message, ok: f(ok) },
             Part::SettingsPanes { selected, select, panes } => Part::SettingsPanes {
                 selected,
                 select: input(select, f),

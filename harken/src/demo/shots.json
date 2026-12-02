@@ -50,8 +50,22 @@
         ]
       },
       {
+        "id": "new-playlist",
+        "steps": [
+          {
+            "tap": "library.row:new-playlist"
+          },
+          {
+            "await": "library.dismiss"
+          }
+        ]
+      },
+      {
         "id": "albums",
         "steps": [
+          {
+            "tap": "library.dismiss"
+          },
           {
             "tap": "library.show:albums"
           }
@@ -154,8 +168,22 @@
         ]
       },
       {
+        "id": "new-playlist",
+        "steps": [
+          {
+            "tap": "library.row:new-playlist"
+          },
+          {
+            "await": "library.dismiss"
+          }
+        ]
+      },
+      {
         "id": "albums",
         "steps": [
+          {
+            "tap": "library.dismiss"
+          },
           {
             "tap": "library.show:albums"
           }
@@ -261,8 +289,22 @@
         ]
       },
       {
+        "id": "new-playlist",
+        "steps": [
+          {
+            "tap": "library.row:new-playlist"
+          },
+          {
+            "await": "library.dismiss"
+          }
+        ]
+      },
+      {
         "id": "albums",
         "steps": [
+          {
+            "tap": "library.dismiss"
+          },
           {
             "tap": "library.show:albums"
           }

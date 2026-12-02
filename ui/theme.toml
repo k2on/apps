@@ -359,6 +359,16 @@ page-width = 960.0
 # holds up to the window. The phones' sheets are the system's.
 sheet-width = 520.0
 sheet-height = 560.0
+# A dialog in the middle of a wide window (the desktop's and the browser's:
+# a question, a notice, a form's sheet); the phones' are the system's.
+dialog-width = 420.0
+# How much of the scrim's colour lies over the page under an overlay, on
+# every toolkit that draws its own (the desktop's, the browser's, Compose's
+# dialogs).
+scrim-opacity = 0.32
+# How much of a tint lies behind what wears it (`wash`): a tile's ground
+# under its glyph, a badge's under its figure.
+wash-opacity = 0.16
 # A Mac's unified toolbar row.
 toolbar-height = 52.0
 # The search field at the toolbar's trailing end.
@@ -417,6 +427,8 @@ dropdown-height = 360.0
 art-row = 48.0
 art-shelf = 148.0
 art-header = 132.0
+# A glyph's tile (`tile`): a row's mark, a header card's.
+tile-side = 32.0
 # The most a page's row of wide buttons (an album's Play and Shuffle) is
 # across: as wide as given on a phone, kept to this on a wide window.
 actions-width = 360.0

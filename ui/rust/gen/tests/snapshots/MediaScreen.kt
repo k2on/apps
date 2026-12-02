@@ -102,10 +102,10 @@ fun MediaScreen(screen: MediaHolder) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
             ArkId("list.play") {
-                WideButton("Play", prominent = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Play) })
+                ArkButton("Play", look = ButtonLook.Prominent, wide = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Play) })
             }
             ArkId("list.shuffle") {
-                WideButton("Shuffle", prominent = false, enabled = true, busy = false, onTap = { screen.send(ListMsg.Shuffle) })
+                ArkButton("Shuffle", look = ButtonLook.Bordered, wide = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Shuffle) })
             }
             ArkId("list.toggle") {
                 Pressable(p.playLabel, press = PressKind.Give, onTap = { screen.send(ListMsg.Toggle) }) {

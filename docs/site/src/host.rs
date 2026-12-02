@@ -20,7 +20,7 @@ use ark_app::window::Windowed;
 use ark_app::writing::{self, writing};
 use ark_router::Address;
 
-use crate::components::{Kind, Section, Shot, COMPONENTS};
+use crate::components::{InApp, Kind, Section, Shot, COMPONENTS};
 use crate::pages::{self, Built, Page, ALL, OVERVIEW};
 use crate::views::{doc_page, docs_shell, Hit, PageCard, ShellPage};
 use crate::Route;
@@ -369,6 +369,16 @@ impl Docs {
                 }
             }
         }
+        // Where an app uses it, on every platform its screenshots are taken.
+        for a in c.in_apps {
+            let figures: String = PLATFORMS.iter().map(|(key, name)| in_app(a, key, name)).collect();
+            out.push(writing(format!(
+                "## {app}: {id}, on Every Platform\n\n{what}\n\n<div class=\"docs-captures docs-every\">{figures}</div>",
+                app = a.app,
+                id = a.id,
+                what = a.what,
+            )));
+        }
         if self.phone == "both" {
             let pairs: String = both
                 .iter()
@@ -432,6 +442,31 @@ fn cell(s: &str, code: bool) -> String {
         true => format!("`{}`", s.replace('`', "'")),
         false => s,
     }
+}
+
+/// The platforms an app's screenshots are taken on (`.github/screens/apps.md`):
+/// each one's folder under `apps/<app>/` on the screens branch, and its name.
+const PLATFORMS: &[(&str, &str)] = &[
+    ("ios", "iPhone"),
+    ("ipad-portrait", "iPad"),
+    ("mac", "Mac"),
+    ("android", "Android"),
+    ("android-tablet", "Android Tablet"),
+    ("fold-unfolded", "Fold"),
+    ("desktop", "Desktop"),
+    ("web", "Browser"),
+];
+
+/// An app's capture of a component in use on one platform, which docs.js
+/// fills from that app's manifest on the screens branch.
+fn in_app(a: &InApp, key: &str, name: &str) -> String {
+    format!(
+        "<figure class=\"capture\" data-from=\"apps/{app}/\" data-phone=\"{key}\" data-shot=\"{id}\" data-kind=\"screenshot\"><div class=\"device\"><div class=\"screen\">\
+         <p class=\"ark-js\">Asking for the latest capture…</p><p class=\"ark-nojs\">The latest capture is fetched by script from the <a href=\"{SCREENS}apps/{app}/manifest.json\">screens branch</a>.</p>\
+         </div></div><figcaption>{name}</figcaption><small></small></figure>",
+        app = a.app,
+        id = a.id,
+    )
 }
 
 /// One phone's capture of a shot, in a frame of that device, which

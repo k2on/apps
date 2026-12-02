@@ -26,7 +26,8 @@
           "Set the derived square's colours once at the root: .environment(\\.squares, Squares(light:dark:)); Squares.neutral until an app does."
         ]
       },
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "style",
@@ -38,7 +39,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "icons",
@@ -60,7 +62,8 @@
         ]
       },
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "text",
@@ -74,7 +77,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "writing",
@@ -86,7 +90,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "art",
@@ -126,7 +131,8 @@
             "ios"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "navigation",
@@ -146,7 +152,8 @@
         ]
       },
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "lists",
@@ -174,6 +181,69 @@
           "phones": [
             "android"
           ]
+        }
+      ],
+      "in_apps": []
+    },
+    {
+      "id": "compositions",
+      "name": "Primitives and Compositions",
+      "section": "components",
+      "summary": "Every primitive (`vstack`, `hstack`, `zstack`, `spacer`, `scroll`, `text`, `glyph`, `image`, `swatch`, `grid`) and every composition built of them (ui/docs/primitives.md), each where an app uses it, captured on every platform: written once in Rust, drawn natively everywhere.",
+      "desktop": [],
+      "android": null,
+      "ios": null,
+      "shots": [],
+      "in_apps": [
+        {
+          "app": "harken",
+          "id": "album",
+          "what": "`vstack`, `hstack`, `text`, `glyph` and `spacer`: `title_stack` and harken's `media_header` (the cover beside its titles), its `media_row`s, and `play_shuffle`, a `button` of each wide look (prominent, bordered)."
+        },
+        {
+          "app": "harken",
+          "id": "albums",
+          "what": "`grid`, `zstack`, `image` (filling) over a `swatch`: harken's `artwork`, `artwork_tile` and `artwork_grid`."
+        },
+        {
+          "app": "harken",
+          "id": "home",
+          "what": "`scroll_across`, `.bleed`: harken's `artwork_shelf`."
+        },
+        {
+          "app": "harken",
+          "id": "library",
+          "what": "`chip_row` and a `card_section` of `list_row`s."
+        },
+        {
+          "app": "harken",
+          "id": "new-playlist",
+          "what": "`overlay`, `form` and `dialog_face`: a form's sheet, Cancel (a plain `button`) and Make Playlist (a prominent one)."
+        },
+        {
+          "app": "harken",
+          "id": "player",
+          "what": "harken's `transport` and `glyph_button`s, the scrubber and the volume."
+        },
+        {
+          "app": "money",
+          "id": "category",
+          "what": "money's `header_card`: a `status_badge` (a `text` on its tint's `.wash`, a capsule) and a `title_stack`; `goal_progress`, a `meter`."
+        },
+        {
+          "app": "money",
+          "id": "add-transaction",
+          "what": "`form_sheet`: a `dialog_face` of a `form` of fields, Cancel and Add Transaction."
+        },
+        {
+          "app": "money",
+          "id": "budget",
+          "what": "`capsule_button` (Auto-Assign), sections of rows."
+        },
+        {
+          "app": "harken",
+          "id": "welcome",
+          "what": "the first run's `wide_button`s."
         }
       ]
     },
@@ -204,7 +274,8 @@
           "The rows that make way move on Springs.move; the row keeps its tap and its context menu."
         ]
       },
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "cards",
@@ -216,7 +287,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "headers",
@@ -245,7 +317,8 @@
             "android"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "empty",
@@ -255,7 +328,8 @@
       "desktop": [],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "account",
@@ -284,7 +358,8 @@
             "android"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "slider",
@@ -310,7 +385,8 @@
             "android"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "menu",
@@ -324,7 +400,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "command",
@@ -336,7 +413,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "picker",
@@ -348,13 +426,14 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "dialog",
       "name": "Dialog",
       "section": "overlays",
-      "summary": "A window over the page as the page dims, a sheet along its edge, and what goes under every overlay.",
+      "summary": "A window over the page as the page dims, a sheet along its edge, and what goes under every overlay. Its face is one composition on every platform (`dialog_face`: its title, its body, Cancel and what it confirms at its foot); only how it comes over the window is each platform's own (`overlay`).",
       "desktop": [
         "dialog",
         "sheet",
@@ -362,7 +441,14 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": [
+        {
+          "app": "harken",
+          "id": "new-playlist",
+          "what": "harken's New Playlist sheet: its name, then Cancel and Make Playlist."
+        }
+      ]
     },
     {
       "id": "expanding-card",
@@ -398,7 +484,8 @@
             "ios"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "glass",
@@ -467,7 +554,8 @@
             "ios"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "pages",
@@ -488,7 +576,8 @@
         ]
       },
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "springs",
@@ -514,7 +603,8 @@
           "Springs.move, Springs.size, Springs.fade: Android's springs converted exactly (docs/plan-arkui-swift.md)."
         ]
       },
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "scroll",
@@ -551,7 +641,8 @@
             "ios"
           ]
         }
-      ]
+      ],
+      "in_apps": []
     },
     {
       "id": "keys",
@@ -563,7 +654,8 @@
       ],
       "android": null,
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "routes",
@@ -585,7 +677,8 @@
         ]
       },
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     },
     {
       "id": "waking",
@@ -604,7 +697,8 @@
         ]
       },
       "ios": null,
-      "shots": []
+      "shots": [],
+      "in_apps": []
     }
   ],
   "entries": [

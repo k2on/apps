@@ -79,7 +79,7 @@ struct MediaView: View {
                                 ArkPicture(t.art, label: t.by, decode: nil)
                             }
                                 .aspectRatio(1, contentMode: .fit)
-                                .clipShape(Circle())
+                                .clipShape(Capsule())
                             Text(t.by)
                                 .arkType(.subheadline)
                                 .foregroundStyle(Color.ink)
@@ -103,9 +103,9 @@ struct MediaView: View {
             }
                 .listRowInsets(EdgeInsets())
             HStack(alignment: .center, spacing: Space.m) {
-                WideButton("Play", prominent: true, enabled: true, busy: false, onTap: { screen.send(.play) })
+                ArkButton("Play", look: .prominent, wide: true, enabled: true, busy: false, onTap: { screen.send(.play) })
                     .accessibilityIdentifier("list.play")
-                WideButton("Shuffle", prominent: false, enabled: true, busy: false, onTap: { screen.send(.shuffle) })
+                ArkButton("Shuffle", look: .bordered, wide: true, enabled: true, busy: false, onTap: { screen.send(.shuffle) })
                     .accessibilityIdentifier("list.shuffle")
                 Pressable(p.playLabel, press: .give, onTap: { screen.send(.toggle) }) {
                     Image(systemName: ArkGlyphs.sf(p.playGlyph))

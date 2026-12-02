@@ -29,9 +29,9 @@ pub fn sheets(p: &SheetsPage) -> View<SheetsMsg> {
                 (
                     text(form.title).style(TextStyle::Headline),
                     name_field("Feed Address", form.url, form.problem, |url| SheetsMsg::Url { url }),
-                    form_button("Follow", form.can_save, SheetsMsg::Subscribe),
                 ),
             )
+            .confirm("Follow", form.can_save, SheetsMsg::Subscribe)
         },
     )
         .into()

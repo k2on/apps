@@ -20,6 +20,12 @@ pub const PAGE_WIDTH: f32 = 960.0;
 pub const SHEET_WIDTH: f32 = 520.0;
 /// A sheet on the Mac at its least: it grows to what it holds, up to its window.
 pub const SHEET_HEIGHT: f32 = 560.0;
+/// A dialog in the middle of a wide window: a question, a notice, a form's sheet on the desktop and in the browser.
+pub const DIALOG_WIDTH: f32 = 420.0;
+/// How much of the scrim's colour lies over the page under an overlay, where the toolkit draws its own.
+pub const SCRIM_OPACITY: f32 = 0.32;
+/// How much of a tint lies behind what wears it: a tile's ground, a badge's.
+pub const WASH_OPACITY: f32 = 0.16;
 /// A window's toolbar row.
 pub const TOOLBAR_HEIGHT: f32 = 52.0;
 /// The search field at a toolbar's trailing end.
@@ -74,6 +80,8 @@ pub const ART_ROW: f32 = 48.0;
 pub const ART_SHELF: f32 = 148.0;
 /// Artwork beside a page's title: a record's cover.
 pub const ART_HEADER: f32 = 132.0;
+/// A glyph's tile: a row's mark, a header card's.
+pub const TILE_SIDE: f32 = 32.0;
 /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
 pub const ACTIONS_WIDTH: f32 = 360.0;
 /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).
