@@ -256,6 +256,12 @@ pub struct AccountsPage {
     /// What the open accounts hold, and what they owe (below nothing).
     pub assets: i64,
     pub liabilities: i64,
+    /// The three as the summary card says them, and the net worth's tint
+    /// (`negative` below nothing).
+    pub net_worth_said: String,
+    pub assets_said: String,
+    pub liabilities_said: String,
+    pub net_worth_tint: String,
     /// Net worth at the end of each of the last weeks, oldest first, now last.
     pub trend: Vec<i64>,
     /// The open accounts on the budget: All Accounts' figure.
@@ -515,6 +521,10 @@ impl App for Accounts {
             net_worth: net_worth(accounts),
             assets: open().map(|a| a.balance).filter(|b| *b > 0).sum(),
             liabilities: open().map(|a| a.balance).filter(|b| *b < 0).sum(),
+            net_worth_said: ark_format::amount(net_worth(accounts), style),
+            assets_said: ark_format::amount(open().map(|a| a.balance).filter(|b| *b > 0).sum(), style),
+            liabilities_said: ark_format::amount(open().map(|a| a.balance).filter(|b| *b < 0).sum(), style),
+            net_worth_tint: if net_worth(accounts) < 0 { "negative" } else { "neutral" }.into(),
             trend: trend(accounts, txns, data.now_ms),
             all_total: accounts.iter().filter(|a| !a.closed && a.on_budget).map(|a| a.balance).sum(),
             shelves,

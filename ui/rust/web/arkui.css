@@ -731,6 +731,10 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-w-art-row { width: var(--ark-art-row); }
 .ark-w-art-shelf { width: var(--ark-art-shelf); }
 .ark-w-art-header { width: var(--ark-art-header); }
+/* A sparkline (Part::Sparkline): as wide as it is given, sparkline-height tall. */
+.ark-sparkline-box { width: 100%; height: var(--ark-sparkline-height); }
+.ark-sparkline-box > svg { width: 100%; height: 100%; }
+.ark-w-sparkline-width { width: var(--ark-sparkline-width); flex: none; }
 .ark-w-amount-column-width { width: var(--ark-amount-column-width); flex: none; text-align: end; }
 .ark-w-art-row, .ark-w-art-shelf, .ark-w-art-header { min-width: 0; flex: none; }
 .ark-w-art-row > *, .ark-w-art-shelf > *, .ark-w-art-header > * { max-width: 100%; }

@@ -74,6 +74,8 @@ LAYOUT = {
     "art-shelf": "Artwork on a shelf's tile; a grid's columns are at least this wide.",
     "art-header": "Artwork beside a page's title: a record's cover.",
     "tile-side": "A glyph's tile: a row's mark, a header card's.",
+    "sparkline-width": "A trend beside a figure's facts: a summary card's sparkline.",
+    "sparkline-height": "How tall a sparkline is, wherever it is.",
     "actions-width": "The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.",
     "type-large-title": "The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).",
     "type-title": "The desktop's title.",

@@ -83,29 +83,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         _ => return None,
     };
     Some(match p {
-        Part::Summary {
-            label,
-            cents,
-            first,
-            first_cents,
-            second,
-            second_cents,
-            trend,
-        } => html::div()
-            .class("ark-card ark-summary")
-            .child((
-                html::div().class("ark-caption").child(label),
-                html::div().class("ark-headline").child(amount(cents.get(), false)),
-                html::div().class("ark-summary-foot").child((
-                    html::div()
-                        .class("ark-facts")
-                        .child((fact(first, first_cents.get()), fact(second, second_cents.get()))),
-                    html::div()
-                        .class("ark-summary-trend")
-                        .child(crate::figures::sparkline(&trend.get(), 160.0, 34.0)),
-                )),
-            ))
-            .into_any(),
         // An inspector's page of cards, as iced's `Part::Detail` is: its
         // cards one under another in the pane's own scroll. Anywhere else
         // (a page pushed onto its section, a split's detail) it is a page
@@ -384,6 +361,10 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
                 .child(nodes(if wide { *regular } else { *compact }))
                 .into_any()
         }
+        Part::Sparkline { points } => html::div()
+            .class("ark-sparkline-box")
+            .inner_html(crate::figures::line_svg(&points.get(), false))
+            .into_any(),
         Part::Mark { glyph: g, slot } => {
             let slot = slot.get();
             let class = match slot {
@@ -415,13 +396,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         // The shell's are `shell`'s.
         _ => return None,
     })
-}
-
-fn fact(label: &'static str, cents: i64) -> AnyView {
-    html::div()
-        .class("ark-fact")
-        .child((html::div().class("ark-caption").child(label), amount(cents, false)))
-        .into_any()
 }
 
 /// A choice in a wrapping row, lit when chosen.

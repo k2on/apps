@@ -435,6 +435,10 @@ art-shelf = 148.0
 art-header = 132.0
 # A glyph's tile (`tile`): a row's mark, a header card's.
 tile-side = 32.0
+# A trend beside a figure (a summary card's sparkline): how wide beside its
+# facts, how tall wherever it is.
+sparkline-width = 140.0
+sparkline-height = 34.0
 # The most a page's row of wide buttons (an album's Play and Shuffle) is
 # across: as wide as given on a phone, kept to this on a wide window.
 actions-width = 360.0

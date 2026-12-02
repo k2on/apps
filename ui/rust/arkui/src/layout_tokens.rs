@@ -82,6 +82,10 @@ pub const ART_SHELF: f32 = 148.0;
 pub const ART_HEADER: f32 = 132.0;
 /// A glyph's tile: a row's mark, a header card's.
 pub const TILE_SIDE: f32 = 32.0;
+/// A trend beside a figure's facts: a summary card's sparkline.
+pub const SPARKLINE_WIDTH: f32 = 140.0;
+/// How tall a sparkline is, wherever it is.
+pub const SPARKLINE_HEIGHT: f32 = 34.0;
 /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
 pub const ACTIONS_WIDTH: f32 = 360.0;
 /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).

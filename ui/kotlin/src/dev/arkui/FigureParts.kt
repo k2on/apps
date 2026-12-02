@@ -193,38 +193,6 @@ public fun LineChart(points: List<Long>, area: Boolean = true, modifier: Modifie
 /** A small line with no area: a trend beside a figure. */
 @Composable
 public fun Sparkline(points: List<Long>) {
-    LineChart(points, area = false, modifier = Modifier.width(140.dp).height(34.dp))
+    LineChart(points, area = false, modifier = Modifier.fillMaxWidth().height(LayoutTokens.SPARKLINE_HEIGHT.dp))
 }
 
-/** The page's figure in a card, made of what is owned and what is owed, with a sparkline of how it went. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-public fun SummaryCard(label: String, cents: Long, first: String, firstCents: Long, second: String, secondCents: Long, trend: List<Long>) {
-    val a = LocalAmounts.current
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(CardCorner)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(Space.l),
-        verticalArrangement = Arrangement.spacedBy(Space.xs),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            a.format(cents),
-            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-            color = if (cents < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-        )
-        // A figure never wraps: the figures and the sparkline side by side
-        // while they fit, else the sparkline on a line of its own under them.
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            FigureStrip(
-                listOf(
-                    StripFigure(first, a.format(firstCents), if (firstCents < 0) Tint.Negative else Tint.Neutral),
-                    StripFigure(second, a.format(secondCents), if (secondCents < 0) Tint.Negative else Tint.Neutral),
-                ),
-            )
-            Sparkline(trend)
-        }
-    }
-}

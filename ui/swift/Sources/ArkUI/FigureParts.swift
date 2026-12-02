@@ -300,6 +300,8 @@ public struct Sparkline: View {
         LineChart(points, area: false)
             .chartYAxis(.hidden)
             .accessibilityLabel("Trend")
+            .frame(maxWidth: .infinity)
+            .frame(height: CGFloat(LayoutTokens.sparklineHeight))
     }
 }
 #endif

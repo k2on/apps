@@ -84,8 +84,8 @@ pub use layout::{
     Layout, Measure, Modifier, Modify, Prim, Space, Surface, TextStyle, Words,
 };
 pub use native::{
-    adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, spinner, when, when_some, wide_button, ButtonBuilder,
-    ButtonLook, OverlayKind,
+    adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, sparkline, spinner, when, when_some, wide_button,
+    ButtonBuilder, ButtonLook, OverlayKind,
 };
 
 /// A value a view reads: plain data.
@@ -577,18 +577,6 @@ pub enum Part<M> {
         top: Box<View<M>>,
         content: Box<View<M>>,
     },
-    /// The page's figure in a card: its label, the amount large, the two
-    /// it is made of under it (what is owned, what is owed), and a
-    /// sparkline of how it went (oldest first).
-    Summary {
-        label: &'static str,
-        cents: Val<i64>,
-        first: &'static str,
-        first_cents: Val<i64>,
-        second: &'static str,
-        second_cents: Val<i64>,
-        trend: Val<Vec<i64>>,
-    },
     /// An inspector's or a detail's page: its cards one under another,
     /// scrolling (a grouped list on Apple's platforms).
     Detail {
@@ -782,6 +770,10 @@ pub enum Part<M> {
     Adaptive {
         regular: Box<View<M>>,
         compact: Box<View<M>>,
+    },
+    /// A trend as a small line (ark-app's `sparkline`).
+    Sparkline {
+        points: Val<Vec<i64>>,
     },
     /// An app's mark of a thing on its chart colour (ark-app's `mark`).
     Mark {
@@ -1149,29 +1141,6 @@ impl<M> From<PageBuilder<M>> for View<M> {
         }
         .into()
     }
-}
-
-/// The page's figure in a card, made of `first` and `second` (what is
-/// owned and what is owed), with a sparkline of `trend`, oldest first.
-pub fn summary_card<M>(
-    label: &'static str,
-    cents: impl Into<Val<i64>>,
-    first: &'static str,
-    first_cents: impl Into<Val<i64>>,
-    second: &'static str,
-    second_cents: impl Into<Val<i64>>,
-    trend: impl Into<Val<Vec<i64>>>,
-) -> View<M> {
-    Part::Summary {
-        label,
-        cents: cents.into(),
-        first,
-        first_cents: first_cents.into(),
-        second,
-        second_cents: second_cents.into(),
-        trend: trend.into(),
-    }
-    .into()
 }
 
 /// A group of rows in a card.
@@ -2572,27 +2541,6 @@ impl<M> Part<M> {
                 }
                 c("TabPage", Some(G::Val(lit(title))), args, vec![("", &**content), ("top", &**top)])
             }
-            Part::Summary {
-                label,
-                cents,
-                first,
-                first_cents,
-                second,
-                second_cents,
-                trend,
-            } => c(
-                "SummaryCard",
-                Some(G::Text(label)),
-                vec![
-                    ("cents", G::Val(lit(cents))),
-                    ("first", G::Text(first)),
-                    ("firstCents", G::Val(lit(first_cents))),
-                    ("second", G::Text(second)),
-                    ("secondCents", G::Val(lit(second_cents))),
-                    ("trend", G::Val(lit(trend))),
-                ],
-                vec![],
-            ),
             Part::Meter { fraction, tint } => c("MeterBar", Some(G::Val(lit(fraction))), vec![("tint", G::Val(lit(tint)))], vec![]),
             Part::Detail { content } => c("DetailPage", None, vec![], vec![("", &**content)]),
             Part::Section(s) => {
@@ -2844,6 +2792,7 @@ impl<M> Part<M> {
             ),
             Part::Spinner => c("Spinner", None, vec![], vec![]),
             Part::Adaptive { regular, compact } => c("Adaptive", None, vec![], vec![("", &**regular), ("compact", &**compact)]),
+            Part::Sparkline { points } => c("Sparkline", Some(G::Val(lit(points))), vec![], vec![]),
             Part::Mark { glyph, slot } => c("MarkTile", None, vec![("glyph", G::Val(lit(glyph))), ("slot", G::Val(lit(slot)))], vec![]),
             Part::CodeImage { size, dark } => c("CodeImage", Some(G::Val(lit(size))), vec![("dark", G::Val(lit(dark)))], vec![]),
             Part::Photo { url, label, zoom } => c(
@@ -3262,23 +3211,6 @@ impl<M: 'static> Part<M> {
                 top: b(top),
                 content: b(content),
             },
-            Part::Summary {
-                label,
-                cents,
-                first,
-                first_cents,
-                second,
-                second_cents,
-                trend,
-            } => Part::Summary {
-                label,
-                cents,
-                first,
-                first_cents,
-                second,
-                second_cents,
-                trend,
-            },
             Part::Meter { fraction, tint } => Part::Meter { fraction, tint },
             Part::Detail { content } => Part::Detail { content: b(content) },
             Part::Section(s) => Part::Section(Section {
@@ -3454,6 +3386,7 @@ impl<M: 'static> Part<M> {
                 compact: b(compact),
             },
             Part::Mark { glyph, slot } => Part::Mark { glyph, slot },
+            Part::Sparkline { points } => Part::Sparkline { points },
             Part::CodeImage { size, dark } => Part::CodeImage { size, dark },
             Part::Photo { url, label, zoom } => Part::Photo { url, label, zoom },
             Part::Press {

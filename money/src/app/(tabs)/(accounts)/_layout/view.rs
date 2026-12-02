@@ -6,6 +6,8 @@
 use ark_app::view;
 use ark_app::view::*;
 
+use crate::components::summary_card;
+
 use super::{AccountItem, AccountsMsg, AccountsPage};
 
 /// The tab: what the household is worth in its card (what it owns, what it
@@ -18,7 +20,7 @@ pub fn accounts(p: &AccountsPage) -> View<AccountsMsg> {
     tab_page(
         "Accounts",
         (
-            summary_card("Net Worth", p.net_worth, "Assets", p.assets, "Liabilities", p.liabilities, p.trend),
+            summary_card("Net Worth", p.net_worth_said, p.net_worth_tint, "Assets", p.assets_said, "Liabilities", p.liabilities_said, p.trend),
             for shelf in p.shelves {
                 card_section(for a in shelf.accounts {
                     account_row(a)

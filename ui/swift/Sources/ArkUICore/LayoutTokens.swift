@@ -83,6 +83,10 @@ public enum LayoutTokens {
     public static let artHeader: Double = 132.0
     /// A glyph's tile: a row's mark, a header card's.
     public static let tileSide: Double = 32.0
+    /// A trend beside a figure's facts: a summary card's sparkline.
+    public static let sparklineWidth: Double = 140.0
+    /// How tall a sparkline is, wherever it is.
+    public static let sparklineHeight: Double = 34.0
     /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
     public static let actionsWidth: Double = 360.0
     /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).

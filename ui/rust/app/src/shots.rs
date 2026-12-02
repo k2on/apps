@@ -260,7 +260,7 @@ impl<M: Clone + Debug + 'static> Walk<M> {
             // What a regular width shows: the desktop's, the browser's and
             // the larger screens' walk; a phone's is the same elements.
             P::Adaptive { regular, .. } => self.view(regular, shown, modal),
-            P::Mark { .. } => {}
+            P::Mark { .. } | P::Sparkline { .. } => {}
             P::FormSection { header, content, .. } => {
                 if let Some(h) = header {
                     self.text(shown, modal, h.get());
@@ -425,7 +425,6 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                 }
             }
             P::SettingsPane { content, .. } => self.view(content, shown, modal),
-            P::Summary { label, .. } => self.text(shown, modal, label.to_string()),
             P::ClockWords { text, .. } => self.text(shown, modal, text.get()),
             P::Timeline { .. }
             | P::Volume { .. }

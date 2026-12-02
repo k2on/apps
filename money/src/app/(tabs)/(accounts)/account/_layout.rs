@@ -137,6 +137,12 @@ pub struct RegisterPage {
     pub balance: i64,
     pub cleared: i64,
     pub uncleared: i64,
+    /// The three as the summary card says them, and the balance's tint
+    /// (`negative` below nothing).
+    pub balance_said: String,
+    pub cleared_said: String,
+    pub uncleared_said: String,
+    pub balance_tint: String,
     /// Its working balance at the end of each of its last days, oldest first.
     pub trend: Vec<i64>,
     /// "The bank says $1,204.00", while it does.
@@ -315,6 +321,10 @@ impl App for Register {
             balance: a.map(|a| a.balance).unwrap_or(0),
             cleared: a.map(|a| a.cleared).unwrap_or(0),
             uncleared: a.map(|a| a.uncleared).unwrap_or(0),
+            balance_said: amount(a.map(|a| a.balance).unwrap_or(0), style),
+            cleared_said: amount(a.map(|a| a.cleared).unwrap_or(0), style),
+            uncleared_said: amount(a.map(|a| a.uncleared).unwrap_or(0), style),
+            balance_tint: if a.map(|a| a.balance).unwrap_or(0) < 0 { "negative" } else { "neutral" }.into(),
             trend: trend(all, a.map(|a| a.balance).unwrap_or(0)),
             bank: a
                 .and_then(|a| a.bank_balance)

@@ -350,6 +350,7 @@ fn measure(m: Measure) -> f32 {
         Measure::Actions => tokens::ACTIONS_WIDTH,
         Measure::Tile => tokens::TILE_SIDE,
         Measure::AmountColumn => tokens::AMOUNT_COLUMN_WIDTH,
+        Measure::Sparkline => tokens::SPARKLINE_WIDTH,
     }
 }
 

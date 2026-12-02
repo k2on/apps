@@ -10,6 +10,7 @@ mod header_card;
 mod headline;
 mod receipt;
 mod spent_bar;
+mod summary_card;
 
 pub use goal_progress::goal_progress;
 pub use goal_row::{goal_row, GoalRow};
@@ -17,3 +18,4 @@ pub use header_card::{header_card, HeaderCard};
 pub use headline::{headline, Headline};
 pub use receipt::{receipt_line, receipt_paper};
 pub use spent_bar::spent_bar;
+pub use summary_card::summary_card;

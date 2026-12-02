@@ -83,6 +83,10 @@ public object LayoutTokens {
     public const val ART_HEADER: Float = 132.0f
     /** A glyph's tile: a row's mark, a header card's. */
     public const val TILE_SIDE: Float = 32.0f
+    /** A trend beside a figure's facts: a summary card's sparkline. */
+    public const val SPARKLINE_WIDTH: Float = 140.0f
+    /** How tall a sparkline is, wherever it is. */
+    public const val SPARKLINE_HEIGHT: Float = 34.0f
     /** The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window. */
     public const val ACTIONS_WIDTH: Float = 360.0f
     /** The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it). */

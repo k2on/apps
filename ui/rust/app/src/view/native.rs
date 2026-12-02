@@ -8,6 +8,7 @@ mod button;
 mod form;
 mod mark;
 mod overlay;
+mod sparkline;
 mod spinner;
 mod when;
 
@@ -16,5 +17,6 @@ pub use button::{button, capsule_button, form_button, wide_button, ButtonBuilder
 pub use form::form;
 pub use mark::mark;
 pub use overlay::{lift_overlays, overlay, OverlayKind};
+pub use sparkline::sparkline;
 pub use spinner::spinner;
 pub use when::{either, when, when_some};

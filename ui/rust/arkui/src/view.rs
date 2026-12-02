@@ -146,39 +146,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         _ => return None,
     };
     Some(match p {
-        Part::Summary {
-            label,
-            cents,
-            first,
-            first_cents,
-            second,
-            second_cents,
-            trend,
-        } => {
-            let (a, b) = (first_cents.get(), second_cents.get());
-            let facts = row![
-                column![text(first).size(11).style(style::dim), amount(a, 13, false)].spacing(1),
-                column![text(second).size(11).style(style::dim), amount(b, 13, false)].spacing(1),
-            ]
-            .spacing(18);
-            container(
-                column![
-                    text(label).size(12).style(style::dim),
-                    amount_bold(cents.get(), crate::figures::HEADLINE),
-                    row![
-                        facts,
-                        Space::new().width(Length::Fill),
-                        container(crate::figures::sparkline(&trend.get(), 34.0)).width(160)
-                    ]
-                    .align_y(Alignment::End),
-                ]
-                .spacing(4),
-            )
-            .padding([12, 14])
-            .width(Length::Fill)
-            .style(style::card)
-            .into()
-        }
         Part::Meter { fraction, tint } => {
             let tint = match crate::parts::Tint::named(&tint.get()) {
                 crate::parts::Tint::Neutral => crate::parts::Tint::Positive,
@@ -307,6 +274,7 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             true => column(nodes(*regular)).into(),
             false => column(nodes(*compact)).into(),
         },
+        Part::Sparkline { points } => container(crate::figures::sparkline(&points.get(), crate::layout_tokens::SPARKLINE_HEIGHT)).width(Length::Fill).into(),
         // Its glyph on its chart colour's tile (the accent's with no slot).
         Part::Mark { glyph, slot } => {
             let slot = slot.get();
@@ -1406,21 +1374,6 @@ fn field<M: Clone + 'static>(label: &str, value: String, problem: Option<String>
         }));
     }
     c.into()
-}
-
-/// A headline amount, bold: red below nothing.
-fn amount_bold<M: 'static>(cents: i64, size: f32) -> Element<'static, M> {
-    text(ark_format::amount(cents, &ark_format::NumberStyle::us()))
-        .size(size)
-        .font(crate::hero::BOLD)
-        .style(move |t| text::Style {
-            color: Some(match cents < 0 {
-                true => crate::theme::of(t).danger.base.color,
-                false => crate::theme::of(t).background.base.text,
-            }),
-            ..Default::default()
-        })
-        .into()
 }
 
 /// An amount: red below nothing, or quiet.

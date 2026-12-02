@@ -6,6 +6,8 @@ use ark_app::shell::*;
 use ark_app::view;
 use ark_app::view::*;
 
+use crate::components::summary_card;
+
 use super::{RegisterDay, RegisterMsg, RegisterPage, RegisterRow};
 
 /// The account's balances over its days of transactions; every account's
@@ -16,10 +18,10 @@ pub fn register(p: &RegisterPage) -> View<RegisterMsg> {
         p.title,
         (
             if p.owed {
-                summary_card("Working Balance", p.balance, "Cleared", p.cleared, "Uncleared", p.uncleared, p.trend)
+                summary_card("Working Balance", p.balance_said, p.balance_tint, "Cleared", p.cleared_said, "Uncleared", p.uncleared_said, p.trend)
             },
             if p.owes {
-                summary_card("Balance Owed", p.balance, "Cleared", p.cleared, "Uncleared", p.uncleared, p.trend)
+                summary_card("Balance Owed", p.balance_said, p.balance_tint, "Cleared", p.cleared_said, "Uncleared", p.uncleared_said, p.trend)
             },
             if p.one {
                 card_section((
