@@ -10,6 +10,8 @@ use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
+pub use crate::button::button;
+pub(crate) use crate::overlay::dialog;
 use crate::{amount, glyph, menu, money, row_drawn, send, Row};
 
 /// `view` drawn: what `#[view]`'s `web(&record)` returns.
@@ -737,58 +739,6 @@ pub fn field<M: Clone + std::fmt::Debug + 'static>(label: &str, value: String, p
         .into_any()
 }
 
-/// What goes over the window (`Part::Overlay`): its face as it was
-/// composed (`ark_app::view::dialog_face`), in a panel centred over the
-/// dimmed page, or along the foot of a compact window as a sheet (a modal
-/// belongs to the window, motion.md); pressing outside or Esc is its
-/// dismissal. An overlay over this one is the one drawn while it is up.
-pub(crate) fn dialog<M: Clone + std::fmt::Debug + 'static>(p: Part<M>) -> AnyView {
-    let Part::Overlay { dismiss, content, .. } = p else {
-        return ().into_any();
-    };
-    let (face, over) = ark_app::view::lift_overlays(*content);
-    if let Some(View::Part(top)) = over.into_iter().last() {
-        return dialog(top);
-    }
-    layer(nodes(face), Rc::new(move || send(dismiss.clone())))
-}
-
-/// A panel over the dimmed window holding `face`, put away by `dismiss`.
-fn layer(face: Vec<AnyView>, dismiss: crate::Action) -> AnyView {
-    let away = dismiss.clone();
-    let esc = dismiss.clone();
-    // In a specimen it is drawn in its frame: the window's keys stay the
-    // window's, and it is there as written, so nothing moves in.
-    let here = crate::in_specimen();
-    if !here {
-        crate::drawn(|d| d.modal = Some(dismiss.clone()));
-    }
-    let compact = crate::shell::size_class() == crate::shell::SizeClass::Compact;
-    let motion = match (here, compact) {
-        (true, _) => "none",
-        (false, true) => "rise",
-        (false, false) => "grow",
-    };
-    html::div()
-        .class(if here { "ark-modal-layer ark-in-place" } else { "ark-modal-layer" })
-        .child((
-            html::div().class("ark-scrim").on(leptos::ev::mousedown, move |_| away()),
-            html::div()
-                .class(if compact { "ark-overlay ark-overlay-sheet" } else { "ark-overlay" })
-                .role("dialog")
-                .attr("aria-modal", (!here).then_some("true"))
-                .attr("data-motion", motion)
-                .on(leptos::ev::keydown, move |e: web_sys::KeyboardEvent| {
-                    if e.key() == "Escape" {
-                        e.stop_propagation();
-                        esc();
-                    }
-                })
-                .child(face),
-        ))
-        .into_any()
-}
-
 /// An app's Settings in the browser, a sheet over the page the theme's
 /// sheet's size, as the desktop's and the Mac's are: its panes' view
 /// (`settings_panes`), whose hosted names `hosts` draws, in a modal with
@@ -853,34 +803,6 @@ pub fn push_button<M: Clone + std::fmt::Debug + 'static>(title: &'static str, en
         .prop("disabled", !enabled)
         .on(leptos::ev::click, move |_| send(tap.clone()))
         .child(title)
-        .into_any()
-}
-
-/// A button (`Part::Button`): its glyph and its title, drawn as `look`
-/// says, as wide as its column while `wide`; a spinner before its title and
-/// no press while `busy`.
-pub fn button<M: Clone + std::fmt::Debug + 'static>(
-    title: &str,
-    g: Option<&str>,
-    look: ark_app::view::ButtonLook,
-    wide: bool,
-    enabled: bool,
-    busy: bool,
-    tap: M,
-) -> AnyView {
-    use ark_app::view::ButtonLook;
-    let look = match look {
-        ButtonLook::Plain => "ark-push ark-plain",
-        ButtonLook::Bordered => "ark-push",
-        ButtonLook::Prominent => "ark-push ark-default",
-        ButtonLook::Destructive => "ark-push ark-destructive",
-    };
-    crate::wired!(html::button(), crate::tapped(title, &tap))
-        .class(if wide { format!("{look} ark-wide") } else { look.to_string() })
-        .prop("disabled", !enabled || busy)
-        .attr("aria-busy", busy.then_some("true"))
-        .on(leptos::ev::click, move |_| send(tap.clone()))
-        .child((g.map(|g| crate::glyph(g, 13)), html::span().child(title.to_string())))
         .into_any()
 }
 

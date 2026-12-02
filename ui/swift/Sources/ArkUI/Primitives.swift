@@ -184,16 +184,6 @@ extension StatusBadge {
     }
 }
 
-/// Something is being waited on (ark_app's `Part::Spinner`): the system's
-/// activity indicator.
-public struct Spinner: View {
-    public init() {}
-
-    public var body: some View {
-        ProgressView()
-    }
-}
-
 /// How far, 0 to 1, as the system's bar in a tint a view names (neutral is
 /// the positive's), the width it is given.
 public struct MeterBar: View {

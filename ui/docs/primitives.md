@@ -182,6 +182,26 @@ shorthands for it.
 drawn, `View::When`/`WhenSome` when it is recorded, so a composition that
 shows a part only sometimes (`status_line`'s spinner) is written once.
 
+## Where Each Lives
+
+Each primitive, each composition and each of these native parts is a file
+of its own, named after it:
+
+- the primitives: `ui/rust/app/src/view/layout/<name>.rs` (`vstack.rs`,
+  `text.rs`, `grid.rs`, …), their tokens and modifiers in `layout.rs`;
+- the compositions: `ui/rust/app/src/view/components/<name>.rs`
+  (`title_stack.rs`, `dialog_face.rs`, `form_sheet.rs`, `tile.rs`, …);
+- the native parts a composition is built on:
+  `ui/rust/app/src/view/native/<name>.rs` (`overlay.rs`, `button.rs`,
+  `form.rs`, `spinner.rs`, `when.rs`), and each toolkit's own drawing of
+  them beside its others: `Overlay.swift`, `ArkButton.swift`,
+  `Spinner.swift`; `Overlay.kt`, `ArkButton.kt`, `Spinner.kt`;
+  `arkui/src/view/overlay.rs`, `ark_button.rs`; `web/src/overlay.rs`,
+  `button.rs`.
+
+The rest of ArkUI's native parts are still `Part` variants built in
+`view.rs`, drawn in each toolkit's parts files.
+
 ## The Boundary
 
 | Stays a native part | Why |

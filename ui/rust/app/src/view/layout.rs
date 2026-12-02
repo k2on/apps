@@ -14,7 +14,7 @@
 
 use std::fmt::Debug;
 
-use super::{Part, Val, View};
+use super::{Val, View};
 
 // * The tokens
 
@@ -389,7 +389,7 @@ impl<M> Prim<M> {
 }
 
 impl<M> Layout<M> {
-    fn of(prim: Prim<M>) -> Layout<M> {
+    pub(super) fn of(prim: Prim<M>) -> Layout<M> {
         Layout { prim, mods: vec![] }
     }
 
@@ -591,7 +591,7 @@ impl<M> From<Layout<M>> for View<M> {
     }
 }
 
-fn stack<M>(axis: Axis, content: impl Into<View<M>>) -> Layout<M> {
+pub(super) fn stack<M>(axis: Axis, content: impl Into<View<M>>) -> Layout<M> {
     Layout::of(Prim::Stack {
         axis,
         align: Align::Center,
@@ -600,134 +600,30 @@ fn stack<M>(axis: Axis, content: impl Into<View<M>>) -> Layout<M> {
     })
 }
 
-/// Its content one under another (SwiftUI's `VStack`, Compose's `Column`).
-pub fn vstack<M>(content: impl Into<View<M>>) -> Layout<M> {
-    stack(Axis::Vertical, content)
-}
+// * Each primitive, a file of its own
 
-/// Its content side by side (`HStack`, `Row`).
-pub fn hstack<M>(content: impl Into<View<M>>) -> Layout<M> {
-    stack(Axis::Horizontal, content)
-}
-
-/// Its content one over another, the first at the back (`ZStack`, `Box`).
-pub fn zstack<M>(content: impl Into<View<M>>) -> Layout<M> {
-    stack(Axis::Depth, content)
-}
-
-/// What is left along its stack's axis.
-pub fn spacer<M>() -> Layout<M> {
-    Layout::of(Prim::Spacer { min: None })
-}
-
-/// What is left along its stack's axis, at least `min`.
-pub fn spacer_min<M>(min: Space) -> Layout<M> {
-    Layout::of(Prim::Spacer { min: Some(min) })
-}
-
-/// Its content, scrolling down.
-pub fn scroll<M>(content: impl Into<View<M>>) -> Layout<M> {
-    Layout::of(Prim::Scroll {
-        axis: Axis::Vertical,
-        content: Box::new(content.into()),
-    })
-}
-
-/// Its content, scrolling sideways (a shelf).
-pub fn scroll_across<M>(content: impl Into<View<M>>) -> Layout<M> {
-    Layout::of(Prim::Scroll {
-        axis: Axis::Horizontal,
-        content: Box::new(content.into()),
-    })
-}
-
-/// Words, in the body's style and the words' colour until told otherwise.
-pub fn text<M>(words: impl Into<Val<String>>) -> Layout<M> {
-    Layout::of(Prim::Text(Words {
-        text: words.into(),
-        style: TextStyle::Body,
-        ink: Ink::Ink,
-        lines: None,
-        centred: false,
-        if_any: false,
-    }))
-}
-
-/// A glyph by its Lucide name, as large as the body's words.
-pub fn glyph<M>(name: impl Into<Val<String>>) -> Layout<M> {
-    Layout::of(Prim::Glyph {
-        name: name.into(),
-        style: TextStyle::Body,
-        ink: Ink::Ink,
-    })
-}
-
-/// A picture by its URL (`file:`, `data:` or `https:`), `label` said for
-/// it (none when empty: a decoration), fitted until [`Layout::fill`].
-pub fn image<M>(url: impl Into<Val<String>>, label: impl Into<Val<String>>) -> Layout<M> {
-    Layout::of(Prim::Image {
-        url: url.into(),
-        label: label.into(),
-        fill: false,
-        decode: None,
-    })
-}
-
-/// The square derived from `seed`, filling the frame it is given.
-pub fn swatch<M>(seed: impl Into<Val<String>>) -> Layout<M> {
-    Layout::of(Prim::Swatch { seed: seed.into() })
-}
-
-/// Its content in as many columns as fit at least `min` wide, `space-m`
-/// apart and its rows `space-l` apart until told otherwise.
-pub fn grid<M>(min: Measure, content: impl Into<View<M>>) -> Layout<M> {
-    Layout::of(Prim::Grid {
-        min,
-        across: Space::M,
-        down: Space::L,
-        content: Box::new(content.into()),
-    })
-}
-
-// * Leaves the primitives hold
-
-/// A glyph on a rounded tile of its tint, composed: the glyph in its tint
-/// on its tint's wash, `tile-side` a side, its corner the small one.
-pub fn tile<M>(glyph_name: impl Into<Val<String>>, tint: impl Into<Val<String>>) -> View<M> {
-    let tint = tint.into();
-    glyph(glyph_name)
-        .style(TextStyle::Headline)
-        .ink(Ink::Tint(tint.clone()))
-        .side(Measure::Tile)
-        .wash(tint)
-        .corner(Corner::Small)
-        .into()
-}
-
-/// A figure in a capsule of its tint, composed: the figure in its tint on
-/// its tint's wash, one line.
-pub fn status_badge<M>(figure: impl Into<Val<String>>, tint: impl Into<Val<String>>) -> View<M> {
-    let tint = tint.into();
-    text(figure)
-        .style(TextStyle::Subheadline)
-        .ink(Ink::Tint(tint.clone()))
-        .lines(1)
-        .padding(Edges::Horizontal, Space::S)
-        .padding(Edges::Vertical, Space::Xs)
-        .wash(tint)
-        .corner(Corner::Circle)
-        .into()
-}
-
-/// A bar of how far (`fraction`, 0 to 1) in a tint, `neutral` the
-/// positive's (ArkUI's `MeterBar`: money's records have a `Meter` of their own).
-pub fn meter<M>(fraction: impl Into<Val<f64>>, tint: impl Into<Val<String>>) -> View<M> {
-    Part::Meter {
-        fraction: fraction.into(),
-        tint: tint.into(),
-    }
-    .into()
-}
+mod vstack;
+pub use vstack::vstack;
+mod hstack;
+pub use hstack::hstack;
+mod zstack;
+pub use zstack::zstack;
+mod spacer;
+pub use spacer::{spacer, spacer_min};
+mod scroll;
+pub use scroll::{scroll, scroll_across};
+mod text;
+pub use text::text;
+mod glyph;
+pub use glyph::glyph;
+mod image;
+pub use image::image;
+mod swatch;
+pub use swatch::swatch;
+mod grid;
+pub use grid::grid;
+mod meter;
+pub use meter::meter;
 
 // * Mapping
 
