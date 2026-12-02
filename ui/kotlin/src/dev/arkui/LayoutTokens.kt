@@ -87,6 +87,8 @@ public object LayoutTokens {
     public const val SPARKLINE_WIDTH: Float = 140.0f
     /** How tall a sparkline is, wherever it is. */
     public const val SPARKLINE_HEIGHT: Float = 34.0f
+    /** A code to scan: Add a Device's QR code, a side. */
+    public const val CODE_SIDE: Float = 220.0f
     /** The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window. */
     public const val ACTIONS_WIDTH: Float = 360.0f
     /** The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it). */

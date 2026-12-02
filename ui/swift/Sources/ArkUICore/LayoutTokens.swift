@@ -87,6 +87,8 @@ public enum LayoutTokens {
     public static let sparklineWidth: Double = 140.0
     /// How tall a sparkline is, wherever it is.
     public static let sparklineHeight: Double = 34.0
+    /// A code to scan: Add a Device's QR code, a side.
+    public static let codeSide: Double = 220.0
     /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
     public static let actionsWidth: Double = 360.0
     /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).

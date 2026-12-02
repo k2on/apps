@@ -290,7 +290,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         Part::Form { content } => column(nodes(*content)).spacing(crate::layout_tokens::SPACE_M).into(),
         // A still glyph: a spinner would want a clock of its own.
         Part::Spinner => icon::plain(shape("refresh-cw"), true).into(),
-        Part::CodeImage { size, dark } => crate::qr::qr_code(size.get().max(0) as usize, dark.get(), 220.0),
         Part::Photo { url, label, zoom } => {
             let url = url.get();
             match crate::images::local(&url) {

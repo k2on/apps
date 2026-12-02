@@ -105,10 +105,3 @@ public fun StatusLine(text: String?, busy: Boolean, problem: String?) {
     }
 }
 
-/** A QR code (`QrCode`), no wider than another phone's camera wants. */
-@Composable
-public fun CodeImage(size: Long, dark: List<Boolean>) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        QrCode(size.toInt(), dark, Modifier.widthIn(max = 260.dp))
-    }
-}

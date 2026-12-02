@@ -84,8 +84,8 @@ pub use layout::{
     Layout, Measure, Modifier, Modify, Prim, Space, Surface, TextStyle, Words,
 };
 pub use native::{
-    adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, sparkline, spinner, when, when_some, wide_button,
-    ButtonBuilder, ButtonLook, OverlayKind,
+    adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, qr_picture, sparkline, spinner, when, when_some,
+    wide_button, ButtonBuilder, ButtonLook, OverlayKind,
 };
 
 /// A value a view reads: plain data.
@@ -784,12 +784,6 @@ pub enum Part<M> {
     /// (SwiftUI's `ProgressView`, Compose's `CircularProgressIndicator`), a
     /// still glyph on the desktop and in the browser.
     Spinner,
-    /// A QR code: `size` modules a side, row by row from the top left,
-    /// each dark or not; drawn with the quiet zone a scanner needs.
-    CodeImage {
-        size: Val<i64>,
-        dark: Val<Vec<bool>>,
-    },
     /// A photo, by its URL: `file:` (a file this device holds,
     /// `Views::file_url`), `data:` (its bytes) or `https:`; empty while it
     /// is being fetched, a spinner in its place. Fitted to the width it is
@@ -2166,23 +2160,10 @@ pub fn address_field<M: 'static>(
     .into()
 }
 
-/// A QR code of `size` modules a side.
-pub fn code_image<M>(size: impl Into<Val<i64>>, dark: impl Into<Val<Vec<bool>>>) -> View<M> {
-    Part::CodeImage {
-        size: size.into(),
-        dark: dark.into(),
-    }
-    .into()
-}
-
-/// A photo by its URL, fitted to its width ([`Part::Photo`]).
+/// A photo by its URL, fitted to its width: the `image` primitive, said as
+/// `label` (a photo that zooms is [`zoom_photo`]'s native control).
 pub fn photo<M>(url: impl Into<Val<String>>, label: impl Into<Val<String>>) -> View<M> {
-    Part::Photo {
-        url: url.into(),
-        label: label.into(),
-        zoom: false,
-    }
-    .into()
+    image(url, label).into()
 }
 
 /// A photo by its URL filling the room it is given, zoomed by a pinch on
@@ -2794,7 +2775,6 @@ impl<M> Part<M> {
             Part::Adaptive { regular, compact } => c("Adaptive", None, vec![], vec![("", &**regular), ("compact", &**compact)]),
             Part::Sparkline { points } => c("Sparkline", Some(G::Val(lit(points))), vec![], vec![]),
             Part::Mark { glyph, slot } => c("MarkTile", None, vec![("glyph", G::Val(lit(glyph))), ("slot", G::Val(lit(slot)))], vec![]),
-            Part::CodeImage { size, dark } => c("CodeImage", Some(G::Val(lit(size))), vec![("dark", G::Val(lit(dark)))], vec![]),
             Part::Photo { url, label, zoom } => c(
                 "Photo",
                 Some(G::Val(lit(url))),
@@ -3387,7 +3367,6 @@ impl<M: 'static> Part<M> {
             },
             Part::Mark { glyph, slot } => Part::Mark { glyph, slot },
             Part::Sparkline { points } => Part::Sparkline { points },
-            Part::CodeImage { size, dark } => Part::CodeImage { size, dark },
             Part::Photo { url, label, zoom } => Part::Photo { url, label, zoom },
             Part::Press {
                 press,

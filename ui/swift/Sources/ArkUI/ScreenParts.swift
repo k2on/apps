@@ -629,18 +629,4 @@ public struct StatusLine: View {
     }
 }
 
-/// A QR code (`QrCode`), no wider than a phone's hand can hold up to another.
-public struct CodeImage: View {
-    let size: Int64
-    let dark: [Bool]
-
-    public init(_ size: Int64, dark: [Bool]) {
-        self.size = size
-        self.dark = dark
-    }
-
-    public var body: some View {
-        QrCode(size: Int(size), dark: dark).frame(maxWidth: 260)
-    }
-}
 #endif

@@ -86,6 +86,8 @@ pub const TILE_SIDE: f32 = 32.0;
 pub const SPARKLINE_WIDTH: f32 = 140.0;
 /// How tall a sparkline is, wherever it is.
 pub const SPARKLINE_HEIGHT: f32 = 34.0;
+/// A code to scan: Add a Device's QR code, a side.
+pub const CODE_SIDE: f32 = 220.0;
 /// The most a page's row of wide buttons is across: an album's Play and Shuffle on a wide window.
 pub const ACTIONS_WIDTH: f32 = 360.0;
 /// The desktop's large title (the phones take the style by name, so Dynamic Type and the font scale grow it).

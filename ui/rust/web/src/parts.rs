@@ -268,7 +268,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
             .attr("aria-busy", "true")
             .child(glyph("refresh-cw", 16))
             .into_any(),
-        Part::CodeImage { size, dark } => crate::figures::qr_svg(size.get().max(0) as usize, &dark.get()),
         Part::Photo { url, label, zoom } => {
             let url = url.get();
             match url.is_empty() {

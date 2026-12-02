@@ -295,11 +295,11 @@ pub struct AddDevicePage {
     /// The code is being made (the server is asked).
     pub making: bool,
     pub problem: Option<String>,
-    /// The code made: its link, and its QR code's modules.
+    /// The code made: its link, and its QR code as a picture
+    /// (`qr_picture`'s `data:` URL).
     pub shown: bool,
     pub link: String,
-    pub size: i64,
-    pub dark: Vec<bool>,
+    pub code: String,
     /// The code could not be made: Try Again.
     pub failed: bool,
 }
@@ -325,7 +325,7 @@ pub fn add_device(p: &AddDevicePage) -> View<AddDeviceMsg> {
         (
             if p.shown {
                 (
-                    code_image(p.size, p.dark),
+                    image(p.code, "A code to scan to join").fill().side(Measure::Code),
                     wide_button("Share Link", true, true, false, AddDeviceMsg::Share),
                 )
             },

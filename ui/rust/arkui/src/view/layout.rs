@@ -351,6 +351,7 @@ fn measure(m: Measure) -> f32 {
         Measure::Tile => tokens::TILE_SIDE,
         Measure::AmountColumn => tokens::AMOUNT_COLUMN_WIDTH,
         Measure::Sparkline => tokens::SPARKLINE_WIDTH,
+        Measure::Code => tokens::CODE_SIDE,
     }
 }
 

@@ -439,6 +439,8 @@ tile-side = 32.0
 # facts, how tall wherever it is.
 sparkline-width = 140.0
 sparkline-height = 34.0
+# A code to scan (Add a Device's): a side.
+code-side = 220.0
 # The most a page's row of wide buttons (an album's Play and Shuffle) is
 # across: as wide as given on a phone, kept to this on a wide window.
 actions-width = 360.0

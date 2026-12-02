@@ -291,8 +291,7 @@ pub fn add_device_page(made: Option<Result<(String, Qr), String>>) -> AddDeviceP
         problem: None,
         shown: false,
         link: String::new(),
-        size: 0,
-        dark: vec![],
+        code: String::new(),
         failed: false,
     };
     match made {
@@ -300,8 +299,7 @@ pub fn add_device_page(made: Option<Result<(String, Qr), String>>) -> AddDeviceP
         Some(Ok((link, qr))) => AddDevicePage {
             shown: true,
             link,
-            size: qr.size as i64,
-            dark: qr.dark,
+            code: ark_app::view::qr_picture(qr.size as usize, &qr.dark),
             ..blank
         },
         Some(Err(why)) => AddDevicePage {
@@ -557,7 +555,7 @@ mod tests {
                 dark: vec![true; 441],
             },
         ))));
-        assert!(p.shown && p.size == 21 && !p.making && !p.failed);
+        assert!(p.shown && p.code.starts_with("data:image/png;base64,") && !p.making && !p.failed);
         let p = add_device_page(Some(Err("Forbidden.".into())));
         assert_eq!(p.problem.as_deref(), Some("Couldn't make a code: Forbidden."));
         assert!(p.failed);

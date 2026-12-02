@@ -426,14 +426,7 @@ impl<M: Clone + Debug + 'static> Walk<M> {
             }
             P::SettingsPane { content, .. } => self.view(content, shown, modal),
             P::ClockWords { text, .. } => self.text(shown, modal, text.get()),
-            P::Timeline { .. }
-            | P::Volume { .. }
-            | P::Meter { .. }
-            | P::Choice { .. }
-            | P::Spinner
-            | P::CodeImage { .. }
-            | P::Photo { .. }
-            | P::Writing { .. } => {}
+            P::Timeline { .. } | P::Volume { .. } | P::Meter { .. } | P::Choice { .. } | P::Spinner | P::Photo { .. } | P::Writing { .. } => {}
         }
     }
 

@@ -96,6 +96,8 @@ pub enum Measure {
     AmountColumn,
     /// `sparkline-width`: a trend beside a figure's facts.
     Sparkline,
+    /// `code-side`: a code to scan.
+    Code,
 }
 
 impl Measure {
@@ -109,6 +111,7 @@ impl Measure {
             Measure::Tile => "tile",
             Measure::AmountColumn => "amountColumn",
             Measure::Sparkline => "sparkline",
+            Measure::Code => "code",
         }
     }
 
@@ -122,6 +125,7 @@ impl Measure {
             Measure::Tile => "tile-side",
             Measure::AmountColumn => "amount-column-width",
             Measure::Sparkline => "sparkline-width",
+            Measure::Code => "code-side",
         }
     }
 }
