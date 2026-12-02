@@ -3,14 +3,18 @@
 //! each written once per toolkit, because each carries the platform's
 //! behaviour; each in a file of its own.
 
+mod adaptive;
 mod button;
 mod form;
+mod mark;
 mod overlay;
 mod spinner;
 mod when;
 
+pub use adaptive::adaptive;
 pub use button::{button, capsule_button, form_button, wide_button, ButtonBuilder, ButtonLook};
 pub use form::form;
+pub use mark::mark;
 pub use overlay::{lift_overlays, overlay, OverlayKind};
 pub use spinner::spinner;
-pub use when::{when, when_some};
+pub use when::{either, when, when_some};

@@ -4,7 +4,7 @@
 use ark_app::view;
 use ark_app::view::*;
 
-use crate::components::spent_bar;
+use crate::components::{goal_row, spent_bar};
 
 use super::{InsightsMsg, InsightsPage};
 
@@ -40,7 +40,7 @@ pub fn insights(p: &InsightsPage) -> View<InsightsMsg> {
             .header(p.month),
             if p.has_plans {
                 card_section(for g in p.plans {
-                    meter_row(g.title, g.status, g.tint).meter(g.fraction, g.tint).note(g.note, g.tint)
+                    goal_row(g.title, g.status, g.tint).meter(g.fraction, g.tint).note(g.note, g.tint)
                 })
                 .header("Assigned and Spent")
             },

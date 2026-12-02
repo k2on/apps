@@ -165,6 +165,11 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-row-glyph { color: var(--ark-accent); display: inline-flex; }
 .ark-tile { width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--ark-container-high); color: var(--ark-quiet); }
 .ark-tile-accent { background: var(--ark-accent-container); color: var(--ark-accent); }
+/* A mark on its chart colour (Part::Mark): the colour's wash, the glyph in it. */
+.ark-tile-chart-0 { --ark-washed: var(--ark-chart-0); } .ark-tile-chart-1 { --ark-washed: var(--ark-chart-1); }
+.ark-tile-chart-2 { --ark-washed: var(--ark-chart-2); } .ark-tile-chart-3 { --ark-washed: var(--ark-chart-3); }
+.ark-tile-chart-4 { --ark-washed: var(--ark-chart-4); } .ark-tile-chart-5 { --ark-washed: var(--ark-chart-5); }
+[class*="ark-tile-chart-"] { color: var(--ark-washed); background: color-mix(in srgb, var(--ark-washed) calc(var(--ark-wash-opacity) * 100%), transparent); }
 .ark-badge { font-size: 11px; padding: 0 6px; border-radius: 8px; background: var(--ark-accent); color: var(--ark-on-accent); }
 .ark-chevron { color: var(--ark-quiet); display: inline-flex; }
 
@@ -726,6 +731,7 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-w-art-row { width: var(--ark-art-row); }
 .ark-w-art-shelf { width: var(--ark-art-shelf); }
 .ark-w-art-header { width: var(--ark-art-header); }
+.ark-w-amount-column-width { width: var(--ark-amount-column-width); flex: none; text-align: end; }
 .ark-w-art-row, .ark-w-art-shelf, .ark-w-art-header { min-width: 0; flex: none; }
 .ark-w-art-row > *, .ark-w-art-shelf > *, .ark-w-art-header > * { max-width: 100%; }
 .ark-side-art-row { width: var(--ark-art-row); height: var(--ark-art-row); }

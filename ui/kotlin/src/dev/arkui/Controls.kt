@@ -41,7 +41,7 @@ public enum class PressKind {
 
 /** What is laid out in [content], pressed as one: its press as the finger lands, said as [label], its menu when held. */
 @Composable
-public fun Pressable(label: String, press: PressKind, menu: List<MenuAction> = emptyList(), onTap: () -> Unit, content: @Composable () -> Unit) {
+public fun Pressable(label: String, press: PressKind, said: String? = null, menu: List<MenuAction> = emptyList(), onTap: () -> Unit, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val offered = menu.filter { it.shown }
     val kind = if (press == PressKind.Give) Press.Give else Press.Highlight
@@ -50,7 +50,7 @@ public fun Pressable(label: String, press: PressKind, menu: List<MenuAction> = e
         else Modifier.pressable(onClick = onTap, onLongClick = { open = true }, role = Role.Button, press = kind)
     // A row is the width of its list; anything else its content's (a grid's cell is fixed by its grid).
     val width = if (press == PressKind.Highlight) Modifier.fillMaxWidth() else Modifier
-    Box(width.then(tap).semantics(mergeDescendants = true) { contentDescription = label }) {
+    Box(width.then(tap).semantics(mergeDescendants = true) { contentDescription = said ?: label }) {
         Column { content() }
         MenuOf(offered, open) { open = false }
     }

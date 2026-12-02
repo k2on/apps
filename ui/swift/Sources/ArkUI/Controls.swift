@@ -20,13 +20,16 @@ public enum PressKind {
 public struct Pressable<Content: View>: View {
     let label: String
     let press: PressKind
+    let said: String?
     let menu: [MenuAction]
     let onTap: () -> Void
     let content: Content
 
-    public init(_ label: String, press: PressKind, menu: [MenuAction] = [], onTap: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    public init(_ label: String, press: PressKind, said: String? = nil, menu: [MenuAction] = [], onTap: @escaping () -> Void,
+                @ViewBuilder content: () -> Content) {
         self.label = label
         self.press = press
+        self.said = said
         self.menu = menu
         self.onTap = onTap
         self.content = content()
@@ -34,7 +37,7 @@ public struct Pressable<Content: View>: View {
 
     public var body: some View {
         let button = Button(action: onTap) { content.contentShape(Rectangle()) }
-            .accessibilityLabel(label)
+            .accessibilityLabel(said ?? label)
         Group {
             switch press {
             case .give: button.buttonStyle(.press)

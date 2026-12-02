@@ -92,6 +92,8 @@ pub enum Measure {
     Actions,
     /// `tile-side`: a glyph's tile.
     Tile,
+    /// `amount-column-width`: a column of figures.
+    AmountColumn,
 }
 
 impl Measure {
@@ -103,6 +105,7 @@ impl Measure {
             Measure::ArtHeader => "artHeader",
             Measure::Actions => "actionsWidth",
             Measure::Tile => "tile",
+            Measure::AmountColumn => "amountColumn",
         }
     }
 
@@ -114,6 +117,7 @@ impl Measure {
             Measure::ArtHeader => "art-header",
             Measure::Actions => "actions-width",
             Measure::Tile => "tile-side",
+            Measure::AmountColumn => "amount-column-width",
         }
     }
 }

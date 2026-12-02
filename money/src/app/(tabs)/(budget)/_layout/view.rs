@@ -203,15 +203,18 @@ pub fn group(g: &GroupItem) -> View<BudgetMsg> {
 /// move it, or every category selected, up and down).
 #[view]
 pub fn category(l: &CategoryItem) -> View<BudgetMsg> {
-    meter_row(l.title, l.status, l.status_tint)
-        .mark(l.mark, l.mark_slot)
-        .faded(l.faded)
-        .meter(l.fraction, l.meter_tint)
-        .note(l.note, l.note_tint)
-        .note_end(l.note_end)
-        .columns(l.assigned, l.activity)
-        .said(l.said)
-        .on_tap(BudgetMsg::Open { id: l.id })
+    press_row(
+        l.title,
+        BudgetMsg::Open { id: l.id },
+        goal_row(l.title, l.status, l.status_tint)
+            .mark(l.mark, l.mark_slot)
+            .faded(l.faded)
+            .meter(l.fraction, l.meter_tint)
+            .note(l.note, l.note_tint)
+            .note_end(l.note_end)
+            .columns(l.assigned_said, l.activity_said),
+    )
+    .said(l.said)
         .menu_if(l.rule, "wand-sparkles", BudgetMsg::RuleSaid, false, l.ruled)
         .menu_if(l.cover, "credit-card", BudgetMsg::CoverCard { id: l.id }, false, l.can_cover)
         .menu_if("Assign…", "circle-plus", BudgetMsg::Assign { id: l.id }, false, l.assignable)

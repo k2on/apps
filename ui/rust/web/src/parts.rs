@@ -5,7 +5,7 @@
 
 use std::rc::Rc;
 
-use ark_app::view::{ActionButton, Input, ListRow, MeterRow, Part, Picture, Section, View};
+use ark_app::view::{ActionButton, Input, ListRow, Part, Picture, Section, View};
 use leptos::html;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
@@ -129,7 +129,6 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         }
         Part::Section(s) => section(s),
         Part::Row(r) => list_row(*r),
-        Part::MeterRow(r) => meter_row(*r),
         Part::NameField {
             label,
             value,
@@ -309,10 +308,11 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         Part::Press {
             press,
             label,
+            said,
             tap,
             menu,
             content,
-        } => pressed(press, label.get(), tap, &menu, *content),
+        } => pressed(press, label.get(), said.map(|s| s.get()), tap, &menu, *content),
         Part::Timeline {
             at_ms,
             since_ms,
@@ -377,6 +377,26 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         Part::TableRow(r) => data_table(vec![], View::Part(Part::TableRow(r))),
         Part::TableHeading { title } => html::div().class("ark-caption").child(title.get()).into_any(),
         p @ Part::Overlay { .. } => dialog(p),
+        Part::Adaptive { regular, compact } => {
+            let wide = crate::shell::size_class() != crate::shell::SizeClass::Compact;
+            html::div()
+                .class("ark-column")
+                .child(nodes(if wide { *regular } else { *compact }))
+                .into_any()
+        }
+        Part::Mark { glyph: g, slot } => {
+            let slot = slot.get();
+            let class = match slot {
+                0 => "ark-tile ark-tile-chart-0",
+                1 => "ark-tile ark-tile-chart-1",
+                2 => "ark-tile ark-tile-chart-2",
+                3 => "ark-tile ark-tile-chart-3",
+                4 => "ark-tile ark-tile-chart-4",
+                5 => "ark-tile ark-tile-chart-5",
+                _ => "ark-tile ark-tile-accent",
+            };
+            tile(&g.get(), class)
+        }
         Part::Form { content } => html::div().class("ark-form").child(nodes(*content)).into_any(),
         // A screen searchable on its own (one the shell hosts, harken's
         // Search): its field over it, as the shell draws one.
@@ -575,93 +595,6 @@ pub fn list_row<M: Clone + std::fmt::Debug + 'static>(r: ListRow<M>) -> AnyView 
             }
         })
         .child((picture, words, badge, figure, value, chevron))
-        .into_any()
-}
-
-/// ArkUI's `MeterRow`: its mark and title over the slim bar and its words,
-/// two figures in columns (when not compact), the status badge at its end.
-pub fn meter_row<M: Clone + std::fmt::Debug + 'static>(r: MeterRow<M>) -> AnyView {
-    let title = r.title.get();
-    let entries = menu::of_row(&r.menu);
-    let open: Option<crate::Action> = r.tap.clone().map(|t| Rc::new(move || send(t.clone())) as crate::Action);
-    let opener: Option<crate::Opener> = (!entries.is_empty()).then(|| {
-        let title = title.clone();
-        let entries = entries.clone();
-        Rc::new(move |x: f64, y: f64| menu::open(title.clone(), entries.clone(), (x, y), menu::Anchor::Pointer, false)) as crate::Opener
-    });
-    if let Some(o) = &opener {
-        let (t, o) = (title.clone(), o.clone());
-        crate::drawn(|d| d.contexts.push((t, o)));
-    }
-    let (_, lit) = row_drawn(Row {
-        title: title.clone(),
-        open: open.clone(),
-        menu: opener.clone(),
-        bound: crate::bound(&r.menu),
-        ..Row::default()
-    });
-    let faded = r.faded.as_ref().is_some_and(|f| f.get());
-    let mark = r
-        .mark
-        .as_ref()
-        .and_then(|(m, _)| m.get())
-        .map(|g| tile(&g, "ark-tile ark-tile-small ark-tile-accent"));
-    let bar = match (r.fraction.as_ref().and_then(|f| f.get()), &r.meter_tint) {
-        (Some(f), Some(t)) => Some(crate::figures::goal_bar(f as f32, crate::figures::Tint::named(&t.get()))),
-        _ => None,
-    };
-    let note = r.note.as_ref().and_then(|n| n.get());
-    let end = r.note_end.as_ref().and_then(|n| n.get());
-    let tint = crate::figures::Tint::named(&r.note_tint.as_ref().map(|t| t.get()).unwrap_or_default());
-    let notes = (note.is_some() || end.is_some()).then(|| {
-        html::div().class("ark-meter-notes").child((
-            note.map(|n| html::span().class(format!("ark-meter-note {}", tint.class())).child(n)),
-            end.map(|e| html::span().class("ark-quiet").child(e)),
-        ))
-    });
-    let words = html::div().class("ark-row-words").child((
-        html::div()
-            .class(if faded { "ark-row-title ark-quiet" } else { "ark-row-title" })
-            .child((mark, title.clone())),
-        bar,
-        notes,
-    ));
-    let columns = r.columns.map(|(a, b)| {
-        (
-            html::span().class("ark-figure-col ark-unless-compact").child(amount(a.get(), false)),
-            html::span().class("ark-figure-col ark-unless-compact").child(amount(b.get(), true)),
-        )
-    });
-    let badge = html::span().class("ark-figure-col").child(crate::figures::status_badge(
-        r.status.get(),
-        crate::figures::Tint::named(&r.status_tint.get()),
-    ));
-    let menu_at = opener.clone();
-    let wired = match &open {
-        Some(o) => crate::page::tap(&title, o.clone()),
-        None => crate::page::Wired::default(),
-    };
-    crate::wired!(html::button(), wired)
-        .class(if lit {
-            "ark-row ark-meter-row ark-cursor"
-        } else {
-            "ark-row ark-meter-row"
-        })
-        .attr("data-cursor", lit.then_some("true"))
-        .attr("data-title", title.clone())
-        .attr("aria-label", r.said.map(|s| s.get()).unwrap_or(title))
-        .on(leptos::ev::click, move |_| {
-            if let Some(o) = &open {
-                o()
-            }
-        })
-        .on(leptos::ev::contextmenu, move |e: web_sys::MouseEvent| {
-            if let Some(o) = &menu_at {
-                e.prevent_default();
-                o(e.client_x() as f64, e.client_y() as f64);
-            }
-        })
-        .child((words, columns, badge))
         .into_any()
 }
 
@@ -870,6 +803,7 @@ fn data_table<M: Clone + std::fmt::Debug + 'static>(columns: Vec<ark_app::view::
 fn pressed<M: Clone + std::fmt::Debug + 'static>(
     press: ark_app::view::Press,
     label: String,
+    said: Option<String>,
     tap: M,
     menu: &[ark_app::view::MenuItem<M>],
     content: View<M>,
@@ -912,7 +846,7 @@ fn pressed<M: Clone + std::fmt::Debug + 'static>(
         .class(class)
         .attr("data-cursor", lit.then_some("true"))
         .attr("data-title", row.then(|| label.clone()))
-        .attr("aria-label", label)
+        .attr("aria-label", said.unwrap_or(label))
         .on(leptos::ev::click, move |e: web_sys::MouseEvent| {
             e.stop_propagation();
             open()

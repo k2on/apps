@@ -252,6 +252,9 @@ pub struct CategoryItem {
     pub note_end: Option<String>,
     pub assigned: i64,
     pub activity: i64,
+    /// The two, as the columns say them on a regular width.
+    pub assigned_said: String,
+    pub activity_said: String,
     /// What it has, as its badge says it, and the badge's tint.
     pub status: String,
     pub status_tint: String,
@@ -920,6 +923,8 @@ fn category(l: &BudgetLine, style: &NumberStyle, can_up: bool, can_down: bool) -
         note_end,
         assigned: l.assigned,
         activity: l.activity,
+        assigned_said: a(l.assigned),
+        activity_said: a(l.activity),
         status: a(l.available),
         status_tint: tint_of(tone).into(),
         said: format!("{}, {}", l.name, l.spoken(style)),

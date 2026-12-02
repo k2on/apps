@@ -209,6 +209,7 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                 tap,
                 menu,
                 content,
+                ..
             } => {
                 let role = match press {
                     Press::Highlight => Role::Row,
@@ -238,7 +239,6 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                 };
                 self.push((shown, modal), label, Role::Row, r.tap.as_ref(), None, &r.menu);
             }
-            P::MeterRow(r) => self.push((shown, modal), r.title.get(), Role::Row, r.tap.as_ref(), None, &r.menu),
             P::TableRow(r) => {
                 let first = r.cells.get().into_iter().find(|c| !c.is_empty());
                 let label = first.unwrap_or_else(|| r.said.as_ref().map(|s| s.get()).unwrap_or_default());
@@ -257,6 +257,10 @@ impl<M: Clone + Debug + 'static> Walk<M> {
                 self.view(content, shown, m);
             }
             P::Form { content } => self.view(content, shown, modal),
+            // What a regular width shows: the desktop's, the browser's and
+            // the larger screens' walk; a phone's is the same elements.
+            P::Adaptive { regular, .. } => self.view(regular, shown, modal),
+            P::Mark { .. } => {}
             P::FormSection { header, content, .. } => {
                 if let Some(h) = header {
                     self.text(shown, modal, h.get());
@@ -550,7 +554,6 @@ pub fn recorded<M: Debug>(screen: &str, p: &Part<M>) -> Option<Vec<Piece>> {
     let typed = |i: &Input<String, M>| Some(format!("{:?}", i.call(String::new())));
     Some(match p {
         Part::Row(r) => of(Role::Row, &r.title, r.tap.as_ref().map(|m| format!("{m:?}"))),
-        Part::MeterRow(r) => of(Role::Row, &r.title, r.tap.as_ref().map(|m| format!("{m:?}"))),
         Part::Chip { label, tap, .. } => of(Role::Button, label, Some(format!("{tap:?}"))),
         Part::Press { press, label, tap, .. } => of(
             match press {

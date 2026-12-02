@@ -349,6 +349,7 @@ fn measure(m: Measure) -> f32 {
         Measure::ArtHeader => tokens::ART_HEADER,
         Measure::Actions => tokens::ACTIONS_WIDTH,
         Measure::Tile => tokens::TILE_SIDE,
+        Measure::AmountColumn => tokens::AMOUNT_COLUMN_WIDTH,
     }
 }
 

@@ -64,6 +64,7 @@ public enum ArkMeasure {
     public static let artShelf = CGFloat(LayoutTokens.artShelf)
     public static let artHeader = CGFloat(LayoutTokens.artHeader)
     public static let tile = CGFloat(LayoutTokens.tileSide)
+    public static let amountColumn = CGFloat(LayoutTokens.amountColumnWidth)
     public static let actionsWidth = CGFloat(LayoutTokens.actionsWidth)
 }
 

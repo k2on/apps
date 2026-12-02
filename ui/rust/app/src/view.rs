@@ -84,7 +84,8 @@ pub use layout::{
     Layout, Measure, Modifier, Modify, Prim, Space, Surface, TextStyle, Words,
 };
 pub use native::{
-    button, capsule_button, form, form_button, lift_overlays, overlay, spinner, when, when_some, wide_button, ButtonBuilder, ButtonLook, OverlayKind,
+    adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, spinner, when, when_some, wide_button, ButtonBuilder,
+    ButtonLook, OverlayKind,
 };
 
 /// A value a view reads: plain data.
@@ -603,11 +604,6 @@ pub enum Part<M> {
     /// A group of rows in a card, under its heading, a note under it.
     Section(Section<M>),
     Row(Box<ListRow<M>>),
-    /// A row of a thing toward a goal: its title (the app's mark before
-    /// it, faded while `faded`), a slim bar of how far (in its tint), words
-    /// under it in a tint and quiet ones at their end; on a regular width
-    /// two figures in columns; its figure in a status badge at its end.
-    MeterRow(Box<MeterRow<M>>),
     /// What goes over the window (ui/docs/primitives.md, "Overlay"): the
     /// platform's own presentation of `content`, a sheet along its edge or
     /// a dialog in its middle, the page dimmed under it; put away by the
@@ -781,6 +777,17 @@ pub enum Part<M> {
         typed: Input<String, M>,
         submit: M,
     },
+    /// One layout on a regular width, another when compact (ark-app's
+    /// `adaptive`): the platform says which.
+    Adaptive {
+        regular: Box<View<M>>,
+        compact: Box<View<M>>,
+    },
+    /// An app's mark of a thing on its chart colour (ark-app's `mark`).
+    Mark {
+        glyph: Val<String>,
+        slot: Val<i64>,
+    },
     /// Something is being waited on: the platform's own activity indicator
     /// (SwiftUI's `ProgressView`, Compose's `CircularProgressIndicator`), a
     /// still glyph on the desktop and in the browser.
@@ -813,6 +820,9 @@ pub enum Part<M> {
     Press {
         press: Press,
         label: Val<String>,
+        /// What a screen reader says of it, where not its label (the label
+        /// stays its walk id's).
+        said: Option<Val<String>>,
         tap: M,
         /// A long press's (a right click's) menu.
         menu: Vec<MenuItem<M>>,
@@ -1283,118 +1293,6 @@ impl<M> Section<M> {
     }
 }
 
-/// ArkUI's `MeterRow` ([`Part::MeterRow`]).
-#[derive(Clone, Debug)]
-pub struct MeterRow<M> {
-    pub title: Val<String>,
-    /// A mark before the title, while there is one: its glyph on a wash of
-    /// the theme's chart colour of its slot (ArkUI's `Tile`).
-    pub mark: Option<(Val<Option<String>>, Val<i64>)>,
-    pub faded: Option<Val<bool>>,
-    /// How far, 0 to 1, while there is a goal; and the bar's tint.
-    pub fraction: Option<Val<Option<f64>>>,
-    pub meter_tint: Option<Val<String>>,
-    /// Words under the bar, in `note_tint`, while there are any.
-    pub note: Option<Val<Option<String>>>,
-    pub note_tint: Option<Val<String>>,
-    /// Quiet words at the end of the note's line.
-    pub note_end: Option<Val<Option<String>>>,
-    pub columns: Option<(Val<i64>, Val<i64>)>,
-    pub status: Val<String>,
-    pub status_tint: Val<String>,
-    pub said: Option<Val<String>>,
-    pub tap: Option<M>,
-    pub menu: Vec<MenuItem<M>>,
-}
-
-/// A row toward a goal: `title`, and `status` in a badge of `tint` at its end.
-pub fn meter_row<M>(title: impl Into<Val<String>>, status: impl Into<Val<String>>, tint: impl Into<Val<String>>) -> MeterRow<M> {
-    MeterRow {
-        title: title.into(),
-        mark: None,
-        faded: None,
-        fraction: None,
-        meter_tint: None,
-        note: None,
-        note_tint: None,
-        note_end: None,
-        columns: None,
-        status: status.into(),
-        status_tint: tint.into(),
-        said: None,
-        tap: None,
-        menu: vec![],
-    }
-}
-
-impl<M> MeterRow<M> {
-    /// A mark before the title, while `glyph` is one: the glyph in the
-    /// chart palette's colour of `slot` (none of its: the quiet colour),
-    /// on a wash of it (ArkUI's `Tile`).
-    pub fn mark(mut self, glyph: impl Into<Val<Option<String>>>, slot: impl Into<Val<i64>>) -> Self {
-        self.mark = Some((glyph.into(), slot.into()));
-        self
-    }
-    /// Its title quiet while `b` holds (hidden, not gone).
-    pub fn faded(mut self, b: impl Into<Val<bool>>) -> Self {
-        self.faded = Some(b.into());
-        self
-    }
-    pub fn meter(mut self, fraction: impl Into<Val<Option<f64>>>, tint: impl Into<Val<String>>) -> Self {
-        self.fraction = Some(fraction.into());
-        self.meter_tint = Some(tint.into());
-        self
-    }
-    pub fn note(mut self, text: impl Into<Val<Option<String>>>, tint: impl Into<Val<String>>) -> Self {
-        self.note = Some(text.into());
-        self.note_tint = Some(tint.into());
-        self
-    }
-    pub fn note_end(mut self, text: impl Into<Val<Option<String>>>) -> Self {
-        self.note_end = Some(text.into());
-        self
-    }
-    /// Two figures in columns before the badge, on a regular width.
-    pub fn columns(mut self, first: impl Into<Val<i64>>, second: impl Into<Val<i64>>) -> Self {
-        self.columns = Some((first.into(), second.into()));
-        self
-    }
-    pub fn said(mut self, s: impl Into<Val<String>>) -> Self {
-        self.said = Some(s.into());
-        self
-    }
-    pub fn on_tap(mut self, m: M) -> Self {
-        self.tap = Some(m);
-        self
-    }
-    /// `title` in what holding the row offers, while `shown` holds;
-    /// destructive when `destructive`.
-    pub fn menu_if(
-        mut self,
-        title: impl Into<Val<String>>,
-        glyph: impl Into<Val<String>>,
-        tap: M,
-        destructive: bool,
-        shown: impl Into<Val<bool>>,
-    ) -> Self {
-        self.menu.push(MenuItem {
-            title: title.into(),
-            glyph: glyph.into(),
-            tap,
-            destructive: Val::Is(destructive),
-            shown: Some(shown.into()),
-            keys: None,
-        });
-        self
-    }
-}
-
-impl<M> From<MeterRow<M>> for View<M> {
-    fn from(r: MeterRow<M>) -> View<M> {
-        Part::MeterRow(Box::new(r)).into()
-    }
-}
-
 impl<M> From<Section<M>> for View<M> {
     fn from(s: Section<M>) -> View<M> {
         Part::Section(s).into()
@@ -1488,7 +1386,7 @@ macro_rules! keys_on {
 }
 keys_on!(Section);
 keys_on!(ListRow);
-keys_on!(MeterRow);
+keys_on!(Pressed);
 
 /// ArkUI's `ListRow`.
 #[derive(Clone, Debug)]
@@ -2335,6 +2233,7 @@ pub fn pressable<M>(label: impl Into<Val<String>>, tap: M, content: impl Into<Vi
     Pressed {
         press: Press::Give,
         label: label.into(),
+        said: None,
         tap,
         menu: vec![],
         content: content.into(),
@@ -2354,13 +2253,42 @@ pub fn press_row<M>(label: impl Into<Val<String>>, tap: M, content: impl Into<Vi
 pub struct Pressed<M> {
     pub press: Press,
     pub label: Val<String>,
+    pub said: Option<Val<String>>,
     pub tap: M,
     pub menu: Vec<MenuItem<M>>,
     pub content: View<M>,
 }
 
 impl<M> Pressed<M> {
+    /// What a screen reader says of it, in place of its label (which stays
+    /// its walk id's): a row's whole sentence.
+    pub fn said(mut self, words: impl Into<Val<String>>) -> Self {
+        self.said = Some(words.into());
+        self
+    }
+
     /// An entry of its menu (a long press, a right click).
+    /// A menu item offered only while `shown` holds, in the error's red
+    /// when `destructive`.
+    pub fn menu_if(
+        mut self,
+        title: impl Into<Val<String>>,
+        glyph: impl Into<Val<String>>,
+        tap: M,
+        destructive: bool,
+        shown: impl Into<Val<bool>>,
+    ) -> Self {
+        self.menu.push(MenuItem {
+            title: title.into(),
+            glyph: glyph.into(),
+            tap,
+            destructive: Val::Is(destructive),
+            shown: Some(shown.into()),
+            keys: None,
+        });
+        self
+    }
+
     pub fn menu(mut self, title: impl Into<Val<String>>, glyph: &'static str, tap: M) -> Self {
         self.menu.push(MenuItem {
             title: title.into(),
@@ -2379,6 +2307,7 @@ impl<M> From<Pressed<M>> for View<M> {
         Part::Press {
             press: p.press,
             label: p.label,
+            said: p.said,
             tap: p.tap,
             menu: p.menu,
             content: Box::new(p.content),
@@ -2699,41 +2628,6 @@ impl<M> Part<M> {
                 }
                 c("CardSection", None, args, vec![("", &*s.rows)])
             }
-            Part::MeterRow(r) => {
-                let mut args = vec![("status", G::Val(lit(&r.status))), ("statusTint", G::Val(lit(&r.status_tint)))];
-                if let Some((m, slot)) = &r.mark {
-                    args.push(("mark", G::Val(lit(m))));
-                    args.push(("markSlot", G::Val(lit(slot))));
-                }
-                if let Some(f) = &r.faded {
-                    args.push(("faded", G::Val(lit(f))));
-                }
-                if let (Some(f), Some(t)) = (&r.fraction, &r.meter_tint) {
-                    args.push(("fraction", G::Val(lit(f))));
-                    args.push(("meterTint", G::Val(lit(t))));
-                }
-                if let (Some(n), Some(t)) = (&r.note, &r.note_tint) {
-                    args.push(("note", G::Val(lit(n))));
-                    args.push(("noteTint", G::Val(lit(t))));
-                }
-                if let Some(e) = &r.note_end {
-                    args.push(("noteEnd", G::Val(lit(e))));
-                }
-                if let Some((a, b)) = &r.columns {
-                    args.push(("first", G::Val(lit(a))));
-                    args.push(("second", G::Val(lit(b))));
-                }
-                if let Some(s) = &r.said {
-                    args.push(("said", G::Val(lit(s))));
-                }
-                if !r.menu.is_empty() {
-                    args.push(("menu", menu_items(&r.menu)));
-                }
-                if let Some(t) = &r.tap {
-                    args.push(("onTap", G::Act(t)));
-                }
-                c("MeterRow", Some(G::Val(lit(&r.title))), args, vec![])
-            }
             Part::Row(r) => {
                 let mut args = vec![];
                 if let Some(s) = &r.subtitle {
@@ -2949,6 +2843,8 @@ impl<M> Part<M> {
                 vec![],
             ),
             Part::Spinner => c("Spinner", None, vec![], vec![]),
+            Part::Adaptive { regular, compact } => c("Adaptive", None, vec![], vec![("", &**regular), ("compact", &**compact)]),
+            Part::Mark { glyph, slot } => c("MarkTile", None, vec![("glyph", G::Val(lit(glyph))), ("slot", G::Val(lit(slot)))], vec![]),
             Part::CodeImage { size, dark } => c("CodeImage", Some(G::Val(lit(size))), vec![("dark", G::Val(lit(dark)))], vec![]),
             Part::Photo { url, label, zoom } => c(
                 "Photo",
@@ -2959,6 +2855,7 @@ impl<M> Part<M> {
             Part::Press {
                 press,
                 label,
+                said,
                 tap,
                 menu,
                 content,
@@ -2970,6 +2867,9 @@ impl<M> Part<M> {
                         case: press.case(),
                     },
                 )];
+                if let Some(s) = said {
+                    args.push(("said", G::Val(lit(s))));
+                }
                 if !menu.is_empty() {
                     args.push(("menu", menu_items(menu)));
                 }
@@ -3392,25 +3292,6 @@ impl<M: 'static> Part<M> {
                 menu: map_menu(s.menu, f),
                 rows: b(s.rows),
             }),
-            Part::MeterRow(r) => {
-                let r = *r;
-                Part::MeterRow(Box::new(MeterRow {
-                    title: r.title,
-                    mark: r.mark,
-                    faded: r.faded,
-                    fraction: r.fraction,
-                    meter_tint: r.meter_tint,
-                    note: r.note,
-                    note_tint: r.note_tint,
-                    note_end: r.note_end,
-                    columns: r.columns,
-                    status: r.status,
-                    status_tint: r.status_tint,
-                    said: r.said,
-                    tap: r.tap.map(|m| f(m)),
-                    menu: map_menu(r.menu, f),
-                }))
-            }
             Part::Row(r) => {
                 let r = *r;
                 Part::Row(Box::new(ListRow {
@@ -3568,17 +3449,24 @@ impl<M: 'static> Part<M> {
                 submit: f(submit),
             },
             Part::Spinner => Part::Spinner,
+            Part::Adaptive { regular, compact } => Part::Adaptive {
+                regular: b(regular),
+                compact: b(compact),
+            },
+            Part::Mark { glyph, slot } => Part::Mark { glyph, slot },
             Part::CodeImage { size, dark } => Part::CodeImage { size, dark },
             Part::Photo { url, label, zoom } => Part::Photo { url, label, zoom },
             Part::Press {
                 press,
                 label,
+                said,
                 tap,
                 menu,
                 content,
             } => Part::Press {
                 press,
                 label,
+                said,
                 tap: f(tap),
                 menu: map_menu(menu, f),
                 content: b(content),

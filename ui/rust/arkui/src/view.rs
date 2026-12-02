@@ -13,8 +13,8 @@ use crate::text::{self, text};
 use crate::text_input::text_input;
 use ark_app::shell::compact_tag;
 use ark_app::view::{
-    ActionButton, ActionItem, ColumnAlign, ColumnWidth, Input, ListRow, MeterRow, Part, Picture, Placement, Section, TableCell, TableColumn,
-    TableRow, Val, View,
+    ActionButton, ActionItem, ColumnAlign, ColumnWidth, Input, ListRow, Part, Picture, Placement, Section, TableCell, TableColumn, TableRow, Val,
+    View,
 };
 use iced::widget::{button, checkbox, column, container, row, rule, scrollable, stack, tooltip, Column, Space};
 use iced::{Alignment, Length, Padding};
@@ -27,6 +27,12 @@ use crate::{context_menu, glyphs, icon, layer, parts, sidebar, style};
 pub use iced::Element;
 
 mod ark_button;
+thread_local! {
+    /// Whether the window being drawn is a regular width (`Part::Adaptive`):
+    /// said by `shell` from its frame before it draws what it hosts.
+    static WIDE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
 pub mod cursor;
 mod layout;
 mod overlay;
@@ -185,7 +191,6 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             .into(),
         Part::Section(s) => section(s),
         Part::Row(r) => list_row(*r),
-        Part::MeterRow(r) => meter_row(*r),
         Part::NameField {
             label,
             value,
@@ -298,6 +303,22 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             busy,
             tap,
         } => ark_button(title.get(), glyph.map(|g| g.get()), look, wide, enabled.get(), busy.get(), tap),
+        Part::Adaptive { regular, compact } => match WIDE.with(|w| w.get()) {
+            true => column(nodes(*regular)).into(),
+            false => column(nodes(*compact)).into(),
+        },
+        // Its glyph on its chart colour's tile (the accent's with no slot).
+        Part::Mark { glyph, slot } => {
+            let slot = slot.get();
+            parts::tile(
+                shape(&glyph.get()),
+                move |t| match usize::try_from(slot) {
+                    Ok(i) => crate::theme::chart(t, i),
+                    Err(_) => crate::theme::of(t).primary.base.color,
+                },
+                crate::layout_tokens::TILE_SIDE,
+            )
+        }
         Part::Form { content } => column(nodes(*content)).spacing(crate::layout_tokens::SPACE_M).into(),
         // A still glyph: a spinner would want a clock of its own.
         Part::Spinner => icon::plain(shape("refresh-cw"), true).into(),
@@ -328,6 +349,7 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
             tap,
             menu,
             content,
+            ..
         } => {
             let face: Element<'static, M> = column(nodes(*content)).into();
             let mut keyed = Keyed::Away;
@@ -547,6 +569,7 @@ struct Ctx<'a, 'h, M> {
 /// window's width and which pane has the keys (`crate::shell`); each
 /// hosted screen is what `hosts` draws for its name.
 pub fn shell<'a, M: Clone + 'static>(view: View<M>, frame: Frame, hosts: &mut dyn FnMut(&'static str) -> Element<'a, M>) -> Element<'a, M> {
+    WIDE.with(|w| w.set(frame.width >= crate::layout_tokens::COMPACT_WIDTH));
     let mut ctx = Ctx {
         frame,
         back: None,
@@ -1314,69 +1337,6 @@ fn menu_of<M: Clone + 'static>(menu: Vec<ark_app::view::MenuItem<M>>) -> Vec<con
             message: m.tap,
         })
         .collect()
-}
-
-/// ArkUI's `MeterRow`: the mark and the title over the slim bar and its
-/// words; the columns; the status badge at its end.
-fn meter_row<M: Clone + 'static>(r: MeterRow<M>) -> Element<'static, M> {
-    let faded = r.faded.as_ref().is_some_and(|f| f.get());
-    let mut name = row![].spacing(8).align_y(Alignment::Center);
-    if let Some(g) = r.mark.as_ref().and_then(|(m, _)| m.get()) {
-        let glyph = shape(&g);
-        name = name.push(parts::tile(glyph, |t| crate::theme::of(t).primary.base.color, 20.0));
-    }
-    name = name.push(text(r.title.get()).size(14).style(move |t| text::Style {
-        color: faded.then(|| style::dim(t).color.unwrap_or_default()),
-        ..Default::default()
-    }));
-    let mut words = column![name].spacing(4).width(Length::Fill);
-    if let (Some(f), Some(t)) = (r.fraction.as_ref().and_then(|f| f.get()), r.meter_tint.as_ref()) {
-        words = words.push(crate::figures::goal_bar(f as f32, parts::Tint::named(&t.get())));
-    }
-    let note = r.note.as_ref().and_then(|n| n.get());
-    let end = r.note_end.as_ref().and_then(|n| n.get());
-    if note.is_some() || end.is_some() {
-        let tint = parts::Tint::named(&r.note_tint.as_ref().map(|t| t.get()).unwrap_or_default());
-        let mut line = row![].spacing(8);
-        if let Some(n) = note {
-            line = line.push(text(n).size(11).style(move |t| text::Style {
-                color: Some(tint.color(t)),
-                ..Default::default()
-            }));
-        }
-        line = line.push(Space::new().width(Length::Fill));
-        if let Some(e) = end {
-            line = line.push(text(e).size(11).style(style::dim));
-        }
-        words = words.push(line);
-    }
-    let mut line = row![words].spacing(COLUMN_GAP).align_y(Alignment::Center);
-    if let Some((a, b)) = &r.columns {
-        line = line
-            .push(container(amount(a.get(), 14, false)).width(METER_COLUMN).align_right(METER_COLUMN))
-            .push(container(amount(b.get(), 14, true)).width(METER_COLUMN).align_right(METER_COLUMN));
-    }
-    let badge = crate::figures::status_badge(r.status.get(), parts::Tint::named(&r.status_tint.get()));
-    // In its column beside the figures; alone, as wide as its figure.
-    line = line.push(match r.columns.is_some() {
-        true => container(badge).width(METER_COLUMN).align_right(METER_COLUMN),
-        false => container(badge),
-    });
-    let keyed = cursor::row_bound(&r.title.get(), r.tap.as_ref(), cursor::bound(&r.menu));
-    let b = button(lit_row(line, keyed == Keyed::Here))
-        .width(Length::Fill)
-        .padding([2, 0])
-        // A row with nothing to do on a tap is no disabled control:
-        // its words keep their colour (Insights' groups).
-        .style(|t, s| {
-            let s = match s {
-                iced::widget::button::Status::Disabled => iced::widget::button::Status::Active,
-                s => s,
-            };
-            style::bare(t, s)
-        })
-        .on_press_maybe(r.tap);
-    row_menu(b, r.title.get(), menu_of(r.menu), keyed)
 }
 
 fn list_row<M: Clone + 'static>(r: ListRow<M>) -> Element<'static, M> {
