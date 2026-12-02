@@ -118,7 +118,7 @@ impl<M: Clone, T: Clone> Context<M, T> {
         picker.origin = self
             .menu
             .as_ref()
-            .map(|m| m.submenu_origin(picker.rows(), picker.width, picker::MAX_HEIGHT, window));
+            .map(|m| m.submenu_origin(picker.rows(), picker.width, picker::max_height(), window));
         picker.keys = !std::mem::take(&mut self.showing);
         self.picker = Some(picker);
     }

@@ -15,7 +15,7 @@
 //!   [`Routed`] action for the pane that has the keys.
 use iced::keyboard::{key::Named, Key, Modifiers};
 
-use crate::layout_tokens::{COMPACT_WIDTH, EXPANDED_WIDTH};
+use crate::layout_tokens::{compact_width, expanded_width};
 use crate::scroll::Place;
 use crate::vim::{self, Action, Motion};
 use crate::which::Which;
@@ -35,9 +35,9 @@ pub enum SizeClass {
 impl SizeClass {
     /// The class of a window `width` logical pixels wide.
     pub fn of(width: f32) -> SizeClass {
-        if width < COMPACT_WIDTH {
+        if width < compact_width() {
             SizeClass::Compact
-        } else if width < EXPANDED_WIDTH {
+        } else if width < expanded_width() {
             SizeClass::Medium
         } else {
             SizeClass::Expanded

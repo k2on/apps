@@ -73,7 +73,9 @@ pub(super) fn layout<M: Clone + 'static>(l: Layout<M>, axis: Option<Axis>) -> Op
         Prim::Scroll { axis: along, content } => match along {
             Axis::Horizontal => scrollable(row(held(*content, Axis::Horizontal)))
                 // Its bar under what it holds, never over a tile's caption.
-                .direction(scrollable::Direction::Horizontal(scrollable::Scrollbar::new().spacing(tokens::SPACE_XS)))
+                .direction(scrollable::Direction::Horizontal(
+                    scrollable::Scrollbar::new().spacing(tokens::space_xs()),
+                ))
                 .width(Length::Fill)
                 .into(),
             _ => scrollable(column(held(*content, Axis::Vertical))).height(Length::Fill).into(),
@@ -140,7 +142,7 @@ pub(super) fn layout<M: Clone + 'static>(l: Layout<M>, axis: Option<Axis>) -> Op
         }
         Prim::Swatch { seed } => {
             let f = FRAME.with(|c| c.get()).unwrap_or(Frame {
-                side: tokens::ART_SHELF,
+                side: tokens::art_shelf(),
                 radius: 0.0,
             });
             crate::art::square(&seed.get(), f.side, f.radius)
@@ -217,7 +219,7 @@ fn modified<M: 'static>(mut el: Element<'static, M>, mods: &[Modifier]) -> Eleme
                 let ink = colour(Ink::Tint(t.clone()));
                 container(el)
                     .style(move |th: &Theme| container::Style {
-                        background: Some(Background::Color(ink(th).scale_alpha(tokens::WASH_OPACITY))),
+                        background: Some(Background::Color(ink(th).scale_alpha(tokens::wash_opacity()))),
                         border: Border {
                             radius: radius.into(),
                             ..Border::default()
@@ -238,7 +240,7 @@ fn modified<M: 'static>(mut el: Element<'static, M>, mods: &[Modifier]) -> Eleme
             Modifier::Side(m) => container(el).width(measure(*m)).height(measure(*m)).clip(true).into(),
             // iced has no aspect-ratio layout: a square of what it is given
             // is a shelf's (a grid's columns are that wide).
-            Modifier::Square => container(el).width(tokens::ART_SHELF).height(tokens::ART_SHELF).clip(true).into(),
+            Modifier::Square => container(el).width(tokens::art_shelf()).height(tokens::art_shelf()).clip(true).into(),
             // A row lays out what fills after what shrinks to its own.
             Modifier::Grow => container(el).width(Length::Fill).clip(true).into(),
         };
@@ -250,29 +252,29 @@ fn modified<M: 'static>(mut el: Element<'static, M>, mods: &[Modifier]) -> Eleme
 /// A step of `[layout]`, as the phones take it.
 fn step(s: Step) -> f32 {
     match s {
-        Step::Xs => tokens::SPACE_XS,
-        Step::S => tokens::SPACE_S,
-        Step::M => tokens::SPACE_M,
-        Step::L => tokens::SPACE_L,
-        Step::Xl => tokens::SPACE_XL,
-        Step::Xxl => tokens::SPACE_XXL,
-        Step::Page => tokens::PAGE_MARGIN,
-        Step::Section => tokens::SECTION_GAP,
+        Step::Xs => tokens::space_xs(),
+        Step::S => tokens::space_s(),
+        Step::M => tokens::space_m(),
+        Step::L => tokens::space_l(),
+        Step::Xl => tokens::space_xl(),
+        Step::Xxl => tokens::space_xxl(),
+        Step::Page => tokens::page_margin(),
+        Step::Section => tokens::section_gap(),
     }
 }
 
 /// The desktop's size for words in `s` (`[layout]`'s `type-*`).
 fn size(s: TextStyle) -> f32 {
     match s {
-        TextStyle::LargeTitle => tokens::TYPE_LARGE_TITLE,
-        TextStyle::Title => tokens::TYPE_TITLE,
-        TextStyle::Headline => tokens::TYPE_HEADLINE,
-        TextStyle::Body => tokens::TYPE_BODY,
-        TextStyle::Subheadline => tokens::TYPE_SUBHEADLINE,
-        TextStyle::Footnote => tokens::TYPE_FOOTNOTE,
-        TextStyle::Caption => tokens::TYPE_CAPTION,
-        TextStyle::Figure => tokens::TYPE_FIGURE,
-        TextStyle::Mono | TextStyle::MonoBold => tokens::TYPE_MONO,
+        TextStyle::LargeTitle => tokens::type_large_title(),
+        TextStyle::Title => tokens::type_title(),
+        TextStyle::Headline => tokens::type_headline(),
+        TextStyle::Body => tokens::type_body(),
+        TextStyle::Subheadline => tokens::type_subheadline(),
+        TextStyle::Footnote => tokens::type_footnote(),
+        TextStyle::Caption => tokens::type_caption(),
+        TextStyle::Figure => tokens::type_figure(),
+        TextStyle::Mono | TextStyle::MonoBold => tokens::type_mono(),
     }
 }
 
@@ -280,7 +282,7 @@ fn size(s: TextStyle) -> f32 {
 /// `style::card` is (ui/docs/parts.md: a pointer's measures).
 fn corner(c: Corner) -> f32 {
     match c {
-        Corner::Card | Corner::Small => tokens::CORNER,
+        Corner::Card | Corner::Small => tokens::corner(),
         // Round: as round as anything iced rounds gets.
         Corner::Circle => 1.0e4,
     }
@@ -331,7 +333,7 @@ fn colour(i: Ink) -> impl Fn(&Theme) -> Color + Copy + 'static {
     move |th: &Theme| {
         let p = of(th);
         match (kind, t) {
-            (1, _) => p.background.base.text.scale_alpha(crate::style::DIM),
+            (1, _) => p.background.base.text.scale_alpha(crate::style::dim_alpha()),
             (2, _) => p.primary.base.color,
             (5, _) => crate::tokens::light::ON_PAPER,
             (3, t) => t.color(th),
@@ -344,15 +346,15 @@ fn colour(i: Ink) -> impl Fn(&Theme) -> Color + Copy + 'static {
 /// A `[layout]` measure (`art-*`).
 fn measure(m: Measure) -> f32 {
     match m {
-        Measure::ArtRow => tokens::ART_ROW,
-        Measure::ArtShelf => tokens::ART_SHELF,
-        Measure::ArtHeader => tokens::ART_HEADER,
-        Measure::Actions => tokens::ACTIONS_WIDTH,
-        Measure::Tile => tokens::TILE_SIDE,
-        Measure::AmountColumn => tokens::AMOUNT_COLUMN_WIDTH,
-        Measure::Sparkline => tokens::SPARKLINE_WIDTH,
-        Measure::Code => tokens::CODE_SIDE,
-        Measure::Progress => tokens::PROGRESS_WIDTH,
+        Measure::ArtRow => tokens::art_row(),
+        Measure::ArtShelf => tokens::art_shelf(),
+        Measure::ArtHeader => tokens::art_header(),
+        Measure::Actions => tokens::actions_width(),
+        Measure::Tile => tokens::tile_side(),
+        Measure::AmountColumn => tokens::amount_column_width(),
+        Measure::Sparkline => tokens::sparkline_width(),
+        Measure::Code => tokens::code_side(),
+        Measure::Progress => tokens::progress_width(),
     }
 }
 
@@ -375,7 +377,7 @@ thread_local! {
 fn framed(mods: &[Modifier]) -> Option<Frame> {
     let side = mods.iter().find_map(|m| match m {
         Modifier::Side(m) => Some(measure(*m)),
-        Modifier::Square => Some(tokens::ART_SHELF),
+        Modifier::Square => Some(tokens::art_shelf()),
         _ => None,
     })?;
     let radius = mods

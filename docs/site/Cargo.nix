@@ -1139,6 +1139,7 @@ rec {
         features = {
           "app" = [ "dep:ark-app" ];
           "clipboard" = [ "host" "dep:ark-clipboard" ];
+          "dynamic-theme" = [ "dep:serde" "dep:serde_json" "ark-app?/dynamic-theme" ];
           "host" = [ "app" "dep:ark" "dep:ark-peer" "dep:ark-auth" "dep:ark-secure-store" "dep:arkui-shots" "dep:serde_json" ];
           "media-player" = [ "host" "dep:ark-media-player" ];
           "scanner" = [ "host" "dep:ark-scanner" ];
@@ -1238,6 +1239,7 @@ rec {
         features = {
           "csr" = [ "leptos/csr" ];
           "default" = [ "csr" ];
+          "dynamic-theme" = [ "ark-app/dynamic-theme" "dep:serde_json" ];
           "hydrate" = [ "leptos/hydrate" ];
           "ssr" = [ "leptos/ssr" ];
         };

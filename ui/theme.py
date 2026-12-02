@@ -821,23 +821,57 @@ def swift_motion(t):
     return "\n".join(out) + "\n"
 
 
+def rust_tokens(kind, title, fields, docs, derived=()):
+    """One section of the theme as Rust: a struct of its values, the theme's
+    own (`DEFAULT`), and an accessor each. With arkui's `dynamic-theme`
+    feature off (an app whose theme is static) an accessor reads the constant
+    and is folded in where it is read: no lookup, and none of the dynamic
+    theme's code is built. On, it reads the current theme (`crate::dynamic`):
+    an atomic load and a field."""
+    sname = kind.capitalize()
+    raw = lambda n: "r#" + n if n in ("move", "type", "match", "loop", "ref", "box", "use", "static") else n
+    fields = [(raw(n), ty, v, doc) for n, ty, v, doc in fields]
+    out = [f"//! {HEADER}", "//!", f"//! {title}", "//!",
+           "//! Each value is an accessor: the constant here (`DEFAULT`), folded in",
+           "//! where it is read, unless the app took the dynamic theme (arkui's",
+           "//! `dynamic-theme` feature), when it is the current theme's.", "",
+           f"/// Every value of the section, as a theme gives them.",
+           "#[derive(Clone, Copy, Debug, PartialEq)]",
+           '#[cfg_attr(feature = "dynamic-theme", derive(serde::Serialize, serde::Deserialize))]',
+           f"pub struct {sname} {{"]
+    for name, ty, v, doc in fields:
+        out.append(f"    /// {doc}")
+        if name in derived:
+            out.append('    #[cfg_attr(feature = "dynamic-theme", serde(default))]')
+        out.append(f"    pub {name}: {ty},")
+    out.append("}")
+    out.append("")
+    out.append("/// The theme's own (ui/theme.toml).")
+    out.append(f"pub const DEFAULT: {sname} = {sname} {{")
+    for name, ty, v, doc in fields:
+        out.append(f"    {name}: {v},")
+    out.append("};")
+    out += ["", '#[cfg(not(feature = "dynamic-theme"))]', "#[inline(always)]", f"fn now() -> &'static {sname} {{", "    &DEFAULT", "}", "",
+            '#[cfg(feature = "dynamic-theme")]', "#[inline(always)]", f"fn now() -> &'static {sname} {{", f"    &crate::dynamic::current().{kind}", "}"]
+    for name, ty, v, doc in fields:
+        out += ["", f"/// {doc}", "#[inline(always)]", f"pub fn {name}() -> {ty} {{", f"    now().{name}", "}"]
+    return "\n".join(out) + "\n"
+
+
 def rust_motion(t):
     m = motion_values(t)
-    out = [f"//! {HEADER}", "//!", "//! How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md).", ""]
+    fields = []
     for k, doc in MOTION.items():
         v = m[k]
-        out.append(f"/// {doc}")
         if isinstance(v, int) and not isinstance(v, bool):
-            out.append(f"pub const {screaming(k)}: u64 = {v};")
+            fields.append((k.replace("-", "_"), "u64", str(v), doc))
         else:
-            out.append(f"pub const {screaming(k)}: f32 = {float(v)!r};")
-    out.append("/// A move's response, Apple's period of the spring: 2π/√stiffness, in seconds.")
-    out.append(f"pub const RESPONSE: f32 = {round(response(m['stiffness']), 6)!r};")
-    out.append("/// A fade's response.")
-    out.append(f"pub const FADE_RESPONSE: f32 = {round(response(m['fade-stiffness']), 6)!r};")
-    out.append("/// A band's response as it springs back.")
-    out.append(f"pub const BAND_RESPONSE: f32 = {round(response(m['band-stiffness']), 6)!r};")
-    return "\n".join(out) + "\n"
+            fields.append((k.replace("-", "_"), "f32", repr(float(v)), doc))
+    fields.append(("response", "f32", repr(round(response(m["stiffness"]), 6)), "A move's response, Apple's period of the spring: 2π/√stiffness, in seconds."))
+    fields.append(("fade_response", "f32", repr(round(response(m["fade-stiffness"]), 6)), "A fade's response."))
+    fields.append(("band_response", "f32", repr(round(response(m["band-stiffness"]), 6)), "A band's response as it springs back."))
+    return rust_tokens("motion", "How everything moves (ui/theme.toml `[motion]`, ui/docs/motion.md).", fields, None,
+                       derived=("response", "fade_response", "band_response"))
 
 
 def layout_values(t):
@@ -870,11 +904,18 @@ def swift_layout(t):
 
 def rust_layout(t):
     m = layout_values(t)
-    out = [f"//! {HEADER}", "//!", "//! How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md).", ""]
-    for k, doc in LAYOUT.items():
-        out.append(f"/// {doc}")
-        out.append(f"pub const {screaming(k)}: f32 = {float(m[k])!r};")
-    return "\n".join(out) + "\n"
+    fields = [(k.replace("-", "_"), "f32", repr(float(m[k])), doc) for k, doc in LAYOUT.items()]
+    return rust_tokens("layout", "How a window is laid out (ui/theme.toml `[layout]`, ui/docs/design.md).", fields, None)
+
+
+def theme_json(t):
+    """The theme's own as the JSON a dynamic theme is set from
+    (`ark_app::theme::set`, ui/docs/theme.md): each section's values by their
+    Rust names. A theme of an app's own starts from this."""
+    m, lay = motion_values(t), layout_values(t)
+    return json.dumps({"layout": {k.replace("-", "_"): float(lay[k]) for k in LAYOUT},
+                       "motion": {k.replace("-", "_"): m[k] if isinstance(m[k], int) and not isinstance(m[k], bool) else float(m[k]) for k in MOTION}},
+                      indent=2)
 
 
 # What each of the Time 2's 64 colours (two bits a channel) looks like on
@@ -1209,10 +1250,12 @@ def main():
             write(root)
         case ["contrast"]:
             check_contrast()
+        case ["json"]:
+            print(theme_json(load()))
         case ["files"]:
             print("\n".join(files(load())))
         case _:
-            sys.exit(__doc__ or "theme.py write [ROOT] | contrast | files")
+            sys.exit(__doc__ or "theme.py write [ROOT] | contrast | json | files")
 
 
 if __name__ == "__main__":

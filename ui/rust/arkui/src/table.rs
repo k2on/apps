@@ -115,7 +115,7 @@ fn in_column<'a, M: 'a>(line: Line<'a>, width: Length) -> Element<'a, M> {
 pub fn section<'a, M: 'a>(label: String, indent: f32) -> Element<'a, M> {
     container(
         text(label)
-            .size(crate::layout_tokens::TYPE_FOOTNOTE)
+            .size(crate::layout_tokens::type_footnote())
             .wrapping(text::Wrapping::None)
             .style(style::accent),
     )
@@ -131,7 +131,10 @@ pub fn section<'a, M: 'a>(label: String, indent: f32) -> Element<'a, M> {
 
 /// The empty [`GUTTER`], as tall as the glyph that would be in it.
 pub fn gutter<'a, M: 'a>() -> Element<'a, M> {
-    container(text("")).width(Length::Fixed(GUTTER)).height(Length::Fixed(icon::SIZE)).into()
+    container(text(""))
+        .width(Length::Fixed(GUTTER))
+        .height(Length::Fixed(icon::size()))
+        .into()
 }
 
 /// A whole row: `line` in a full-width container painted by

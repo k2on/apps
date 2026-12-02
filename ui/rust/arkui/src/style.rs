@@ -22,7 +22,9 @@ use crate::theme::of;
 
 /// How much of the text colour secondary text is: the least that still reads
 /// at 4.5:1 on either page (ui/README.md), 0.6 being a shade under it on white.
-pub const DIM: f32 = crate::layout_tokens::QUIET_OPACITY;
+pub fn dim_alpha() -> f32 {
+    crate::layout_tokens::quiet_opacity()
+}
 
 /// Secondary text: a clock, a count, a hint.
 ///
@@ -30,7 +32,7 @@ pub const DIM: f32 = crate::layout_tokens::QUIET_OPACITY;
 /// chosen against iced's background rather than the app's.
 pub fn dim(theme: &Theme) -> text::Style {
     text::Style {
-        color: Some(of(theme).background.base.text.scale_alpha(DIM)),
+        color: Some(of(theme).background.base.text.scale_alpha(dim_alpha())),
         ..Default::default()
     }
 }
@@ -72,14 +74,14 @@ pub fn seek(theme: &Theme, status: slider::Status) -> slider::Style {
             backgrounds: (lit.into(), palette.background.strong.color.into()),
             width: 4.0,
             border: Border {
-                radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
+                radius: crate::layout_tokens::hairline_corner().into(),
                 width: 0.0,
                 color: Color::TRANSPARENT,
             },
         },
         handle: slider::Handle {
             shape: slider::HandleShape::Circle {
-                radius: crate::layout_tokens::HANDLE_RADIUS,
+                radius: crate::layout_tokens::handle_radius(),
             },
             background: lit.into(),
             border_color: Color::TRANSPARENT,
@@ -97,7 +99,7 @@ pub fn seek(theme: &Theme, status: slider::Status) -> slider::Style {
 /// Pointing at it changes nothing about its colour; what a pointer does to
 /// a control is [`crate::button`]'s underline or [`quiet`]'s faint tint.
 /// Pressed, the moment the button goes down and not when it comes up, the
-/// faint ground of a pressed control is behind it ([`PRESS_ALPHA`]).
+/// faint ground of a pressed control is behind it ([`press_alpha()`]).
 pub fn action(theme: &Theme, status: button::Status) -> button::Style {
     let palette = of(theme);
     let text_color = match status {
@@ -108,7 +110,7 @@ pub fn action(theme: &Theme, status: button::Status) -> button::Style {
         background: pressed(theme, status),
         text_color,
         border: Border {
-            radius: FOCUS_RADIUS.into(),
+            radius: focus_radius().into(),
             ..Border::default()
         },
         ..button::Style::default()
@@ -129,20 +131,20 @@ pub fn destructive(theme: &Theme, status: button::Status) -> button::Style {
 }
 
 /// The ground behind a button held down: the text colour at
-/// [`PRESS_ALPHA`], from the moment it goes down — what a press does is
+/// [`press_alpha()`], from the moment it goes down — what a press does is
 /// seen while the hand is still on it, not only once it lets go.
 fn pressed(theme: &Theme, status: button::Status) -> Option<Background> {
-    matches!(status, button::Status::Pressed).then(|| Background::Color(of(theme).background.base.text.scale_alpha(PRESS_ALPHA)))
+    matches!(status, button::Status::Pressed).then(|| Background::Color(of(theme).background.base.text.scale_alpha(press_alpha())))
 }
 
 /// A button that reads as a label until it is pointed at: an icon, a word,
 /// the account at the end of a top bar. No border, and pointed at, only the
-/// faintest tint behind it ([`HOVER_ALPHA`]), and held down, twice that
-/// ([`PRESS_ALPHA`]); its text keeps its colour.
+/// faintest tint behind it ([`hover_alpha()`]), and held down, twice that
+/// ([`press_alpha()`]); its text keeps its colour.
 pub fn quiet(theme: &Theme, status: button::Status) -> button::Style {
     let palette = of(theme);
     let background = match status {
-        button::Status::Hovered => Some(Background::Color(palette.background.base.text.scale_alpha(HOVER_ALPHA))),
+        button::Status::Hovered => Some(Background::Color(palette.background.base.text.scale_alpha(hover_alpha()))),
         button::Status::Pressed => pressed(theme, status),
         button::Status::Active | button::Status::Disabled => None,
     };
@@ -154,7 +156,7 @@ pub fn quiet(theme: &Theme, status: button::Status) -> button::Style {
         background,
         text_color,
         border: Border {
-            radius: FOCUS_RADIUS.into(),
+            radius: focus_radius().into(),
             ..Border::default()
         },
         ..button::Style::default()
@@ -165,7 +167,7 @@ pub fn quiet(theme: &Theme, status: button::Status) -> button::Style {
 /// page's colour whatever the pointer does. A link's or a name's, whose
 /// pointer is the underline [`crate::button::underlined`] draws. Held
 /// down, it has a pressed control's faint ground behind it, as every
-/// button does ([`PRESS_ALPHA`]).
+/// button does ([`press_alpha()`]).
 pub fn bare(theme: &Theme, status: button::Status) -> button::Style {
     let palette = of(theme);
     button::Style {
@@ -175,7 +177,7 @@ pub fn bare(theme: &Theme, status: button::Status) -> button::Style {
             _ => palette.background.base.text,
         },
         border: Border {
-            radius: FOCUS_RADIUS.into(),
+            radius: focus_radius().into(),
             ..Border::default()
         },
         ..button::Style::default()
@@ -185,15 +187,21 @@ pub fn bare(theme: &Theme, status: button::Status) -> button::Style {
 /// How much of the text colour a control pointed at is tinted with: enough
 /// to say "this one", not so much that the pointer passing over a page
 /// lights it up as it goes.
-pub const HOVER_ALPHA: f32 = crate::layout_tokens::HOVER_OPACITY;
+pub fn hover_alpha() -> f32 {
+    crate::layout_tokens::hover_opacity()
+}
 
 /// How much of it a control held down is tinted with: twice the pointer's,
 /// so going down is seen as a change even under the pointer, and still
 /// only a wash.
-pub const PRESS_ALPHA: f32 = crate::layout_tokens::PRESS_OPACITY;
+pub fn press_alpha() -> f32 {
+    crate::layout_tokens::press_opacity()
+}
 
 /// How round the focus's ground is ([`focus`]).
-pub const FOCUS_RADIUS: f32 = crate::layout_tokens::CONTROL_CORNER;
+pub fn focus_radius() -> f32 {
+    crate::layout_tokens::control_corner()
+}
 
 /// The ground behind what has the focus: the cursor's row, entry or cell.
 /// A low wash of the text colour, rounded, rather than the accent: the
@@ -217,7 +225,7 @@ pub fn bars(theme: &Theme, status: scrollable::Status) -> scrollable::Style {
     let rail = |hovered: bool| scrollable::Rail {
         background: Some(Background::Color(palette.background.weak.color)),
         border: Border {
-            radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
+            radius: crate::layout_tokens::hairline_corner().into(),
             ..Border::default()
         },
         scroller: scrollable::Scroller {
@@ -227,7 +235,7 @@ pub fn bars(theme: &Theme, status: scrollable::Status) -> scrollable::Style {
                 palette.background.strongest.color
             }),
             border: Border {
-                radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
+                radius: crate::layout_tokens::hairline_corner().into(),
                 ..Border::default()
             },
         },
@@ -375,7 +383,7 @@ pub fn row(theme: &Theme, on_cursor: bool, focused: bool, _odd: bool) -> contain
     container::Style {
         background: on_cursor.then(|| Background::Color(focus(theme, focused))),
         border: Border {
-            radius: FOCUS_RADIUS.into(),
+            radius: focus_radius().into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -393,7 +401,7 @@ pub fn striped(theme: &Theme, on_cursor: bool, focused: bool, odd: bool) -> cont
     container::Style {
         background: ground,
         border: Border {
-            radius: crate::layout_tokens::INSET_CORNER.into(),
+            radius: crate::layout_tokens::inset_corner().into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -415,13 +423,13 @@ pub fn entry_text(theme: &Theme, _lit: bool) -> Color {
 
 /// Text on a row that may be under the cursor: the same whether it is or
 /// not, the cursor being a wash under it ([`row`]). `accent` is the accent
-/// colour (the one playing, a ticked name) and `dim` is the text at [`DIM`].
+/// colour (the one playing, a ticked name) and `dim` is the text at [`dim_alpha()`].
 pub fn on_row(theme: &Theme, _on_cursor: bool, accent: bool, dim: bool) -> Color {
     let palette = of(theme);
     if accent {
         palette.primary.base.color
     } else if dim {
-        palette.background.base.text.scale_alpha(DIM)
+        palette.background.base.text.scale_alpha(dim_alpha())
     } else {
         palette.background.base.text
     }
@@ -440,7 +448,7 @@ pub fn pill(tint: Tint) -> impl Fn(&Theme) -> container::Style {
                 _ => c,
             }),
             border: Border {
-                radius: crate::layout_tokens::PANEL_CORNER.into(),
+                radius: crate::layout_tokens::panel_corner().into(),
                 ..Border::default()
             },
             ..container::Style::default()
@@ -455,7 +463,7 @@ pub fn card(theme: &Theme) -> container::Style {
         background: Some(Background::Color(surface_color(theme))),
         text_color: Some(of(theme).background.base.text),
         border: Border {
-            radius: crate::layout_tokens::CORNER.into(),
+            radius: crate::layout_tokens::corner().into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -467,7 +475,7 @@ pub fn card(theme: &Theme) -> container::Style {
 pub fn overlay(theme: &Theme) -> container::Style {
     container::Style {
         border: Border {
-            radius: crate::layout_tokens::CARD_CORNER.into(),
+            radius: crate::layout_tokens::card_corner().into(),
             ..Border::default()
         },
         ..card(theme)
@@ -480,7 +488,7 @@ pub fn capsule_group(theme: &Theme) -> container::Style {
     container::Style {
         background: Some(Background::Color(surface_color(theme))),
         border: Border {
-            radius: crate::layout_tokens::CARD_CORNER.into(),
+            radius: crate::layout_tokens::card_corner().into(),
             width: 1.0,
             color: edge_color(theme),
         },
@@ -494,7 +502,7 @@ pub fn capsule(theme: &Theme, status: button::Status, on: bool) -> button::Style
     let p = of(theme);
     let background = match (on, status) {
         (true, _) => Some(Background::Color(p.primary.base.color.scale_alpha(0.14))),
-        (false, button::Status::Hovered) => Some(Background::Color(p.background.base.text.scale_alpha(HOVER_ALPHA))),
+        (false, button::Status::Hovered) => Some(Background::Color(p.background.base.text.scale_alpha(hover_alpha()))),
         (false, button::Status::Pressed) => pressed(theme, status),
         _ => None,
     };
@@ -502,7 +510,7 @@ pub fn capsule(theme: &Theme, status: button::Status, on: bool) -> button::Style
         background,
         text_color: p.background.base.text,
         border: Border {
-            radius: crate::layout_tokens::LARGE_CORNER.into(),
+            radius: crate::layout_tokens::large_corner().into(),
             ..Border::default()
         },
         ..button::Style::default()
@@ -521,8 +529,8 @@ pub fn wide(prominent: bool) -> impl Fn(&Theme, button::Status) -> button::Style
             false => (surface_color(theme), p.primary.base.color),
         };
         let over = match status {
-            button::Status::Hovered => HOVER_ALPHA,
-            button::Status::Pressed => PRESS_ALPHA,
+            button::Status::Hovered => hover_alpha(),
+            button::Status::Pressed => press_alpha(),
             _ => 0.0,
         };
         let ground = mix(ground, p.background.base.text, over);
@@ -573,7 +581,7 @@ pub fn field(theme: &Theme, status: text_input::Status) -> text_input::Style {
     text_input::Style {
         background: Background::Color(p.background.base.color),
         border: Border {
-            radius: crate::layout_tokens::INSET_CORNER.into(),
+            radius: crate::layout_tokens::inset_corner().into(),
             width: 1.0,
             color: edge,
         },
@@ -599,7 +607,7 @@ pub fn progress(tint: Tint) -> impl Fn(&Theme) -> progress_bar::Style {
         background: Background::Color(of(theme).background.base.text.scale_alpha(0.1)),
         bar: Background::Color(tint.color(theme)),
         border: Border {
-            radius: crate::layout_tokens::HAIRLINE_CORNER.into(),
+            radius: crate::layout_tokens::hairline_corner().into(),
             ..Border::default()
         },
     }

@@ -1261,7 +1261,7 @@ rec {
         ];
         features = {
         };
-        resolvedDefaultFeatures = [ "push" ];
+        resolvedDefaultFeatures = [ "dynamic-theme" "push" ];
       };
       "ark-auth" = rec {
         crateName = "ark-auth";
@@ -2369,6 +2369,12 @@ rec {
             target = { target, features }: ("linux" == target."os" or null);
           }
           {
+            name = "serde";
+            packageId = "serde";
+            optional = true;
+            features = [ "derive" ];
+          }
+          {
             name = "serde_json";
             packageId = "serde_json";
             optional = true;
@@ -2403,11 +2409,12 @@ rec {
         features = {
           "app" = [ "dep:ark-app" ];
           "clipboard" = [ "host" "dep:ark-clipboard" ];
+          "dynamic-theme" = [ "dep:serde" "dep:serde_json" "ark-app?/dynamic-theme" ];
           "host" = [ "app" "dep:ark" "dep:ark-peer" "dep:ark-auth" "dep:ark-secure-store" "dep:arkui-shots" "dep:serde_json" ];
           "media-player" = [ "host" "dep:ark-media-player" ];
           "scanner" = [ "host" "dep:ark-scanner" ];
         };
-        resolvedDefaultFeatures = [ "app" "clipboard" "host" "media-player" "scanner" ];
+        resolvedDefaultFeatures = [ "app" "clipboard" "dynamic-theme" "host" "media-player" "scanner" ];
       };
       "arkui-glyphs" = rec {
         crateName = "arkui-glyphs";
@@ -2582,6 +2589,12 @@ rec {
             usesDefaultFeatures = false;
           }
           {
+            name = "serde_json";
+            packageId = "serde_json";
+            optional = true;
+            features = [ "raw_value" ];
+          }
+          {
             name = "wasm-bindgen";
             packageId = "wasm-bindgen";
           }
@@ -2599,10 +2612,11 @@ rec {
         features = {
           "csr" = [ "leptos/csr" ];
           "default" = [ "csr" ];
+          "dynamic-theme" = [ "ark-app/dynamic-theme" "dep:serde_json" ];
           "hydrate" = [ "leptos/hydrate" ];
           "ssr" = [ "leptos/ssr" ];
         };
-        resolvedDefaultFeatures = [ "csr" "default" "hydrate" "ssr" ];
+        resolvedDefaultFeatures = [ "csr" "default" "dynamic-theme" "hydrate" "ssr" ];
       };
       "arrayref" = rec {
         crateName = "arrayref";

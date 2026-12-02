@@ -174,8 +174,15 @@ rec {
   desktopCrates = a: lib.unique ([ a.crate (lib.replaceStrings [ "_" ] [ "-" ] (lib.head (lib.splitString "::" a.ffi.domain))) ]
     ++ lib.optional (a.ffi ? demo) a.ffi.demo
     ++ [ "ark" "ark-peer" ]);
-  # arkui's features for the desktop's devices (module.toml's `[desktop]`).
-  desktopFeatures = a: [ "host" ] ++ map (m: m.toml.desktop.feature) (lib.filter (m: (m.toml.desktop or { }) ? feature) (modulesOf a));
+  # Whether the app takes a dynamic theme: its crate turns on ark-app's
+  # `dynamic-theme` (ui/prebuild.py's `dynamic_theme`, ui/docs/theme.md).
+  # Each toolkit's dynamic theme is then built into it, and otherwise none.
+  dynamicTheme = a:
+    let d = ((builtins.fromTOML (builtins.readFile (self + "/${a.dir}/Cargo.toml"))).dependencies or { })."ark-app" or { }; in
+    a ? crate && builtins.isAttrs d && lib.elem "dynamic-theme" (d.features or [ ]);
+  # arkui's features for the desktop's devices (module.toml's `[desktop]`),
+  # and its dynamic theme for an app that takes it.
+  desktopFeatures = a: [ "host" ] ++ lib.optional (dynamicTheme a) "dynamic-theme" ++ map (m: m.toml.desktop.feature) (lib.filter (m: (m.toml.desktop or { }) ? feature) (modulesOf a));
   # Whether the app's pages are written ahead (`[web] modes` has `ssg`):
   # its page's crate is its export too, built natively.
   webStatic = a: lib.elem "ssg" ((a.web or { }).modes or [ "spa" ]);
@@ -205,11 +212,11 @@ rec {
       dependencies = map (c: { name = c; packageId = c; } // lib.optionalAttrs (c == "ark-peer" || (c == a.crate && webStatic a) || bare a c) { usesDefaultFeatures = false; }) (webCrates a)
         ++ map (m: { name = m; packageId = m; features = [ "web" ]; target = wasm; }) (webModules a)
         ++ (if webStatic a then [
-          { name = "arkui-web"; packageId = "arkui-web"; usesDefaultFeatures = false; features = [ "hydrate" ]; target = wasm; }
+          { name = "arkui-web"; packageId = "arkui-web"; usesDefaultFeatures = false; features = [ "hydrate" ] ++ lib.optional (dynamicTheme a) "dynamic-theme"; target = wasm; }
           { name = "arkui-web"; packageId = "arkui-web"; usesDefaultFeatures = false; features = [ "ssr" ]; target = native; }
           { name = a.crate; packageId = a.crate; target = native; }
         ] else [
-          { name = "arkui-web"; packageId = "arkui-web"; usesDefaultFeatures = false; }
+          ({ name = "arkui-web"; packageId = "arkui-web"; usesDefaultFeatures = false; } // lib.optionalAttrs (dynamicTheme a) { features = [ "dynamic-theme" ]; })
         ]);
       features = if webStatic a then { } else { default = [ "csr" ]; csr = [ "arkui-web/csr" ]; };
     };

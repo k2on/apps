@@ -33,7 +33,9 @@ use crate::{glyphs, icon, theme};
 
 /// How far sideways, in pixels of the fingers' travel, a pull goes before
 /// letting go would move.
-pub const FAR: f32 = crate::layout_tokens::SWIPE_FAR;
+pub fn far() -> f32 {
+    crate::layout_tokens::swipe_far()
+}
 
 /// How long the wheel is still before the fingers count as lifted, where
 /// the system never says.
@@ -43,16 +45,22 @@ pub const LET_GO: Duration = Duration::from_millis(150);
 /// than the last one coasting.
 pub const QUIET: Duration = Duration::from_millis(300);
 
-/// What the pull springs back on: the shared move ([`crate::motion::SMOOTH`]),
+/// What the pull springs back on: the shared move ([`crate::motion::smooth()`]),
 /// critically damped, from where it was drawn when the fingers lifted.
-pub const BACK: Spring = crate::motion::SMOOTH;
+pub fn back() -> Spring {
+    crate::motion::smooth()
+}
 
 /// The furthest the pull is drawn, however far the fingers go: the rubber
 /// band's length, which the arrow slides in by half of.
-pub const STRETCH: f32 = crate::layout_tokens::SWIPE_STRETCH;
+pub fn stretch() -> f32 {
+    crate::layout_tokens::swipe_stretch()
+}
 
 /// A line of a wheel that turns in lines, in pixels, as a browser counts it.
-const LINE: f32 = crate::layout_tokens::SWIPE_LINE;
+fn line() -> f32 {
+    crate::layout_tokens::swipe_line()
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 enum State {
@@ -82,9 +90,9 @@ pub struct Swipe {
 }
 
 /// Pulled `x`, drawn: as far as the fingers at first, and ever less for
-/// each pixel more, never past [`STRETCH`] — a rubber band.
+/// each pixel more, never past [`stretch()`] — a rubber band.
 pub fn band(x: f32) -> f32 {
-    x.signum() * STRETCH * (1.0 - (-x.abs() / STRETCH).exp())
+    x.signum() * stretch() * (1.0 - (-x.abs() / stretch()).exp())
 }
 
 impl Swipe {
@@ -92,7 +100,7 @@ impl Swipe {
     pub fn feed(&mut self, delta: ScrollDelta, now: Instant) {
         let (dx, dy) = match delta {
             ScrollDelta::Pixels { x, y } => (x, y),
-            ScrollDelta::Lines { x, y } => (x * LINE, y * LINE),
+            ScrollDelta::Lines { x, y } => (x * line(), y * line()),
         };
         // Moved nowhere: the fingers lifted. It is not motion, so it neither
         // starts a gesture nor keeps a coast going.
@@ -130,7 +138,7 @@ impl Swipe {
                 self.lifted = false;
                 self.state = Settling {
                     x,
-                    back: Slide::new(band(x), 0.0, now, BACK.or_instant()),
+                    back: Slide::new(band(x), 0.0, now, back().or_instant()),
                 };
                 (self.armed_at(x)).then_some(Self::way(x))
             }
@@ -166,7 +174,7 @@ impl Swipe {
     }
 
     fn armed_at(&self, x: f32) -> bool {
-        x.abs() >= FAR && x.abs() >= 2.0 * self.y && self.open(x)
+        x.abs() >= far() && x.abs() >= 2.0 * self.y && self.open(x)
     }
 
     /// Whether a gesture is under way, and so frames are wanted.
@@ -188,7 +196,9 @@ impl Swipe {
     /// and whether letting go now would go: `None` while there is no pull.
     pub fn arrow(&self) -> Option<(isize, f32, bool)> {
         match self.state {
-            Pulling { x } if x.abs() >= 2.0 * self.y && x != 0.0 && self.open(x) => Some((Self::way(x), (x.abs() / FAR).min(1.0), self.armed_at(x))),
+            Pulling { x } if x.abs() >= 2.0 * self.y && x != 0.0 && self.open(x) => {
+                Some((Self::way(x), (x.abs() / far()).min(1.0), self.armed_at(x)))
+            }
             _ => None,
         }
     }

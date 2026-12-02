@@ -30,6 +30,7 @@ ark-auth = { path = "../../../rust/ark-auth", default-features = false, optional
 ark-secure-store = { path = "../../../modules/ark-secure-store", features = ["desktop"], optional = true }
 arkui-shots = { path = "../shots", optional = true }
 serde_json = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
 # The desktop's devices of an app's modules (`host::devices`), each a
 # feature an app's generated entry point turns on when its crate depends
 # on the module (module.toml's `[desktop]`).
@@ -74,6 +75,10 @@ wayland-client = { version = "0.31", features = ["system"] }
 wayland-protocols = { version = "0.32", features = ["client", "unstable"] }
 
 [features]
+# `dynamic-theme`: the theme read at run time, and swappable (`dynamic`):
+# for an app that wants it. Off, every token is a constant folded in where
+# it is read, and none of this is built.
+dynamic-theme = ["dep:serde", "dep:serde_json", "ark-app?/dynamic-theme"]
 # `view`: a screen laid out once in Rust (ark-app's `#[view]`), drawn by iced.
 app = ["dep:ark-app"]
 # `host`: an Ark app hosted in its window (`ark_app::window::Windowed`), on

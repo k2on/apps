@@ -39,22 +39,36 @@ use crate::theme::of;
 use crate::{dialog, glyphs, icon};
 
 /// How wide it is: `max-w-lg`, 32 rem.
-pub const WIDTH: f32 = crate::layout_tokens::COMMAND_WIDTH;
+pub fn width() -> f32 {
+    crate::layout_tokens::command_width()
+}
 
 /// The tallest its list gets before it scrolls: `max-h-[300px]`.
-pub const LIST_HEIGHT: f32 = crate::layout_tokens::COMMAND_LIST_HEIGHT;
+pub fn list_max_height() -> f32 {
+    crate::layout_tokens::command_list_height()
+}
 
 /// The box's line, a group's heading, a row, and the room around a group:
 /// `h-12`, the heading's `py-1.5` over `text-xs`, the row's `py-1.5` over
 /// `text-sm`, and the group's `p-1`.
-pub const INPUT: f32 = crate::layout_tokens::COMMAND_INPUT_HEIGHT;
-pub const HEADING: f32 = crate::layout_tokens::COMMAND_HEADING_HEIGHT;
-pub const ROW: f32 = crate::layout_tokens::COMMAND_ROW_HEIGHT;
-pub const GROUP_PAD: f32 = crate::layout_tokens::SPACE_XS;
+pub fn input_height() -> f32 {
+    crate::layout_tokens::command_input_height()
+}
+pub fn heading() -> f32 {
+    crate::layout_tokens::command_heading_height()
+}
+pub fn row_height() -> f32 {
+    crate::layout_tokens::command_row_height()
+}
+pub fn group_pad() -> f32 {
+    crate::layout_tokens::space_xs()
+}
 
 /// What the list says when nothing is found, and how tall it is: `py-6`.
 pub const EMPTY: &str = "No results found.";
-pub const EMPTY_HEIGHT: f32 = crate::layout_tokens::COMMAND_EMPTY_HEIGHT;
+pub fn empty_height() -> f32 {
+    crate::layout_tokens::command_empty_height()
+}
 
 /// One thing it found: a glyph, what it is called, a quieter word beside it
 /// (who made it, what kind it is), and the message choosing it sends.
@@ -180,25 +194,25 @@ pub fn rows<M>(groups: &[Group<M>]) -> usize {
 fn place<M>(groups: &[Group<M>], at: usize) -> (f32, f32) {
     let (mut y, mut i, mut found) = (0.0, 0, 0.0);
     for g in groups.iter().filter(|g| !g.items.is_empty()) {
-        y += GROUP_PAD + HEADING;
+        y += group_pad() + heading();
         for _ in &g.items {
             if i == at {
                 found = y;
             }
-            y += ROW;
+            y += row_height();
             i += 1;
         }
-        y += GROUP_PAD;
+        y += group_pad();
     }
     (found, y)
 }
 
-/// How tall the list is drawn: all of it, up to [`LIST_HEIGHT`].
+/// How tall the list is drawn: all of it, up to [`list_max_height()`].
 pub fn list_height<M>(groups: &[Group<M>]) -> f32 {
     if rows(groups) == 0 {
-        return EMPTY_HEIGHT;
+        return empty_height();
     }
-    place(groups, 0).1.min(LIST_HEIGHT)
+    place(groups, 0).1.min(list_max_height())
 }
 
 impl Command {
@@ -272,8 +286,8 @@ impl Command {
         let view = list_height(groups);
         let y = if top < self.scrolled {
             top
-        } else if top + ROW > self.scrolled + view {
-            top + ROW - view
+        } else if top + row_height() > self.scrolled + view {
+            top + row_height() - view
         } else {
             return Task::none();
         };
@@ -301,7 +315,7 @@ pub struct Messages<'a, M> {
 /// The box, `open` of the way in: `placeholder` in it while nothing is
 /// typed, and `groups` under it, the row the keys are on lit.
 pub fn view<'a, M: Clone + 'a>(command: &Command, placeholder: &str, groups: Vec<Group<M>>, messages: Messages<'a, M>, open: f32) -> Element<'a, M> {
-    dialog::present(panel(command, placeholder, groups, messages, WIDTH), open)
+    dialog::present(panel(command, placeholder, groups, messages, width()), open)
 }
 
 /// The box alone, `width` wide, for an app to stand where it wants: a
@@ -318,7 +332,7 @@ pub fn panel<'a, M: Clone + 'a>(
     let mut input = text_input(placeholder, &command.query)
         .id(messages.input)
         .on_input(messages.typed)
-        .size(crate::layout_tokens::TYPE_ROW)
+        .size(crate::layout_tokens::type_row())
         .padding(Padding::ZERO)
         .style(|theme, status| {
             let palette = of(theme);
@@ -334,13 +348,13 @@ pub fn panel<'a, M: Clone + 'a>(
         input = input.on_submit(m);
     }
     let search = row![
-        icon::tinted(glyphs::SEARCH, crate::layout_tokens::ROW_GLYPH_SIZE, |p| p.background.strong.text),
+        icon::tinted(glyphs::SEARCH, crate::layout_tokens::row_glyph_size(), |p| p.background.strong.text),
         input
     ]
-    .spacing(crate::layout_tokens::POINTER_SPACE_M)
+    .spacing(crate::layout_tokens::pointer_space_m())
     .align_y(Alignment::Center)
-    .padding([0.0, crate::layout_tokens::SPACE_M])
-    .height(Length::Fixed(INPUT));
+    .padding([0.0, crate::layout_tokens::space_m()])
+    .height(Length::Fixed(input_height()));
     let list = found(command, groups, messages.at, messages.scrolled, messages.list);
     let panel = container(column![search, rule::horizontal(1).style(crate::style::edge), list])
         .width(Length::Fixed(width))
@@ -369,42 +383,44 @@ fn found<'a, M: Clone + 'a>(
 ) -> Element<'a, M> {
     let height = list_height(&groups);
     if rows(&groups) == 0 {
-        container(text(EMPTY).size(crate::layout_tokens::TYPE_BODY))
+        container(text(EMPTY).size(crate::layout_tokens::type_body()))
             .center_x(Length::Fill)
-            .center_y(Length::Fixed(EMPTY_HEIGHT))
+            .center_y(Length::Fixed(empty_height()))
             .into()
     } else {
         let mut list = Column::new();
         let mut i = 0;
         for g in groups.into_iter().filter(|g| !g.items.is_empty()) {
-            let mut group = column![container(text(g.heading).size(crate::layout_tokens::TYPE_CAPTION).style(|t| text::Style {
-                color: Some(of(t).background.strong.text),
-                ..Default::default()
-            }))
-            .padding([0.0, crate::layout_tokens::SPACE_S])
-            .center_y(Length::Fixed(HEADING))]
-            .padding(GROUP_PAD);
+            let mut group = column![
+                container(text(g.heading).size(crate::layout_tokens::type_caption()).style(|t| text::Style {
+                    color: Some(of(t).background.strong.text),
+                    ..Default::default()
+                }))
+                .padding([0.0, crate::layout_tokens::space_s()])
+                .center_y(Length::Fixed(heading()))
+            ]
+            .padding(group_pad());
             for item in g.items {
                 let lit = i == command.at;
-                let mut line = row![icon::line(item.glyph, false), text(item.label).size(crate::layout_tokens::TYPE_ROW)]
-                    .spacing(crate::layout_tokens::SPACE_S)
+                let mut line = row![icon::line(item.glyph, false), text(item.label).size(crate::layout_tokens::type_row())]
+                    .spacing(crate::layout_tokens::space_s())
                     .align_y(Alignment::Center);
                 if let Some(d) = item.detail {
                     line = line
                         .push(Space::new().width(Length::Fill))
-                        .push(text(d).size(crate::layout_tokens::TYPE_FOOTNOTE).style(|t| text::Style {
+                        .push(text(d).size(crate::layout_tokens::type_footnote()).style(|t| text::Style {
                             color: Some(of(t).background.strong.text),
                             ..Default::default()
                         }));
                 }
                 let drawn = container(line)
-                    .padding([0.0, crate::layout_tokens::SPACE_S])
-                    .center_y(Length::Fixed(ROW))
+                    .padding([0.0, crate::layout_tokens::space_s()])
+                    .center_y(Length::Fixed(row_height()))
                     .width(Length::Fill)
                     .style(move |t| container::Style {
                         background: lit.then(|| Background::Color(crate::style::focus(t, true))),
                         border: Border {
-                            radius: crate::style::FOCUS_RADIUS.into(),
+                            radius: crate::style::focus_radius().into(),
                             ..Border::default()
                         },
                         ..container::Style::default()

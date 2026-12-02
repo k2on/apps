@@ -3,7 +3,7 @@
 //! form. A menu or a picker is about a thing on the page and opens at it;
 //! this is about the page, so it takes the middle.
 //!
-//! **It moves on a spring** ([`SPRING`]): it fades in and grows from 95% of
+//! **It moves on a spring** ([`spring()`]): it fades in and grows from 95% of
 //! its size, as shadcn/ui's does, the page dimming a little ahead of it,
 //! and back the same way when it closes — from wherever it had got to, so
 //! closed as it opens it turns back without a jump ([`crate::motion`]).
@@ -24,25 +24,35 @@ use iced::{Alignment, Background, Border, Element, Length, Vector};
 use crate::motion::{self, Shown, Spring};
 use crate::theme::of;
 
-/// What it opens and closes on: the shared move ([`motion::SMOOTH`]),
+/// What it opens and closes on: the shared move ([`motion::smooth()`]),
 /// critically damped, so it lands without a bounce — it was asked for, not
 /// thrown.
-pub const SPRING: Spring = motion::SMOOTH;
+pub fn spring() -> Spring {
+    motion::smooth()
+}
 
 /// How far open it is when the page under it is all the way dimmed: the
 /// dimming leads, as shadcn/ui's overlay's 150 ms does its dialog's 200.
-pub const DIM_LEAD: f32 = crate::motion_tokens::DIM_LEAD;
+pub fn dim_lead() -> f32 {
+    crate::motion_tokens::dim_lead()
+}
 
 /// How small it starts and ends: `zoom-in-95`, `zoom-out-95`.
-pub const FROM: f32 = crate::motion_tokens::ENTER_SCALE;
+pub fn from() -> f32 {
+    crate::motion_tokens::enter_scale()
+}
 
 /// Its padding and its corner.
-const PADDING: f32 = crate::layout_tokens::DIALOG_PADDING;
-const RADIUS: f32 = crate::layout_tokens::DIALOG_CORNER;
+fn padding() -> f32 {
+    crate::layout_tokens::dialog_padding()
+}
+fn radius() -> f32 {
+    crate::layout_tokens::dialog_corner()
+}
 
 /// A dialog coming into view at `now`.
 pub fn shown(now: Instant) -> Shown {
-    Shown::new(SPRING, now)
+    Shown::new(spring(), now)
 }
 
 /// How far open it is at `now`, 0 to 1, on its spring.
@@ -51,10 +61,10 @@ pub fn open(shown: &Shown, now: Instant) -> f32 {
 }
 
 /// How far the page under something [`Shown`] is dimmed at `now`, 0 to 1:
-/// all the way once it is [`DIM_LEAD`] open. Worked out from how far open
+/// all the way once it is [`dim_lead()`] open. Worked out from how far open
 /// it is rather than on a spring of its own, so it turns back with it.
 pub fn dimmed(shown: &Shown, now: Instant) -> f32 {
-    (shown.at(now) / DIM_LEAD).min(1.0)
+    (shown.at(now) / dim_lead()).min(1.0)
 }
 
 /// The page under it, dimmed `dim` of the way: a click closes, the wheel
@@ -80,15 +90,15 @@ pub fn backdrop<'a, M: Clone + 'a>(close: M, swallow: M, dim: f32) -> Element<'a
 /// way grown to its size and faded in.
 pub fn view<'a, M: Clone + 'a>(title: String, close: Element<'a, M>, body: Element<'a, M>, width: f32, height: f32, open: f32) -> Element<'a, M> {
     let head = row![
-        text(title).size(crate::layout_tokens::TYPE_SHEET_TITLE).font(crate::hero::BOLD),
+        text(title).size(crate::layout_tokens::type_sheet_title()).font(crate::hero::BOLD),
         Space::new().width(Length::Fill),
         close
     ]
     .align_y(Alignment::Center);
-    let panel = container(column![head, body].spacing(crate::layout_tokens::POINTER_SPACE_L))
+    let panel = container(column![head, body].spacing(crate::layout_tokens::pointer_space_l()))
         .width(Length::Fixed(width))
         .max_height(height)
-        .padding(PADDING)
+        .padding(padding())
         .style(style);
     present(panel, open)
 }
@@ -101,7 +111,7 @@ pub fn style(theme: &iced::Theme) -> container::Style {
         border: Border {
             color: palette.background.strong.color,
             width: 1.0,
-            radius: RADIUS.into(),
+            radius: radius().into(),
         },
         ..container::Style::default()
     }
@@ -123,10 +133,10 @@ pub fn present<'a, M: 'a>(panel: impl Into<Element<'a, M>>, open: f32) -> Elemen
     // With less motion it only fades: at its size from the start.
     let scale = match motion::reduced() {
         true => 1.0,
-        false => FROM + (1.0 - FROM) * open,
+        false => from() + (1.0 - from()) * open,
     };
     let drawn: Element<'a, M> = if open < 1.0 {
-        motion::transformed(panel, Vector::ZERO, scale, 1.0 - open, RADIUS)
+        motion::transformed(panel, Vector::ZERO, scale, 1.0 - open, radius())
     } else {
         panel
     };

@@ -5,7 +5,7 @@
 //! is never drawn through it, and there is no hard line where it stops.
 //!
 //! **At rest there is nothing.** The ground comes in with the scroll: none
-//! at the top of the list, all of it [`FADE`] down, so a page that has not
+//! at the top of the list, all of it [`fade()`] down, so a page that has not
 //! been scrolled looks exactly as it does without this, and one scrolled a
 //! little has only a breath of it.
 //!
@@ -26,12 +26,14 @@ use iced::{Background, Color, Element, Event, Gradient, Length, Radians, Rectang
 
 /// How far below the band the ground thins to nothing, and how far a list
 /// scrolls before the ground is all there.
-pub const FADE: f32 = crate::layout_tokens::EDGE_FADE;
+pub fn fade() -> f32 {
+    crate::layout_tokens::edge_fade()
+}
 
 /// `content`, the content of a scrollable whose top is at the window's
 /// top, drawn with the scroll edge once it is scrolled: `ground` (the
 /// colour of what it is on) solid over the top `band` — where the face
-/// floats — then thinning over [`FADE`] below it.
+/// floats — then thinning over [`fade()`] below it.
 pub fn faded<'a, M: 'a>(content: impl Into<Element<'a, M>>, band: f32, ground: fn(&Theme) -> Color) -> Element<'a, M> {
     Element::new(Faded {
         content: content.into(),
@@ -40,10 +42,10 @@ pub fn faded<'a, M: 'a>(content: impl Into<Element<'a, M>>, band: f32, ground: f
     })
 }
 
-/// The ground's alpha `scrolled` down: none at rest, all of it [`FADE`]
+/// The ground's alpha `scrolled` down: none at rest, all of it [`fade()`]
 /// down.
 pub fn strength(scrolled: f32) -> f32 {
-    (scrolled / FADE).clamp(0.0, 1.0)
+    (scrolled / fade()).clamp(0.0, 1.0)
 }
 
 struct Faded<'a, M> {
@@ -120,7 +122,7 @@ impl<M> Widget<M, Theme, iced::Renderer> for Faded<'_, M> {
             return;
         }
         let ground = (self.ground)(theme).scale_alpha(alpha);
-        let tall = self.band + FADE;
+        let tall = self.band + fade();
         let bounds = Rectangle { height: tall, ..*viewport };
         // Top to bottom: the ground over the band, then nothing at its foot.
         let gradient = Linear::new(Radians(std::f32::consts::PI))

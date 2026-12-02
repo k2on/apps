@@ -287,6 +287,8 @@ where
     crate::theme::install(W::PALETTE);
     crate::glyphs::set_app(W::MARK);
     crate::motion::reduced();
+    #[cfg(feature = "dynamic-theme")]
+    ark_app::theme::host(crate::dynamic::take);
     let program = iced::application(DesktopHost::<W>::boot, DesktopHost::<W>::update, DesktopHost::<W>::view)
         .subscription(DesktopHost::<W>::subscription)
         .title(|_: &DesktopHost<W>| W::NAME.to_string())
@@ -629,7 +631,7 @@ where
             let mut entries = crate::which::entries(&[crate::vim::GRAMMAR], &[crate::vim::GROUPS], prefix);
             entries.extend(self.bound_entries(prefix));
             if !entries.is_empty() {
-                layers = layers.push(crate::which::view(prefix, &entries, crate::toast::MARGIN));
+                layers = layers.push(crate::which::view(prefix, &entries, crate::toast::margin()));
             }
         }
         if let Some(c) = &self.command {
@@ -637,7 +639,7 @@ where
         }
         let pending = self.keyboard.keys.pending();
         if let Some(words) = crate::toast::says(&self.toast, &pending) {
-            layers = layers.push(crate::toast::view(words, crate::toast::MARGIN));
+            layers = layers.push(crate::toast::view(words, crate::toast::margin()));
         }
         crate::window::view(layers)
     }
@@ -663,7 +665,7 @@ where
             crate::view::element(screen)
         };
         let settings = app.settings(&seen, now);
-        let wide = self.width >= crate::layout_tokens::COMPACT_WIDTH;
+        let wide = self.width >= crate::layout_tokens::compact_width();
         // Narrow, Settings takes the window's place; wide, it is a sheet
         // over the page, as the browser's and the Mac's are.
         let base = match settings {
@@ -756,26 +758,26 @@ where
 
 /// Settings as a sheet over the page on a wide window, the browser's
 /// (arkui-web's `settings_window`) and the Mac's alike: its title, its
-/// panes under a hairline, Done filled at its foot, on the page's ground; `layout_tokens::SHEET_WIDTH`
-/// wide and `SHEET_HEIGHT` tall, in the middle of the window. Shown at
+/// panes under a hairline, Done filled at its foot, on the page's ground; `layout_tokens::sheet_width()`
+/// wide and `sheet_height()` tall, in the middle of the window. Shown at
 /// once, as the shell's sheets are (motion.md).
 fn settings_sheet<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<'a, M> {
-    use crate::layout_tokens::{SHEET_HEIGHT, SHEET_WIDTH, SPACE_M, SPACE_XL};
+    use crate::layout_tokens::{sheet_height, sheet_width, space_m, space_xl};
     // A dialog's title and its inset (`view`'s sheets').
-    let title = container(text("Settings").size(crate::layout_tokens::TYPE_SHEET_TITLE).font(crate::hero::BOLD)).padding(Padding {
-        top: SPACE_XL - 4.0,
-        right: SPACE_XL - 4.0,
-        bottom: SPACE_M,
-        left: SPACE_XL - 4.0,
+    let title = container(text("Settings").size(crate::layout_tokens::type_sheet_title()).font(crate::hero::BOLD)).padding(Padding {
+        top: space_xl() - 4.0,
+        right: space_xl() - 4.0,
+        bottom: space_m(),
+        left: space_xl() - 4.0,
     });
     let foot = row![
         Space::new().width(Length::Fill),
-        iced::widget::button(text("Done").size(crate::layout_tokens::TYPE_BODY).font(crate::hero::BOLD))
-            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::SPACE_M])
+        iced::widget::button(text("Done").size(crate::layout_tokens::type_body()).font(crate::hero::BOLD))
+            .padding([crate::layout_tokens::space_xs(), crate::layout_tokens::space_m()])
             .style(style::wide(true))
             .on_press(done)
     ]
-    .padding(SPACE_XL - 4.0);
+    .padding(space_xl() - 4.0);
     let panel = container(column![
         title,
         iced::widget::rule::horizontal(1).style(style::edge),
@@ -783,8 +785,8 @@ fn settings_sheet<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<
         iced::widget::rule::horizontal(1).style(style::edge),
         foot
     ])
-    .width(SHEET_WIDTH)
-    .height(SHEET_HEIGHT)
+    .width(sheet_width())
+    .height(sheet_height())
     // On the page's own ground, so its panes' cards stand off it as they
     // do on the page, with a dialog's edge and corners.
     .style(|t| iced::widget::container::Style {
@@ -798,15 +800,15 @@ fn settings_sheet<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<
 /// bar with its title and Done.
 fn settings_window<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element<'a, M> {
     let bar = row![
-        text("Settings").size(crate::layout_tokens::TYPE_HEADLINE).font(crate::hero::BOLD),
+        text("Settings").size(crate::layout_tokens::type_headline()).font(crate::hero::BOLD),
         Space::new().width(Length::Fill),
-        iced::widget::button(text("Done").size(crate::layout_tokens::TYPE_BODY))
-            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_M])
+        iced::widget::button(text("Done").size(crate::layout_tokens::type_body()))
+            .padding([crate::layout_tokens::space_xs(), crate::layout_tokens::pointer_space_m()])
             .style(style::quiet)
             .on_press(done)
     ]
     .align_y(Alignment::Center)
-    .padding([crate::layout_tokens::SPACE_S, crate::layout_tokens::SPACE_M]);
+    .padding([crate::layout_tokens::space_s(), crate::layout_tokens::space_m()]);
     column![
         bar,
         iced::widget::rule::horizontal(1).style(style::edge),
@@ -817,7 +819,7 @@ fn settings_window<'a, M: Clone + 'a>(panes: Element<'a, M>, done: M) -> Element
 
 /// A word where there is nothing to show yet, quiet and centred.
 fn quiet<'a, M: 'a>(words: &str) -> Element<'a, M> {
-    container(text(words.to_string()).size(crate::layout_tokens::TYPE_BODY).style(style::dim))
+    container(text(words.to_string()).size(crate::layout_tokens::type_body()).style(style::dim))
         .center(Length::Fill)
         .style(style::page)
         .into()

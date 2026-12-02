@@ -23,6 +23,11 @@ ark-kernel = { path = "../../../rust/kernel", default-features = false }
 # background sync (`background`). Off by default: no schema holds the push
 # table (`ark::auth`'s docs; docs/releasing.md says what turns it on again).
 push = []
+# A theme swapped while the app runs (`theme`, ui/docs/theme.md). Off, the
+# app's theme is static on every toolkit: its tokens constants, and nothing
+# of a dynamic theme built into it. ui/prebuild.py reads this feature off the
+# app's dependency on ark-app and builds each toolkit's dynamic theme.
+dynamic-theme = []
 
 [dev-dependencies]
 # The tests' store, a peer's.

@@ -99,15 +99,17 @@ pub fn tracking(size: f32) -> f32 {
 
 /// How big a page's title is: the month on money's budget, the source on
 /// harken's list.
-pub const TITLE: f32 = crate::layout_tokens::TYPE_LINE_TITLE;
+pub fn title_size() -> f32 {
+    crate::layout_tokens::type_line_title()
+}
 
-/// A page's title, the one both windows draw: bold, at [`TITLE`], closed
+/// A page's title, the one both windows draw: bold, at [`title_size()`], closed
 /// up as its size wants ([`tracking`]), in the text's colour, losing its
 /// end when it does not fit ([`Line::cut`] for another part).
 pub fn title<'a>(body: impl Into<String>) -> Line<'a> {
-    Line::new(body, TITLE, fit::Cut::End, |theme| crate::theme::of(theme).background.base.text)
+    Line::new(body, title_size(), fit::Cut::End, |theme| crate::theme::of(theme).background.base.text)
         .font(crate::hero::BOLD)
-        .tracking(tracking(TITLE))
+        .tracking(tracking(title_size()))
 }
 
 impl Line<'_> {
@@ -255,7 +257,7 @@ fn one_line<F>(content: &str, size: f32, font: F, height: f32) -> core_text::Tex
         content,
         bounds: Size::new(f32::INFINITY, height),
         size: Pixels(size),
-        line_height: crate::text::LINE_HEIGHT,
+        line_height: crate::text::line_height(),
         font,
         align_x: core_text::Alignment::Default,
         align_y: alignment::Vertical::Top,

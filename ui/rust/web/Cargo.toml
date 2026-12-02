@@ -22,6 +22,7 @@ arkui-glyphs = { path = "../glyphs" }
 # functions: the app's own server answers the forms.
 leptos = { version = "0.8", default-features = false }
 wasm-bindgen = "0.2.129"
+serde_json = { workspace = true, optional = true }
 web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlInputElement", "KeyboardEvent", "MouseEvent", "Event", "EventTarget", "DomRect", "Location", "UrlSearchParams", "MediaQueryList", "CssStyleDeclaration", "Node", "History", "FocusEvent", "PointerEvent", "ScrollIntoViewOptions", "ScrollLogicalPosition", "Navigator", "NodeList", "HtmlDocument", "Storage"] }
 
 # The page is an Ark app hosted whole (`host`): its replica, signed in and
@@ -40,3 +41,7 @@ default = ["csr"]
 csr = ["leptos/csr"]
 hydrate = ["leptos/hydrate"]
 ssr = ["leptos/ssr"]
+# The dynamic theme (`dynamic`, ui/docs/theme.md): a theme an app sets
+# written on the page's variables. ui/prebuild.py turns it on for an app
+# that takes ark-app's `dynamic-theme`; off, none of it is built.
+dynamic-theme = ["ark-app/dynamic-theme", "dep:serde_json"]

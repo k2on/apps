@@ -1,7 +1,7 @@
 //! Keeping a keyboard cursor on screen, as vim keeps its cursor line: the
 //! list does not move while the cursor stays in view, and when the cursor
 //! would leave it the list moves only as far as keeps it in, a margin of
-//! [`SCROLLOFF`] rows short of the edge (vim's `scrolloff`). `zz`, `zt` and
+//! [`scrolloff()`] rows short of the edge (vim's `scrolloff`). `zz`, `zt` and
 //! `zb` put the cursor's row in the middle, at the top or at the foot
 //! ([`Place`]).
 //!
@@ -15,14 +15,14 @@
 //! **A trackpad scrolls as Firefox scrolls it** ([`elastic`]). Let go
 //! while moving, a list coasts on and slows as a scroll does — its speed
 //! read from the fingers' last moves ([`crate::velocity`]), kept
-//! [`crate::motion_tokens::DECELERATION`] a millisecond, which is Gecko's
+//! [`crate::motion_tokens::deceleration()`] a millisecond, which is Gecko's
 //! desktop fling — and stops of itself; fingers landing on the trackpad
 //! (Wayland's hold gesture, [`crate::touchpad`]), any word from the wheel,
 //! a click or a key stop it at once. Pulled past its top or its foot it
 //! goes on with Gecko's resistance ([`band`]): each pixel more of pull is
 //! drawn less far than the last, so it is harder and harder to pull and
 //! never stops. It springs back when the fingers lift, on Firefox's
-//! overscroll spring ([`BACK`]), to the edge and no further; held still
+//! overscroll spring ([`back()`]), to the edge and no further; held still
 //! with the fingers down it stays where it is. A coast that reaches an end
 //! carries on into the band and springs back the same way. The coast
 //! scrolls the scrollable as more of the wheel would; the band is only
@@ -52,19 +52,21 @@ use crate::velocity::Velocity;
 use crate::vim::Grid;
 
 /// How many rows short of a scrollable's edge the cursor's row is kept.
-pub const SCROLLOFF: f32 = 2.0;
+pub fn scrolloff() -> f32 {
+    2.0
+}
 
 /// Where the cursor's row is to be in its scrollable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Place {
     /// Wherever it is, while it is in view: the list moves only when it
-    /// would leave, and only as far as keeps it [`SCROLLOFF`] rows in.
+    /// would leave, and only as far as keeps it [`scrolloff()`] rows in.
     Near,
     /// `zz`: in the middle.
     Middle,
-    /// `zt`: at the top, [`SCROLLOFF`] rows down.
+    /// `zt`: at the top, [`scrolloff()`] rows down.
     Top,
-    /// `zb`: at the foot, [`SCROLLOFF`] rows up.
+    /// `zb`: at the foot, [`scrolloff()`] rows up.
     Bottom,
 }
 
@@ -79,7 +81,7 @@ pub fn offset_for(row: usize, rows: usize, viewport: f32, content: f32, offset: 
     let top = row.min(rows - 1) as f32 * height;
     let bottom = top + height;
     // The margin, but never so much that a row cannot be kept inside it.
-    let margin = (SCROLLOFF * height).min(((viewport - height) / 2.0).max(0.0));
+    let margin = (scrolloff() * height).min(((viewport - height) / 2.0).max(0.0));
     let wanted = match place {
         Place::Near if top - margin < offset => top - margin,
         Place::Near if bottom + margin > offset + viewport => bottom + margin - viewport,
@@ -158,38 +160,50 @@ pub fn centred(at: usize, rows: usize, seen: f32) -> f32 {
 
 /// What a band past an end springs back on: Firefox's overscroll spring
 /// (Gecko's `apz.overscroll.spring_stiffness` 200 and `.damping` 1.1 on a
-/// unit mass, [`tokens::BAND_STIFFNESS`], [`tokens::BAND_DAMPING`]), a
+/// unit mass, [`tokens::band_stiffness()`], [`tokens::band_damping()`]), a
 /// touch over critically damped, so it comes to the edge without passing
 /// it.
-pub const BACK: Spring = Spring {
-    damping: tokens::BAND_DAMPING,
-    response: tokens::BAND_RESPONSE,
-};
+pub fn back() -> Spring {
+    Spring {
+        damping: tokens::band_damping(),
+        response: tokens::band_response(),
+    }
+}
 
-/// A coast slower than this, a second, has stopped ([`tokens::COAST_STOP`],
+/// A coast slower than this, a second, has stopped ([`tokens::coast_stop()`],
 /// Gecko's `apz.fling_stopped_threshold`).
-pub const STOP: f32 = tokens::COAST_STOP;
+pub fn stop() -> f32 {
+    tokens::coast_stop()
+}
 
 /// A release slower than this, a second, does not coast, and a band let go
-/// slower springs back from a standstill ([`tokens::COAST_MIN`], Gecko's
+/// slower springs back from a standstill ([`tokens::coast_min()`], Gecko's
 /// `apz.fling_min_velocity_threshold`).
-pub const START: f32 = tokens::COAST_MIN;
+pub fn start() -> f32 {
+    tokens::coast_min()
+}
 
 /// A lift seen only by its stillness, slower than this share of the
 /// gesture's fastest, ran down by itself first — a browser's own coast
 /// arriving as more of the wheel (Chrome on Windows or Wayland, Safari) —
-/// and coasts no further ([`tokens::COAST_SPENT`]).
-pub const SPENT: f32 = tokens::COAST_SPENT;
+/// and coasts no further ([`tokens::coast_spent()`]).
+pub fn spent() -> f32 {
+    tokens::coast_spent()
+}
 
 /// Where the system never says the fingers lifted (X11, a browser), a
-/// trackpad still this long has been let go ([`tokens::LIFT_MS`]).
-pub const LIFT: Duration = Duration::from_millis(tokens::LIFT_MS);
+/// trackpad still this long has been let go ([`tokens::lift_ms()`]).
+pub fn lift() -> Duration {
+    Duration::from_millis(tokens::lift_ms())
+}
 
-/// The same while it is pulled past an end ([`tokens::BAND_LIFT_MS`]):
+/// The same while it is pulled past an end ([`tokens::band_lift_ms()`]):
 /// longer, so a band held still under the fingers is not let go, at the
 /// cost of a band let go waiting this long to spring back. Where the
 /// system says when fingers lift (Wayland, macOS) neither is waited for.
-pub const BAND_LIFT: Duration = Duration::from_millis(tokens::BAND_LIFT_MS);
+pub fn band_lift() -> Duration {
+    Duration::from_millis(tokens::band_lift_ms())
+}
 
 /// The shortest the scrollbar's thumb is drawn while a band squeezes it:
 /// about as long as it is wide (iced's scrollbar is 10 px wide).
@@ -231,9 +245,9 @@ fn told() -> bool {
 
 /// How many pixels a band is drawn for each pixel of pull at the edge:
 /// Gecko's resistance, `1 / band-resistance` of each of its pixels, and
-/// `band-gain` of them in each of a trackpad's ([`tokens::BAND_GAIN`]).
+/// `band-gain` of them in each of a trackpad's ([`tokens::band_gain()`]).
 fn give_at_edge() -> f32 {
-    tokens::BAND_GAIN / tokens::BAND_RESISTANCE
+    tokens::band_gain() / tokens::band_resistance()
 }
 
 /// How far a band pulled `pull` pixels past an end from the edge, in a
@@ -252,7 +266,7 @@ pub fn band(pull: f32, view: f32) -> f32 {
 /// same way, or from the edge): where it is drawn now. Gecko's resistance
 /// integrated over the move rather than stepped, so a pull drawn in many
 /// small moves lands where one move would, and a move draws at most `most`
-/// more (Gecko holds each to 8 px, [`tokens::BAND_STEP`]).
+/// more (Gecko holds each to 8 px, [`tokens::band_step()`]).
 fn stretch(over: f32, pull: f32, view: f32, most: f32) -> f32 {
     if view <= 0.0 || pull == 0.0 {
         return over;
@@ -265,12 +279,12 @@ fn stretch(over: f32, pull: f32, view: f32, most: f32) -> f32 {
 }
 
 /// The speed a band springs back set off at, for a release or a coast at
-/// `speed`: [`tokens::BAND_THROW`] of it in Gecko's pixels
-/// ([`tokens::BAND_GAIN`] of a trackpad's), never faster than
-/// [`tokens::BAND_FLING_MAX`] (Gecko's `Axis::StartOverscrollAnimation`).
+/// `speed`: [`tokens::band_throw()`] of it in Gecko's pixels
+/// ([`tokens::band_gain()`] of a trackpad's), never faster than
+/// [`tokens::band_fling_max()`] (Gecko's `Axis::StartOverscrollAnimation`).
 fn thrown(speed: f32) -> f32 {
-    let most = tokens::BAND_FLING_MAX;
-    (speed * tokens::BAND_GAIN * tokens::BAND_THROW).clamp(-most, most)
+    let most = tokens::band_fling_max();
+    (speed * tokens::band_gain() * tokens::band_throw()).clamp(-most, most)
 }
 
 /// The scrollbar's thumb, as `(top, length)`, on a rail from `rail_top`
@@ -303,7 +317,7 @@ pub fn thumb(rail_top: f32, rail: f32, view: f32, content: f32, scrolled: f32, o
 /// trackpad as Firefox scrolls one: let go while moving, it coasts on and
 /// slows as a scroll does ([`motion::coast`], Gecko's desktop fling), and
 /// pulled past its top or its foot it goes on with ever more resistance
-/// ([`band`]) and springs back when the fingers lift, on [`BACK`], and
+/// ([`band`]) and springs back when the fingers lift, on [`back()`], and
 /// stops at the edge. A coast that reaches an end carries on into the band,
 /// and springs back the same way. While it bands, the scrollbar's thumb
 /// stays at that end and is drawn shorter ([`thumb`]).
@@ -454,7 +468,7 @@ impl Kinetic {
     fn system_coast(&self, y: f32, now: Instant) -> bool {
         system_coasts()
             && y.signum() == self.going
-            && self.heard.is_some_and(|t| now.saturating_duration_since(t) <= LIFT)
+            && self.heard.is_some_and(|t| now.saturating_duration_since(t) <= lift())
             && match self.phase {
                 Phase::Following => true,
                 Phase::Settling { .. } => self.spending,
@@ -471,7 +485,7 @@ impl Kinetic {
             return y;
         }
         if y * self.over > 0.0 {
-            self.over = stretch(self.over, y, view, tokens::BAND_STEP);
+            self.over = stretch(self.over, y, view, tokens::band_step());
             return 0.0;
         }
         let to = self.over + y;
@@ -537,7 +551,7 @@ impl Kinetic {
     pub fn overshoot(&mut self, y: f32, now: Instant, view: f32) {
         self.now = Some(now);
         match self.phase {
-            Phase::Down => self.over = stretch(self.over, y, view, tokens::BAND_STEP),
+            Phase::Down => self.over = stretch(self.over, y, view, tokens::band_step()),
             Phase::Coasting { since, speed, .. } => {
                 let (_, speed) = motion::coast(speed, ms(now, since));
                 self.hit(speed, now);
@@ -552,7 +566,7 @@ impl Kinetic {
     }
 
     /// A coast reached an end going at `speed`: on into the band from the
-    /// edge, set off [`thrown`] on [`BACK`], and back, never past the edge
+    /// edge, set off [`thrown`] on [`back()`], and back, never past the edge
     /// (Gecko's fling handing its speed to `HandleFlingOverscroll`).
     fn hit(&mut self, speed: f32, now: Instant) {
         let side = match speed > 0.0 {
@@ -562,7 +576,9 @@ impl Kinetic {
         self.over = 0.0;
         self.phase = Phase::Settling {
             side,
-            back: Slide::new(0.0, 0.0, now, BACK).moving_at(thrown(speed)).resting_within(tokens::BAND_REST),
+            back: Slide::new(0.0, 0.0, now, back())
+                .moving_at(thrown(speed))
+                .resting_within(tokens::band_rest()),
         };
     }
 
@@ -575,7 +591,7 @@ impl Kinetic {
             true => Phase::Idle,
             false => Phase::Settling {
                 side: from.signum(),
-                back: Slide::new(from, 0.0, now, BACK).moving_at(speed).resting_within(tokens::BAND_REST),
+                back: Slide::new(from, 0.0, now, back()).moving_at(speed).resting_within(tokens::band_rest()),
             },
         };
     }
@@ -595,21 +611,24 @@ impl Kinetic {
             Phase::Down => {
                 self.held = false;
                 // Held still before the lift: let go at no speed.
-                let still = self.moves.last().is_none_or(|t| now.saturating_duration_since(t) > crate::velocity::GAP);
+                let still = self
+                    .moves
+                    .last()
+                    .is_none_or(|t| now.saturating_duration_since(t) > crate::velocity::gap());
                 let speed = match still && told {
                     true => 0.0,
                     false => self.moves.speed(),
                 };
                 // Seen only by its stillness, and run down by itself first:
                 // a coast the browser or the system already made.
-                let spent = !told && speed.abs() < self.fastest * SPENT;
+                let spent = !told && speed.abs() < self.fastest * spent();
                 // Read at the last move, so a lift only seen later has
                 // slowed as the coast would have meanwhile.
                 let late = self.moves.last().map_or(0.0, |t| ms(now, t));
                 let (_, coasting) = motion::coast(speed, late);
                 if self.over != 0.0 {
                     let inward = speed * self.over < 0.0;
-                    let fast = speed.abs() >= START && !spent;
+                    let fast = speed.abs() >= start() && !spent;
                     match () {
                         _ if inward && fast && !system_coasts() => {
                             self.phase = Phase::Coasting {
@@ -628,7 +647,7 @@ impl Kinetic {
                 self.phase = match () {
                     _ if system_coasts() => Phase::Following,
                     _ if spent => Phase::Idle,
-                    _ if speed.abs() >= START && coasting.abs() >= STOP => Phase::Coasting {
+                    _ if speed.abs() >= start() && coasting.abs() >= stop() => Phase::Coasting {
                         since: now,
                         speed: coasting,
                         gone: 0.0,
@@ -725,7 +744,7 @@ impl Kinetic {
     /// fingers go: how far a coast has gone since the last frame, for the
     /// scrollable to scroll, and what it wants next — a frame, a wake at a
     /// time, or nothing. Fingers held still are let go once still for
-    /// [`LIFT`] ([`BAND_LIFT`] past an end) where the system never says,
+    /// [`lift()`] ([`band_lift()`] past an end) where the system never says,
     /// and never where it does; a coast gives back a band first; a band
     /// comes to rest at the edge.
     pub fn tick(&mut self, now: Instant, view: f32, told: bool) -> (f32, Wake) {
@@ -736,8 +755,8 @@ impl Kinetic {
             Phase::Down | Phase::Following => {
                 let since = self.heard.unwrap_or(now);
                 let wait = match self.over != 0.0 {
-                    true => BAND_LIFT,
-                    false => LIFT,
+                    true => band_lift(),
+                    false => lift(),
                 };
                 match now.saturating_duration_since(since) >= wait {
                     true if self.phase == Phase::Following => {
@@ -760,7 +779,7 @@ impl Kinetic {
                     gone: at,
                     told,
                 };
-                match now_speed.abs() < STOP {
+                match now_speed.abs() < stop() {
                     true => {
                         self.settle(0.0, now);
                         (step, Wake::Never)

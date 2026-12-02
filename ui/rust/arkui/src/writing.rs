@@ -18,9 +18,13 @@ use crate::fonts::MONO;
 use crate::style;
 
 /// The widest a column of writing is laid out, in logical pixels.
-pub const MEASURE: f32 = crate::layout_tokens::WRITING_MEASURE;
+pub fn measure() -> f32 {
+    crate::layout_tokens::writing_measure()
+}
 /// The body's size; headings are drawn from it.
-pub const BODY: f32 = crate::layout_tokens::TYPE_WRITING;
+pub fn body() -> f32 {
+    crate::layout_tokens::type_writing()
+}
 
 /// `markdown` read and drawn, its links still.
 pub fn markdown<'a, M: Clone + 'a>(markdown: &str) -> Element<'a, M> {
@@ -34,11 +38,11 @@ pub fn markdown_with<'a, M: Clone + 'a>(markdown: &str, on_link: fn(String) -> M
 
 /// `blocks` in a column of writing's measure.
 pub fn blocks<'a, M: Clone + 'a>(blocks: &[Block], on_link: Option<fn(String) -> M>) -> Element<'a, M> {
-    container(each(blocks, on_link)).max_width(MEASURE).into()
+    container(each(blocks, on_link)).max_width(measure()).into()
 }
 
 fn each<'a, M: Clone + 'a>(blocks: &[Block], on_link: Option<fn(String) -> M>) -> Column<'a, M> {
-    Column::with_children(blocks.iter().map(|b| block(b, on_link))).spacing(crate::layout_tokens::SPACE_M)
+    Column::with_children(blocks.iter().map(|b| block(b, on_link))).spacing(crate::layout_tokens::space_m())
 }
 
 /// One block.
@@ -49,7 +53,7 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
                 1 => 28.0,
                 2 => 21.0,
                 3 => 17.0,
-                _ => BODY,
+                _ => body(),
             };
             let bold = Font {
                 weight: Weight::Bold,
@@ -59,19 +63,19 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
                 .padding(Padding::ZERO.top(if *level == 1 { 0.0 } else { 10.0 }))
                 .into()
         }
-        Block::Paragraph(text) => words(text, BODY, None, on_link),
+        Block::Paragraph(text) => words(text, body(), None, on_link),
         Block::List { ordered, start, items } => Column::with_children(items.iter().enumerate().map(|(i, item)| {
             let mark = match ordered {
                 true => format!("{}.", *start as usize + i),
                 false => "•".to_string(),
             };
             row![
-                container(text(mark).size(BODY).style(style::dim)).width(crate::layout_tokens::LIST_MARK_WIDTH),
-                each(item, on_link).spacing(crate::layout_tokens::SPACE_XS).width(Length::Fill)
+                container(text(mark).size(body()).style(style::dim)).width(crate::layout_tokens::list_mark_width()),
+                each(item, on_link).spacing(crate::layout_tokens::space_xs()).width(Length::Fill)
             ]
             .into()
         }))
-        .spacing(crate::layout_tokens::SPACE_XS)
+        .spacing(crate::layout_tokens::space_xs())
         .into(),
         Block::Code { lang, text } => code(lang, text),
         Block::Callout { kind, blocks } => {
@@ -79,7 +83,7 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
             container(
                 column![
                     text(kind.title())
-                        .size(BODY)
+                        .size(body())
                         .font(Font {
                             weight: Weight::Bold,
                             ..Font::DEFAULT
@@ -88,9 +92,9 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
                             color: Some(callout(t, kind)),
                             ..Default::default()
                         }),
-                    each(blocks, on_link).spacing(crate::layout_tokens::SPACE_S)
+                    each(blocks, on_link).spacing(crate::layout_tokens::space_s())
                 ]
-                .spacing(crate::layout_tokens::SPACE_XS),
+                .spacing(crate::layout_tokens::space_xs()),
             )
             .padding(Padding::from([10, 14]))
             .width(Length::Fill)
@@ -99,7 +103,7 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
                 border: Border {
                     color: callout(t, kind).scale_alpha(0.5),
                     width: 1.0,
-                    radius: crate::layout_tokens::CORNER.into(),
+                    radius: crate::layout_tokens::corner().into(),
                 },
                 ..Default::default()
             })
@@ -107,15 +111,15 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
         }
         Block::Quote(blocks) => row![
             container(text(""))
-                .width(crate::layout_tokens::QUOTE_BAR_WIDTH)
+                .width(crate::layout_tokens::quote_bar_width())
                 .height(Length::Fill)
                 .style(|t| container::Style {
                     background: Some(Background::Color(style::edge_color(t))),
                     ..Default::default()
                 }),
-            each(blocks, on_link).spacing(crate::layout_tokens::SPACE_S)
+            each(blocks, on_link).spacing(crate::layout_tokens::space_s())
         ]
-        .spacing(crate::layout_tokens::SPACE_M)
+        .spacing(crate::layout_tokens::space_m())
         .height(Length::Shrink)
         .into(),
         Block::Table { head, rows } => {
@@ -136,7 +140,7 @@ pub fn block<'a, M: Clone + 'a>(b: &Block, on_link: Option<fn(String) -> M>) -> 
             }
             c.into()
         }
-        Block::Image { alt, .. } => text(alt.clone()).size(crate::layout_tokens::TYPE_BODY).style(style::dim).into(),
+        Block::Image { alt, .. } => text(alt.clone()).size(crate::layout_tokens::type_body()).style(style::dim).into(),
         Block::Rule => iced::widget::rule::horizontal(1).style(style::edge).into(),
         // The browser's own markup: no HTML is drawn here.
         Block::Html(_) => iced::widget::Space::new().into(),
@@ -160,7 +164,7 @@ fn callout(t: &Theme, kind: Callout) -> Color {
 fn words<'a, M: Clone + 'a>(words: &[Inline], size: f32, font: Option<Font>, on_link: Option<fn(String) -> M>) -> Element<'a, M> {
     let mut spans: Vec<Span<'a, String>> = vec![];
     flat(words, font.unwrap_or(Font::DEFAULT), None, &mut spans);
-    let r = rich_text(spans).size(size).line_height(crate::text::LINE_HEIGHT);
+    let r = rich_text(spans).size(size).line_height(crate::text::line_height());
     match on_link {
         Some(f) => r.on_link_click(f).into(),
         None => r.into(),
@@ -192,10 +196,10 @@ fn flat<'a>(words: &[Inline], font: Font, link: Option<&str>, out: &mut Vec<Span
             Inline::Code(c) => out.push(
                 span(c.clone())
                     .font(MONO)
-                    .size(BODY * 0.88)
+                    .size(body() * 0.88)
                     .background(Color::from_rgba(0.5, 0.5, 0.5, 0.16))
                     .border(Border {
-                        radius: crate::layout_tokens::INSET_CORNER.into(),
+                        radius: crate::layout_tokens::inset_corner().into(),
                         ..Default::default()
                     })
                     .padding(Padding::from([0, 3]))
@@ -235,7 +239,7 @@ pub fn code<'a, M: 'a>(lang: &str, code: &str) -> Element<'a, M> {
                     },
                     _ => MONO,
                 })
-                .size(crate::layout_tokens::TYPE_BODY)
+                .size(crate::layout_tokens::type_body())
                 .wrapping(text::Wrapping::None)
                 .style(move |th| text::Style {
                     color: tint(th, t),
@@ -243,7 +247,7 @@ pub fn code<'a, M: 'a>(lang: &str, code: &str) -> Element<'a, M> {
                 })
                 .into()
         }))
-        .height(crate::layout_tokens::WRITING_RULE_HEIGHT)
+        .height(crate::layout_tokens::writing_rule_height())
         .into()
     }));
     container(iced::widget::scrollable(body).direction(iced::widget::scrollable::Direction::Horizontal(Default::default())))
@@ -254,7 +258,7 @@ pub fn code<'a, M: 'a>(lang: &str, code: &str) -> Element<'a, M> {
             border: Border {
                 color: style::edge_color(t),
                 width: 1.0,
-                radius: crate::layout_tokens::CORNER.into(),
+                radius: crate::layout_tokens::corner().into(),
             },
             ..Default::default()
         })

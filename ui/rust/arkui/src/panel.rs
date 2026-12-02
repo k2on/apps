@@ -55,7 +55,9 @@ pub const ENTRY_GAP: f32 = 8.0;
 pub const ENTRY_CHAR: f32 = 7.0;
 /// Everything in a panel row that is not the label: the panel's padding either
 /// side, the row's, the glyph column and the gap after it.
-pub const ENTRY_CHROME: f32 = PADDING * 2.0 + ENTRY_PAD_X * 2.0 + icon::SIZE + ENTRY_GAP;
+pub fn entry_chrome() -> f32 {
+    PADDING * 2.0 + ENTRY_PAD_X * 2.0 + icon::size() + ENTRY_GAP
+}
 /// …and the same for a title line, which has no glyph column.
 pub const TITLE_CHROME: f32 = PADDING * 2.0 + ENTRY_PAD_X * 2.0;
 /// A margin, so a panel that only just fits does not sit flush on the glass.
@@ -75,7 +77,7 @@ pub fn width_for<'a>(labels: impl IntoIterator<Item = (&'a str, f32)>, min: f32,
         .into_iter()
         .map(|(label, extra)| label.chars().count() as f32 * ENTRY_CHAR + extra)
         .fold(0.0_f32, f32::max);
-    (ENTRY_CHROME + longest).clamp(min, max)
+    (entry_chrome() + longest).clamp(min, max)
 }
 
 /// The height of a panel with a title line and `rows` entries.
@@ -119,8 +121,8 @@ pub fn panel<'a, M: 'a>(body: impl Into<Element<'a, M>>, width: f32) -> containe
 pub fn entry<'a, M: 'a>(glyph: Option<Element<'a, M>>, label: Element<'a, M>, trailing: Option<Element<'a, M>>) -> container::Container<'a, M> {
     let mut line = Row::new().spacing(ENTRY_GAP).align_y(Alignment::Center).push(
         container(glyph.unwrap_or_else(|| text("").into()))
-            .width(Length::Fixed(icon::SIZE))
-            .height(Length::Fixed(icon::SIZE)),
+            .width(Length::Fixed(icon::size()))
+            .height(Length::Fixed(icon::size())),
     );
     line = line.push(label);
     if let Some(end) = trailing {
@@ -138,7 +140,7 @@ pub fn entry<'a, M: 'a>(glyph: Option<Element<'a, M>>, label: Element<'a, M>, tr
 /// eye was, and a menu that does not say what it is for is one you close to
 /// check.
 pub fn title<'a, M: 'a>(label: String) -> container::Container<'a, M> {
-    container(text(label).size(crate::layout_tokens::TYPE_CAPTION).style(crate::style::dim))
+    container(text(label).size(crate::layout_tokens::type_caption()).style(crate::style::dim))
         .height(Length::Fixed(TITLE))
         .align_y(Alignment::Center)
         .padding(Padding::from([0.0, ENTRY_PAD_X]))
@@ -147,7 +149,7 @@ pub fn title<'a, M: 'a>(label: String) -> container::Container<'a, M> {
 /// A label in a panel row, in the one colour legible on it.
 pub fn label<'a, M: 'a>(body: String, lit: bool) -> Element<'a, M> {
     text(body)
-        .size(crate::layout_tokens::TYPE_BODY)
+        .size(crate::layout_tokens::type_body())
         .width(Length::Fill)
         .wrapping(text::Wrapping::None)
         .style(move |theme| text::Style {

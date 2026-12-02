@@ -29,7 +29,9 @@ use crate::theme::of;
 
 /// How big a glyph is drawn beside a line of 13pt text — a transport button, a
 /// panel entry's glyph column, a tick.
-pub const SIZE: f32 = crate::layout_tokens::GLYPH_SIZE;
+pub fn size() -> f32 {
+    crate::layout_tokens::glyph_size()
+}
 
 /// A glyph at `size`, in whatever `tint` answers from the app's palette.
 ///
@@ -48,7 +50,7 @@ pub fn tinted<'a>(shape: &'static [u8], size: f32, tint: impl Fn(&Extended) -> C
 /// side of play/pause do the same kind of thing and should not compete with it
 /// for the eye.
 pub fn plain<'a>(shape: &'static [u8], dim: bool) -> Svg<'a> {
-    tinted(shape, SIZE, move |p| match dim {
+    tinted(shape, size(), move |p| match dim {
         true => p.background.base.text.scale_alpha(0.6),
         false => p.background.base.text,
     })
@@ -56,7 +58,7 @@ pub fn plain<'a>(shape: &'static [u8], dim: bool) -> Svg<'a> {
 
 /// In the accent — "this one": what is playing, a list this row is on.
 pub fn accent<'a>(shape: &'static [u8], _on_cursor: bool) -> Svg<'a> {
-    tinted(shape, SIZE, |p| p.primary.base.color)
+    tinted(shape, size(), |p| p.primary.base.color)
 }
 
 /// The tick beside a chosen row. The accent, the same as the title of the row
@@ -72,13 +74,13 @@ pub fn tick<'a>(on_cursor: bool) -> Svg<'a> {
 /// *which kind of thing this row is*, and a shape as loud as the name would
 /// compete with every name for the same glance.
 pub fn line<'a>(shape: &'static [u8], _lit: bool) -> Svg<'a> {
-    tinted(shape, SIZE, |p| p.background.base.text.scale_alpha(0.6))
+    tinted(shape, size(), |p| p.background.base.text.scale_alpha(0.6))
 }
 
 /// Something drawn on every row, faintly: on every row, a shape as loud as the
 /// title is a shape competing with a hundred titles.
 pub fn faint<'a>(shape: &'static [u8], _on_cursor: bool) -> Svg<'a> {
-    tinted(shape, SIZE, |p| p.background.base.text.scale_alpha(0.45))
+    tinted(shape, size(), |p| p.background.base.text.scale_alpha(0.45))
 }
 
 /// The three dots that open a row's menu.
@@ -93,5 +95,5 @@ pub fn more<'a>(on_cursor: bool) -> Svg<'a> {
 /// a panel *beside* the entry while the other replaces what is under it. Dimmer
 /// than the label: it says *how* the entry behaves, not what it does.
 pub fn chevron<'a>(_lit: bool) -> Svg<'a> {
-    tinted(glyphs::CHEVRON, SIZE, |p| p.background.base.text.scale_alpha(0.55))
+    tinted(glyphs::CHEVRON, size(), |p| p.background.base.text.scale_alpha(0.55))
 }

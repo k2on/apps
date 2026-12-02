@@ -4,8 +4,8 @@
 //!
 //! The moves are kept with when they came; the speed is the slope of a
 //! straight line fitted through the newest of them by least squares, the
-//! newer weighed more. Only the last [`HORIZON`] counts, and a pause of
-//! [`GAP`] between two moves cuts off everything before it: the drag had
+//! newer weighed more. Only the last [`horizon()`] counts, and a pause of
+//! [`gap()`] between two moves cuts off everything before it: the drag had
 //! stopped there, and only what came after it is how it was let go.
 //!
 //! Ported from fluid-scroll's `VelocityTracker` (Copyright 2023 ktiays,
@@ -24,12 +24,16 @@ use crate::motion_tokens as tokens;
 /// How many moves are kept.
 const HISTORY: usize = 20;
 
-/// How far back the speed is read ([`tokens::VELOCITY_MS`]).
-pub const HORIZON: Duration = Duration::from_millis(tokens::VELOCITY_MS);
+/// How far back the speed is read ([`tokens::velocity_ms()`]).
+pub fn horizon() -> Duration {
+    Duration::from_millis(tokens::velocity_ms())
+}
 
 /// A pause between two moves this long means the drag had stopped
-/// ([`tokens::VELOCITY_GAP_MS`]).
-pub const GAP: Duration = Duration::from_millis(tokens::VELOCITY_GAP_MS);
+/// ([`tokens::velocity_gap_ms()`]).
+pub fn gap() -> Duration {
+    Duration::from_millis(tokens::velocity_gap_ms())
+}
 
 /// A drag's last moves: where it had got to, all told, and when.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -57,8 +61,8 @@ impl Velocity {
     }
 
     /// How fast it was going at its newest move, a second: the weighted
-    /// slope through the moves within [`HORIZON`] of it and after the last
-    /// [`GAP`]. None, or all at one moment, is still.
+    /// slope through the moves within [`horizon()`] of it and after the last
+    /// [`gap()`]. None, or all at one moment, is still.
     pub fn speed(&self) -> f32 {
         let Some((newest, _)) = self.samples[self.newest] else {
             return 0.0;
@@ -70,7 +74,7 @@ impl Velocity {
             let Some((t, at)) = self.samples[(self.newest + HISTORY - n) % HISTORY] else {
                 break;
             };
-            if newest.saturating_duration_since(t) > HORIZON || later.saturating_duration_since(t) > GAP {
+            if newest.saturating_duration_since(t) > horizon() || later.saturating_duration_since(t) > gap() {
                 break;
             }
             later = t;
@@ -80,7 +84,7 @@ impl Velocity {
             return 0.0;
         }
         // Weighed from 1 at the newest down to a quarter at the horizon.
-        let horizon = HORIZON.as_secs_f64();
+        let horizon = horizon().as_secs_f64();
         let (mut sw, mut st, mut sx) = (0.0, 0.0, 0.0);
         let weighed: Vec<(f64, f64, f64)> = points.iter().map(|&(t, x)| (1.0 + 0.75 * t / horizon, t, x)).collect();
         for &(w, t, x) in &weighed {

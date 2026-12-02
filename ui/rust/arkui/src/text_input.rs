@@ -1,5 +1,5 @@
 //! A text box, as every ArkUI window sets one: iced's `text_input` module
-//! and its widget, its line [`crate::text::LINE_HEIGHT`] times its size, as
+//! and its widget, its line [`crate::text::line_height()`] times its size, as
 //! [`crate::text`] sets text (the fork's default is taller).
 //!
 //! A file takes both names at once, `use arkui::text_input::{self,
@@ -13,5 +13,5 @@ where
     Theme: Catalog + 'a,
     Renderer: iced::advanced::text::Renderer,
 {
-    TextInput::new(placeholder, value).line_height(crate::text::LINE_HEIGHT)
+    TextInput::new(placeholder, value).line_height(crate::text::line_height())
 }

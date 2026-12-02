@@ -20,7 +20,7 @@
 //! **On a spring, from the scroll.** A window hands [`Compact::heard`] how
 //! far its page is scrolled and how far down its header ends, after every
 //! update; past it, the small header comes, and back above it, goes — on
-//! the shared critically damped move ([`SPRING`]), so scrolled back while
+//! the shared critically damped move ([`spring()`]), so scrolled back while
 //! it is still coming it turns where it is, as fast as it was going,
 //! rather than starting again. It is seen tens of times a day, so it is
 //! quick and slight: about a quarter of a second, a few pixels.
@@ -39,22 +39,30 @@ use iced::{Alignment, Element, Length, Vector};
 use crate::motion::{self, Slide, Spring};
 use crate::{fit, line, style};
 
-/// What it comes and goes on: the shared move ([`motion::SMOOTH`]),
+/// What it comes and goes on: the shared move ([`motion::smooth()`]),
 /// critically damped, so it is in place in about a quarter of a second and
 /// never overshoots the band.
-pub const SPRING: Spring = motion::SMOOTH;
+pub fn spring() -> Spring {
+    motion::smooth()
+}
 
 /// How far below its place it starts as it comes in: a few pixels.
 pub const RISE: f32 = 4.0;
 
 /// The picture beside the name.
-pub const ART: f32 = crate::layout_tokens::COMPACT_ART;
+pub fn art_side() -> f32 {
+    crate::layout_tokens::compact_art()
+}
 
 /// The name's size: a heading's, not the page's title.
-pub const SIZE: f32 = crate::layout_tokens::GLYPH_SIZE;
+pub fn size() -> f32 {
+    crate::layout_tokens::glyph_size()
+}
 
 /// How near all the way in or out is at rest.
-const REST: f32 = crate::motion_tokens::REST;
+fn rest() -> f32 {
+    crate::motion_tokens::rest()
+}
 
 /// Whether the small header is up, and how far: 0 gone to 1 in place.
 #[derive(Clone, Copy, Debug)]
@@ -66,7 +74,7 @@ impl Compact {
     /// Hidden, as a page at its top has it.
     pub fn new(now: Instant) -> Compact {
         Compact {
-            slide: Slide::still(0.0, now).resting_within(REST),
+            slide: Slide::still(0.0, now).resting_within(rest()),
         }
     }
 
@@ -83,8 +91,8 @@ impl Compact {
             return;
         }
         match keyed || motion::reduced() {
-            true => self.slide = Slide::still(to, now).resting_within(REST),
-            false => self.slide.toward(to, now, SPRING),
+            true => self.slide = Slide::still(to, now).resting_within(rest()),
+            false => self.slide.toward(to, now, spring()),
         }
     }
 
@@ -111,27 +119,27 @@ impl Compact {
     }
 }
 
-/// The small header, `open` of the way in: `art` (a picture [`ART`] tall,
+/// The small header, `open` of the way in: `art` (a picture [`art_side()`] tall,
 /// the header's own) and `name` bold on one line, cut at its end to fit,
 /// as a button that sends `top` — back to the page's top. Risen [`RISE`]
 /// short of its place and veiled by what it has still to come.
 pub fn view<'a, M: Clone + 'a>(art: Option<Element<'a, M>>, name: &str, open: f32, top: M) -> Element<'a, M> {
-    let name = line::Line::new(name.to_string(), SIZE, fit::Cut::End, |t| crate::theme::of(t).background.base.text)
+    let name = line::Line::new(name.to_string(), size(), fit::Cut::End, |t| crate::theme::of(t).background.base.text)
         .font(crate::hero::BOLD)
-        .tracking(line::tracking(SIZE))
+        .tracking(line::tracking(size()))
         .gives_way();
     let mut body = row![]
-        .spacing(crate::layout_tokens::SPACE_S)
+        .spacing(crate::layout_tokens::space_s())
         .align_y(Alignment::Center)
-        .height(Length::Fixed(ART));
+        .height(Length::Fixed(art_side()));
     if let Some(art) = art {
         body = body.push(art);
     }
     let body = body
         .push(name)
-        .push(Space::new().width(Length::Fixed(crate::layout_tokens::POINTER_SPACE_XXS)));
+        .push(Space::new().width(Length::Fixed(crate::layout_tokens::pointer_space_xxs())));
     let pressed = button(body)
-        .padding([0.0, crate::layout_tokens::POINTER_SPACE_S])
+        .padding([0.0, crate::layout_tokens::pointer_space_s()])
         .style(style::bare)
         .on_press(top);
     let open = open.clamp(0.0, 1.0);

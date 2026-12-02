@@ -47,7 +47,9 @@ pub const LIFE: Duration = Duration::from_secs(4);
 
 /// How far the pill stands off the window's foot, or off whatever is there
 /// already (a play bar) when a window says so.
-pub const MARGIN: f32 = crate::layout_tokens::SPACE_L;
+pub fn margin() -> f32 {
+    crate::layout_tokens::space_l()
+}
 
 /// What is being said, and the note it was.
 #[derive(Debug, Default)]
@@ -126,29 +128,31 @@ pub fn says<'a>(toast: &'a Toast, pending: &'a str) -> Option<&'a str> {
 /// matched nothing.
 pub fn view<'a, M: 'a>(words: &str, bottom: f32) -> Element<'a, M> {
     let search = words.starts_with('/');
-    let mut line = row![text(words.to_string()).size(crate::layout_tokens::TYPE_BODY)]
-        .spacing(crate::layout_tokens::POINTER_SPACE_S)
+    let mut line = row![text(words.to_string()).size(crate::layout_tokens::type_body())]
+        .spacing(crate::layout_tokens::pointer_space_s())
         .align_y(Alignment::Center);
     if search {
-        line = line.push(icon::tinted(glyphs::STOP, crate::layout_tokens::TYPE_CAPTION2, |p| p.primary.base.color));
+        line = line.push(icon::tinted(glyphs::STOP, crate::layout_tokens::type_caption2(), |p| {
+            p.primary.base.color
+        }));
     }
     let pill = container(line)
-        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_L])
-        .max_width(crate::layout_tokens::TOAST_MAX_WIDTH)
+        .padding([crate::layout_tokens::pointer_space_s(), crate::layout_tokens::space_l()])
+        .max_width(crate::layout_tokens::toast_max_width())
         .style(|t| {
             let p = theme::of(t);
             iced::widget::container::Style {
                 background: Some(Background::Color(style::surface_color(t))),
                 text_color: Some(p.background.base.text),
                 border: Border {
-                    radius: crate::layout_tokens::LARGE_CORNER.into(),
+                    radius: crate::layout_tokens::large_corner().into(),
                     width: 1.0,
                     color: style::edge_color(t),
                 },
                 shadow: Shadow {
                     color: Color::from_rgba(0.0, 0.0, 0.0, 0.25),
-                    offset: Vector::new(0.0, crate::layout_tokens::POINTER_SPACE_XXS),
-                    blur_radius: crate::layout_tokens::SHADOW_BLUR,
+                    offset: Vector::new(0.0, crate::layout_tokens::pointer_space_xxs()),
+                    blur_radius: crate::layout_tokens::shadow_blur(),
                 },
                 ..iced::widget::container::Style::default()
             }
@@ -157,10 +161,10 @@ pub fn view<'a, M: 'a>(words: &str, bottom: f32) -> Element<'a, M> {
         .width(Length::Fill)
         .height(Length::Fill)
         .padding(Padding {
-            top: MARGIN,
-            right: MARGIN,
+            top: margin(),
+            right: margin(),
             bottom,
-            left: MARGIN,
+            left: margin(),
         })
         .align_x(Alignment::Center)
         .align_y(Alignment::End)

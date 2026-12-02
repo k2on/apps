@@ -21,8 +21,8 @@ pub fn overlay<M: Clone + 'static>(p: Part<M>) -> Option<(M, Element<'static, M>
         return overlay(top);
     }
     let panel = container(scrollable(column(nodes(face))).height(Length::Shrink))
-        .width(crate::layout_tokens::DIALOG_WIDTH)
+        .width(crate::layout_tokens::dialog_width())
         .style(style::overlay);
     // A margin to the window's edges, so a tall one is never cut at them.
-    Some((dismiss, container(panel).padding(crate::layout_tokens::SPACE_L).into()))
+    Some((dismiss, container(panel).padding(crate::layout_tokens::space_l()).into()))
 }

@@ -83,18 +83,20 @@ pub fn page_header<'a, M: 'a>(
     actions: Element<'a, M>,
 ) -> Element<'a, M> {
     let mut words = column![
-        text(kind.to_string()).size(crate::layout_tokens::TYPE_CAPTION).style(style::faint(0.55)),
+        text(kind.to_string())
+            .size(crate::layout_tokens::type_caption())
+            .style(style::faint(0.55)),
         text(title.to_string())
-            .size(crate::layout_tokens::TYPE_LARGE_TITLE)
+            .size(crate::layout_tokens::type_large_title())
             .font(crate::hero::BOLD),
     ]
-    .spacing(crate::layout_tokens::SPACE_XS);
+    .spacing(crate::layout_tokens::space_xs());
     if let Some(by) = by {
         words = words.push(by);
     }
-    words = words.push(text(facts.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim));
-    row![cover, column![words, actions].spacing(crate::layout_tokens::SPACE_L)]
-        .spacing(crate::layout_tokens::SPACE_XL)
+    words = words.push(text(facts.to_string()).size(crate::layout_tokens::type_footnote()).style(style::dim));
+    row![cover, column![words, actions].spacing(crate::layout_tokens::space_l())]
+        .spacing(crate::layout_tokens::space_xl())
         .align_y(Alignment::End)
         .into()
 }
@@ -104,13 +106,13 @@ pub fn page_header<'a, M: 'a>(
 pub fn section_header<'a, M: 'a>(title: &str, lead: Option<Element<'a, M>>, trailing: Option<Element<'a, M>>) -> Element<'a, M> {
     // A folding section's chevron beside its title, the two on the line
     // of the figures' foot, as the browser's and the Mac's are.
-    let mut words = row![].spacing(crate::layout_tokens::SPACE_XS).align_y(Alignment::Center);
+    let mut words = row![].spacing(crate::layout_tokens::space_xs()).align_y(Alignment::Center);
     if let Some(l) = lead {
         words = words.push(l);
     }
     words = words.push(
         text(title.to_string())
-            .size(crate::layout_tokens::TYPE_BODY)
+            .size(crate::layout_tokens::type_body())
             .font(crate::hero::BOLD)
             .style(style::faint(0.55)),
     );
@@ -136,10 +138,10 @@ pub fn group_card<'a, M: 'a>(rows: Vec<Element<'a, M>>) -> Element<'a, M> {
         if i > 0 {
             list = list.push(row_divider());
         }
-        list = list.push(container(r).padding([crate::layout_tokens::SPACE_S, 0.0]));
+        list = list.push(container(r).padding([crate::layout_tokens::space_s(), 0.0]));
     }
     container(list)
-        .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_L])
+        .padding([crate::layout_tokens::space_xs(), crate::layout_tokens::pointer_space_l()])
         .width(Length::Fill)
         .style(style::card)
         .into()
@@ -156,12 +158,12 @@ pub fn banner<'a, M: 'a>(shape: &'static [u8], words: &str) -> Element<'a, M> {
     container(
         row![
             icon::plain(shape, true),
-            text(words.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim)
+            text(words.to_string()).size(crate::layout_tokens::type_footnote()).style(style::dim)
         ]
-        .spacing(crate::layout_tokens::POINTER_SPACE_M)
+        .spacing(crate::layout_tokens::pointer_space_m())
         .align_y(Alignment::Center),
     )
-    .padding(crate::layout_tokens::SPACE_M)
+    .padding(crate::layout_tokens::space_m())
     .width(Length::Fill)
     .style(style::card)
     .into()
@@ -171,7 +173,7 @@ pub fn banner<'a, M: 'a>(shape: &'static [u8], words: &str) -> Element<'a, M> {
 /// of the tint, in the tint.
 pub fn pill<'a, M: 'a>(tint: Tint, content: impl Into<Element<'a, M>>) -> Element<'a, M> {
     container(content)
-        .padding([crate::layout_tokens::POINTER_SPACE_XXS, crate::layout_tokens::POINTER_SPACE_M])
+        .padding([crate::layout_tokens::pointer_space_xxs(), crate::layout_tokens::pointer_space_m()])
         .style(style::pill(tint))
         .into()
 }
@@ -179,9 +181,9 @@ pub fn pill<'a, M: 'a>(tint: Tint, content: impl Into<Element<'a, M>>) -> Elemen
 /// One of a few to choose from: the chosen one's word in the accent, the
 /// rest in the text colour, no fill and no border on either.
 pub fn chip<'a, M: Clone + 'a>(label: &str, chosen: bool, press: M) -> Element<'a, M> {
-    button(text(label.to_string()).size(crate::layout_tokens::TYPE_BODY))
+    button(text(label.to_string()).size(crate::layout_tokens::type_body()))
         .on_press(press)
-        .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_M])
+        .padding([crate::layout_tokens::space_xs(), crate::layout_tokens::pointer_space_m()])
         .style(style::chip(chosen))
         .into()
 }
@@ -190,17 +192,17 @@ pub fn chip<'a, M: Clone + 'a>(label: &str, chosen: bool, press: M) -> Element<'
 pub fn badge<'a, M: 'a>(count: usize) -> Element<'a, M> {
     container(
         text(count.to_string())
-            .size(crate::layout_tokens::TYPE_CAPTION2)
+            .size(crate::layout_tokens::type_caption2())
             .style(move |theme| text::Style {
                 color: Some(of(theme).primary.base.text),
                 ..Default::default()
             }),
     )
-    .padding([crate::layout_tokens::HAIRLINE_WIDTH, crate::layout_tokens::POINTER_SPACE_S])
+    .padding([crate::layout_tokens::hairline_width(), crate::layout_tokens::pointer_space_s()])
     .style(move |theme| container::Style {
         background: Some(Background::Color(of(theme).primary.base.color)),
         border: Border {
-            radius: crate::layout_tokens::CORNER.into(),
+            radius: crate::layout_tokens::corner().into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -213,17 +215,17 @@ pub fn badge<'a, M: 'a>(count: usize) -> Element<'a, M> {
 pub fn count_badge<'a, M: 'a>(count: i64) -> Element<'a, M> {
     container(
         text(count.to_string())
-            .size(crate::layout_tokens::TYPE_CAPTION)
+            .size(crate::layout_tokens::type_caption())
             .style(move |theme| text::Style {
                 color: Some(of(theme).background.base.text.scale_alpha(0.7)),
                 ..Default::default()
             }),
     )
-    .padding([0.0, crate::layout_tokens::POINTER_SPACE_S])
+    .padding([0.0, crate::layout_tokens::pointer_space_s()])
     .style(move |theme| container::Style {
         background: Some(Background::Color(of(theme).background.base.text.scale_alpha(0.08))),
         border: Border {
-            radius: crate::layout_tokens::CORNER.into(),
+            radius: crate::layout_tokens::corner().into(),
             ..Border::default()
         },
         ..container::Style::default()
@@ -273,15 +275,15 @@ pub struct Part {
 /// value (`value` writes it) after: a legend and a comparison at once.
 pub fn bars<'a, M: 'a>(parts: &[Part], value: impl Fn(i64) -> String, tint: Tint) -> Element<'a, M> {
     let most = parts.iter().map(|p| p.value).max().unwrap_or(1).max(1) as f32;
-    let mut all = column![].spacing(crate::layout_tokens::POINTER_SPACE_M);
+    let mut all = column![].spacing(crate::layout_tokens::pointer_space_m());
     for p in parts {
         all = all.push(
             row![
-                text(p.label.clone()).size(crate::layout_tokens::TYPE_BODY).width(Length::Fixed(160.0)),
+                text(p.label.clone()).size(crate::layout_tokens::type_body()).width(Length::Fixed(160.0)),
                 progress_bar(p.value as f32 / most, tint, 14.0),
-                text(value(p.value)).size(crate::layout_tokens::TYPE_BODY).width(Length::Fixed(110.0)),
+                text(value(p.value)).size(crate::layout_tokens::type_body()).width(Length::Fixed(110.0)),
             ]
-            .spacing(crate::layout_tokens::SPACE_M)
+            .spacing(crate::layout_tokens::space_m())
             .align_y(Alignment::Center),
         );
     }
@@ -293,8 +295,8 @@ pub fn bars<'a, M: 'a>(parts: &[Part], value: impl Fn(i64) -> String, tint: Tint
 /// does.
 pub fn search_field<'a, M: Clone + 'a>(placeholder: &str, query: &str) -> text_input::TextInput<'a, M> {
     text_input(placeholder, query)
-        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::POINTER_SPACE_M])
-        .size(crate::layout_tokens::TYPE_BODY)
+        .padding([crate::layout_tokens::pointer_space_s(), crate::layout_tokens::pointer_space_m()])
+        .size(crate::layout_tokens::type_body())
         .style(style::field)
 }
 
@@ -302,8 +304,8 @@ pub fn search_field<'a, M: Clone + 'a>(placeholder: &str, query: &str) -> text_i
 /// while it is empty.
 pub fn name_field<'a, M: Clone + 'a>(placeholder: &str, name: &str) -> text_input::TextInput<'a, M> {
     text_input(placeholder, name)
-        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::POINTER_SPACE_M])
-        .size(crate::layout_tokens::TYPE_BODY)
+        .padding([crate::layout_tokens::pointer_space_s(), crate::layout_tokens::pointer_space_m()])
+        .size(crate::layout_tokens::type_body())
         .style(style::field)
 }
 
@@ -317,7 +319,7 @@ pub fn pager<'a, M: Clone + 'a>(title: impl Into<String>, back: M, forward: M, h
         Element::from(line::title(title)),
         buttons::icon(glyphs::CHEVRON, forward)
     ]
-    .spacing(crate::layout_tokens::POINTER_SPACE_S)
+    .spacing(crate::layout_tokens::pointer_space_s())
     .align_y(Alignment::Center);
     if let Some((label, go)) = home {
         steps = steps.push(buttons::link(label.to_string(), 12.0, go));
@@ -326,7 +328,9 @@ pub fn pager<'a, M: Clone + 'a>(title: impl Into<String>, back: M, forward: M, h
 }
 
 /// How wide a [`scrubber`]'s clocks are: room for `1:23:45` at 11px.
-pub const CLOCK: f32 = crate::layout_tokens::CLOCK_WIDTH;
+pub fn clock() -> f32 {
+    crate::layout_tokens::clock_width()
+}
 
 /// A position through something that runs: what has gone (`left`) before
 /// the [`bar`] and what it runs to (`right`) after it, each as wide as the
@@ -341,17 +345,17 @@ pub fn scrubber<'a, M: Clone + 'a>(
 ) -> Element<'a, M> {
     row![
         text(left)
-            .size(crate::layout_tokens::TYPE_CAPTION)
+            .size(crate::layout_tokens::type_caption())
             .style(style::dim)
-            .width(Length::Fixed(CLOCK))
+            .width(Length::Fixed(clock()))
             .align_x(Alignment::End),
         bar(0.0..=total, at, on_change).on_release(on_release).width(Length::Fill),
         text(right)
-            .size(crate::layout_tokens::TYPE_CAPTION)
+            .size(crate::layout_tokens::type_caption())
             .style(style::dim)
-            .width(Length::Fixed(CLOCK)),
+            .width(Length::Fixed(clock())),
     ]
-    .spacing(crate::layout_tokens::SPACE_S)
+    .spacing(crate::layout_tokens::space_s())
     .align_y(Alignment::Center)
     .width(Length::Fill)
     .into()

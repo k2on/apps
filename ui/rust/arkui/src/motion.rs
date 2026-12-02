@@ -56,51 +56,57 @@ pub struct Spring {
 }
 
 /// What most moves go on: a page, a dialog, a sheet, a row out of a
-/// drag's way, the small header. Critically damped ([`tokens::MOVE`]), so
+/// drag's way, the small header. Critically damped ([`tokens::r#move()`]), so
 /// it lands without a bounce, at the one response every toolkit here moves
-/// at ([`tokens::RESPONSE`], the phones' 700 stiffness: about 0.24 s) —
+/// at ([`tokens::response()`], the phones' 700 stiffness: about 0.24 s) —
 /// written once, in `ui/theme.toml`'s `[motion]`.
-pub const SMOOTH: Spring = Spring {
-    damping: tokens::MOVE,
-    response: tokens::RESPONSE,
-};
+pub fn smooth() -> Spring {
+    Spring {
+        damping: tokens::r#move(),
+        response: tokens::response(),
+    }
+}
 
 /// What a thing thrown settles on: the same response, a little under
-/// critically damped ([`tokens::MOMENTUM`]), so one let go at speed swings
+/// critically damped ([`tokens::momentum()`]), so one let go at speed swings
 /// a hair past and comes back as a thing thrown does. Only ever chosen by
 /// [`released`], never for a move a tap or the app made.
-pub const THROWN: Spring = Spring {
-    damping: tokens::MOMENTUM,
-    response: tokens::RESPONSE,
-};
+pub fn thrown() -> Spring {
+    Spring {
+        damping: tokens::momentum(),
+        response: tokens::response(),
+    }
+}
 
 /// How large a thing is and how much of it shows — a scale, a dim, a
-/// veil: never past its size ([`tokens::SIZE`]).
-pub const SIZE: Spring = Spring {
-    damping: tokens::SIZE,
-    response: tokens::RESPONSE,
-};
+/// veil: never past its size ([`tokens::size()`]).
+pub fn size() -> Spring {
+    Spring {
+        damping: tokens::size(),
+        response: tokens::response(),
+    }
+}
 
 /// What a release settles on, set off at `speed` (pixels a second): one
-/// at least a flick's speed ([`tokens::FLICK`]) was thrown, and spends
-/// its momentum ([`THROWN`]); slower, it was put down ([`SMOOTH`]). The
+/// at least a flick's speed ([`tokens::flick()`]) was thrown, and spends
+/// its momentum ([`thrown()`]); slower, it was put down ([`smooth()`]). The
 /// phones' `Springs.settle` and `Springs.released`.
 pub fn released(speed: f32) -> Spring {
-    match speed.abs() >= tokens::FLICK {
-        true => THROWN,
-        false => SMOOTH,
+    match speed.abs() >= tokens::flick() {
+        true => thrown(),
+        false => smooth(),
     }
 }
 
 /// Apple's rubber band: `overshoot` pixels past an edge, in room
 /// `dimension` tall (the view it is pulled in), drawn
 /// `overshoot · dimension · c / (dimension + c · |overshoot|)` past it, `c`
-/// [`tokens::RUBBER_BAND`] — the iPhone's `Momentum.band` and the same
+/// [`tokens::rubber_band()`] — the iPhone's `Momentum.band` and the same
 /// token. It gives `c` of a pixel for each pixel at first and ever less
 /// after, and never reaches `dimension`: "there is nothing more here",
 /// not a wall.
 pub fn rubberband(overshoot: f32, dimension: f32) -> f32 {
-    let c = tokens::RUBBER_BAND;
+    let c = tokens::rubber_band();
     match dimension > 0.0 {
         true => overshoot * dimension * c / (dimension + c * overshoot.abs()),
         false => 0.0,
@@ -112,7 +118,7 @@ pub fn rubberband(overshoot: f32, dimension: f32) -> f32 {
 /// speed in pull becomes as drawn, so a band let go springs back as fast
 /// as it was seen going.
 pub fn rubberband_slope(overshoot: f32, dimension: f32) -> f32 {
-    let c = tokens::RUBBER_BAND;
+    let c = tokens::rubber_band();
     match dimension > 0.0 {
         true => c * dimension * dimension / (dimension + c * overshoot.abs()).powi(2),
         false => 0.0,
@@ -120,23 +126,23 @@ pub fn rubberband_slope(overshoot: f32, dimension: f32) -> f32 {
 }
 
 /// Where a release at `speed` (pixels a second) comes to rest if it keeps
-/// slowing as a scroll does, [`tokens::DECELERATION`] of its speed kept each
+/// slowing as a scroll does, [`tokens::deceleration()`] of its speed kept each
 /// millisecond: Apple's `project`, `(v / 1000) · d / (1 − d)`. The phones'
 /// `Springs.project` and `Momentum.project`.
 pub fn project(speed: f32) -> f32 {
-    let d = tokens::DECELERATION;
+    let d = tokens::deceleration();
     speed / 1000.0 * d / (1.0 - d)
 }
 
 /// A scroll let go at `speed` (pixels a second), `ms` milliseconds on: how
 /// far it has gone, and how fast it is going — its speed kept
-/// [`tokens::DECELERATION`] a millisecond, `v · dᵗ`, and the distance that
+/// [`tokens::deceleration()`] a millisecond, `v · dᵗ`, and the distance that
 /// speed covers, `v · (dᵗ − 1) / (1000 · ln d)`, which comes to
 /// [`project`] (to a tenth of a percent: this is the decay without the
 /// millisecond steps). A closed form, so nothing is stepped and a late
 /// frame lands where it would have.
 pub fn coast(speed: f32, ms: f32) -> (f32, f32) {
-    let d = tokens::DECELERATION as f64;
+    let d = tokens::deceleration() as f64;
     let kept = d.powf(ms.max(0.0) as f64);
     let gone = speed as f64 * (kept - 1.0) / (1000.0 * d.ln());
     (gone as f32, (speed as f64 * kept) as f32)
@@ -146,7 +152,7 @@ pub fn coast(speed: f32, ms: f32) -> (f32, f32) {
 /// inverse of [`rubberband`], so a band grabbed again as it springs back
 /// carries on from where it is drawn.
 pub fn unband(drawn: f32, dimension: f32) -> f32 {
-    let c = tokens::RUBBER_BAND;
+    let c = tokens::rubber_band();
     if dimension <= 0.0 {
         return 0.0;
     }
@@ -156,20 +162,26 @@ pub fn unband(drawn: f32, dimension: f32) -> f32 {
 }
 
 /// The longest a settle may run, whatever a release handed it
-/// ([`tokens::CAP_MS`]): a critically damped one is at rest first, so this
+/// ([`tokens::cap_ms()`]): a critically damped one is at rest first, so this
 /// bounds only a release the tuning did not see.
-pub const CAP: Duration = Duration::from_millis(tokens::CAP_MS);
+pub fn cap() -> Duration {
+    Duration::from_millis(tokens::cap_ms())
+}
 
 /// No spring: there at once.
-pub const INSTANT: Spring = Spring { damping: 1.0, response: 0.0 };
+pub fn instant() -> Spring {
+    Spring { damping: 1.0, response: 0.0 }
+}
 
 /// A fade, a hover, and what a move is where the system asks for less
 /// motion: quick enough to read as a cut softened, not as travel
-/// ([`reduced`], [`tokens::FADE_RESPONSE`], about 150 ms to rest).
-pub const FADE: Spring = Spring {
-    damping: tokens::SIZE,
-    response: tokens::FADE_RESPONSE,
-};
+/// ([`reduced`], [`tokens::fade_response()`], about 150 ms to rest).
+pub fn fade() -> Spring {
+    Spring {
+        damping: tokens::size(),
+        response: tokens::fade_response(),
+    }
+}
 
 impl Spring {
     /// How far from where it is going it is, and how fast it is going, `t`
@@ -204,11 +216,11 @@ impl Spring {
         (x as f32, v as f32)
     }
 
-    /// This spring, or [`INSTANT`] where the system asks for less motion: for
+    /// This spring, or [`instant()`] where the system asks for less motion: for
     /// what travels and has no fade to become.
     pub fn or_instant(self) -> Spring {
         match reduced() {
-            true => INSTANT,
+            true => instant(),
             false => self,
         }
     }
@@ -230,13 +242,15 @@ pub struct Slide {
     rest: f32,
 }
 
-/// How near its end a slide in pixels is at rest ([`tokens::REST_PX`]).
-pub const REST: f32 = tokens::REST_PX;
+/// How near its end a slide in pixels is at rest ([`tokens::rest_px()`]).
+pub fn rest() -> f32 {
+    tokens::rest_px()
+}
 
 impl Slide {
     /// At `at`, not moving.
     pub fn still(at: f32, now: Instant) -> Self {
-        Slide::new(at, at, now, INSTANT)
+        Slide::new(at, at, now, instant())
     }
 
     /// From `from` to `to`, from a standstill at `now`, on `spring` — or
@@ -247,8 +261,8 @@ impl Slide {
             speed: 0.0,
             to,
             since: now,
-            spring: if shots() { INSTANT } else { spring },
-            rest: REST,
+            spring: if shots() { instant() } else { spring },
+            rest: rest(),
         }
     }
 
@@ -259,7 +273,7 @@ impl Slide {
         self
     }
 
-    /// At rest within `rest` of its end rather than [`REST`]: for a value
+    /// At rest within `rest` of its end rather than [`rest()`]: for a value
     /// that is not in pixels.
     pub fn resting_within(mut self, rest: f32) -> Self {
         self.rest = rest;
@@ -330,20 +344,22 @@ pub struct Shown {
     slide: Slide,
 }
 
-/// How near shown or hidden is all the way ([`tokens::REST`]): well under
+/// How near shown or hidden is all the way ([`tokens::rest()`]): well under
 /// a pixel of a sheet's slide.
-const SHOWN_REST: f32 = tokens::REST;
+fn shown_rest() -> f32 {
+    tokens::rest()
+}
 
 impl Shown {
     /// Coming into view, from nothing, at `now`, on `spring` — or a quick
-    /// fade ([`FADE`]) where the system asks for less motion.
+    /// fade ([`fade()`]) where the system asks for less motion.
     pub fn new(spring: Spring, now: Instant) -> Self {
         let spring = match reduced() {
-            true => FADE,
+            true => fade(),
             false => spring,
         };
         Shown {
-            slide: Slide::new(0.0, 1.0, now, spring).resting_within(SHOWN_REST),
+            slide: Slide::new(0.0, 1.0, now, spring).resting_within(shown_rest()),
         }
     }
 
@@ -429,7 +445,7 @@ pub const ALWAYS_ANIMATE: bool = true;
 
 /// Whether this is a screenshot or a test of one (`ARK_SHOTS` set, as
 /// app-desktop.sh sets it to the shots it takes; the phones' `-shots YES`): then every spring is
-/// [`INSTANT`], each move at its end the moment it starts, so what is drawn
+/// [`instant()`], each move at its end the moment it starts, so what is drawn
 /// never depends on when it is drawn. Not reduced motion: a fade is a move
 /// too, and is at its end as well. Asked once, and kept.
 pub fn shots() -> bool {
@@ -675,7 +691,7 @@ mod tests {
     #[test]
     fn a_critically_damped_spring_lands_without_a_bounce() {
         let at = Instant::now();
-        let s = Slide::new(0.0, 100.0, at, SMOOTH);
+        let s = Slide::new(0.0, 100.0, at, smooth());
         assert_eq!(s.at(at), 0.0);
         let mid = s.at(at + ms(80));
         assert!((58.0..68.0).contains(&mid), "{mid}");
@@ -712,11 +728,11 @@ mod tests {
     #[test]
     fn a_slide_turned_on_its_way_keeps_its_place_and_its_speed() {
         let at = Instant::now();
-        let mut s = Slide::new(0.0, 100.0, at, SMOOTH);
+        let mut s = Slide::new(0.0, 100.0, at, smooth());
         let half = at + ms(60);
         let (there, speed) = (s.at(half), s.speed(half));
         assert!(speed > 0.0);
-        s.toward(0.0, half, SMOOTH);
+        s.toward(0.0, half, smooth());
         assert!((s.at(half) - there).abs() < 1e-3, "no jump");
         assert!((s.speed(half) - speed).abs() < 1e-2 * speed, "no break in its speed");
         assert!(s.at(half + ms(10)) > there, "still going the old way, a moment on");
@@ -731,7 +747,7 @@ mod tests {
     #[test]
     fn a_hide_part_way_goes_back_from_where_it_got_to() {
         let at = Instant::now();
-        let s = Shown::new(SMOOTH, at);
+        let s = Shown::new(smooth(), at);
         assert_eq!(s.at(at), 0.0);
         assert!(s.moving(at + ms(100)));
         let open = at + Duration::from_secs(1);
@@ -739,7 +755,7 @@ mod tests {
         assert!(!s.moving(open + LAST_FRAME));
         let mut whole = s;
         whole.hide(open);
-        let mut part = Shown::new(SMOOTH, open);
+        let mut part = Shown::new(smooth(), open);
         part.hide(open + ms(60));
         assert!(!part.is_shown());
         assert!(part.at(open + ms(60)) < 1.0, "from where it got to");
@@ -760,14 +776,14 @@ mod tests {
     fn a_pull_past_the_edge_follows_ever_less() {
         let d = 600.0;
         assert_eq!(rubberband(0.0, d), 0.0);
-        assert!((rubberband(1.0, d) - tokens::RUBBER_BAND).abs() < 1e-3, "c at first");
+        assert!((rubberband(1.0, d) - tokens::rubber_band()).abs() < 1e-3, "c at first");
         assert!((rubberband(d, d) - d * 0.55 / 1.55).abs() < 1e-3, "{}", rubberband(d, d));
         assert_eq!(rubberband(-120.0, d), -rubberband(120.0, d), "either way alike");
         let mut last = 0.0;
         for n in 1..200 {
             let x = rubberband(n as f32 * 50.0, d);
             assert!(x > last && x < d, "{n}: {x}");
-            assert!(x - last < 50.0 * tokens::RUBBER_BAND, "ever less per pixel");
+            assert!(x - last < 50.0 * tokens::rubber_band(), "ever less per pixel");
             last = x;
         }
         assert_eq!(rubberband(100.0, 0.0), 0.0, "no room, no band");
@@ -801,7 +817,7 @@ mod tests {
     #[test]
     fn the_band_slope_is_its_rate() {
         let d = 200.0;
-        assert!((rubberband_slope(0.0, d) - tokens::RUBBER_BAND).abs() < 1e-6);
+        assert!((rubberband_slope(0.0, d) - tokens::rubber_band()).abs() < 1e-6);
         for x in [-300.0f32, -10.0, 5.0, 80.0, 900.0] {
             let rate = (rubberband(x + 0.01, d) - rubberband(x - 0.01, d)) / 0.02;
             assert!(

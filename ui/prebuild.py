@@ -171,6 +171,20 @@ def crate_modules(root, crate):
     return sorted(out)
 
 
+def dynamic_theme(root, a):
+    """Whether the app takes a dynamic theme: its crate turns on ark-app's
+    `dynamic-theme` (ui/docs/theme.md). Each toolkit's dynamic theme is then
+    built for it (arkui's and arkui-web's features, ArkUI's Swift trait,
+    the Kotlin flag); otherwise none is, and its theme is constants. Said
+    in Cargo alone, as a module is: never in app.toml."""
+    if not a.get("crate"):
+        return False
+    meta = cargo_metadata(root)
+    app = next((p for p in meta["packages"] if p["name"] == a["crate"]), None)
+    return bool(app) and any(d["name"] == "ark-app" and "dynamic-theme" in d.get("features", [])
+                             for d in app["dependencies"] if d.get("kind") is None)
+
+
 def module_names(root, a):
     """The device modules the app takes on: its crate's (`crate_modules`).
     A fixture's own list (`modules`, set in this file, never in an
@@ -1954,10 +1968,12 @@ def web_cargo(root, a):
     deps = "".join(f'{c} = {{ path = "{rel(c)}"{", default-features = false" if plain(c) else ""} }}\n' for c in web_crates(a))
     mods = "".join(f'{c} = {{ path = "{rel(c)}", features = ["web"] }}\n' for c, _, _, _ in web_modules(root, a))
     web = rel("arkui-web")
+    # The page's dynamic theme, for an app that takes it (`dynamic_theme`).
+    dyn = ', "dynamic-theme"' if dynamic_theme(root, a) else ""
     if web_static(a):
         native = f'arkui-web = {{ path = "{web}", default-features = false, features = ["ssr"] }}\n'
         native += f'{a["crate"]} = {{ path = "{rel(a["crate"])}" }}\n'
-        wasm = f'arkui-web = {{ path = "{web}", default-features = false, features = ["hydrate"] }}\n'
+        wasm = f'arkui-web = {{ path = "{web}", default-features = false, features = ["hydrate"{dyn}] }}\n'
         targets = f"""
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 {wasm}{mods}
@@ -1965,7 +1981,7 @@ def web_cargo(root, a):
 {native}"""
         features = ""
     else:
-        deps += f'arkui-web = {{ path = "{web}", default-features = false }}\n'
+        deps += f'arkui-web = {{ path = "{web}", default-features = false{", features = [" + dyn[2:] + "]" if dyn else ""} }}\n'
         targets = f"""
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 {mods}"""
@@ -2047,8 +2063,9 @@ def write_web(root, a, out):
 
 def desktop_features(root, a):
     """arkui's features for the desktop's devices of the app's modules
-    (module.toml's `[desktop]` `feature`), and `host`."""
-    out = ["host"]
+    (module.toml's `[desktop]` `feature`), `host`, and `dynamic-theme` for
+    an app that takes it (`dynamic_theme`)."""
+    out = ["host"] + (["dynamic-theme"] if dynamic_theme(root, a) else [])
     for n in module_names(root, a):
         d = module(root, n).get("desktop")
         if d and d.get("feature"):

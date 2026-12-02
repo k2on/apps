@@ -44,6 +44,8 @@ pub use arkui_glyphs::set_app as set_app_mark;
 pub use leptos::prelude::AnyView;
 
 pub mod button;
+#[cfg(feature = "dynamic-theme")]
+mod dynamic;
 #[cfg(feature = "ssr")]
 pub mod export;
 pub mod fields;
@@ -600,6 +602,8 @@ fn root_element() -> Option<web_sys::Element> {
 /// drawn again after every message, the keyboard listened to, and what
 /// the address asks for done.
 pub fn run<W: WebHosted>(app: WebHost<W>) {
+    #[cfg(feature = "dynamic-theme")]
+    ark_app::theme::host(dynamic::take);
     let doc = web_sys::window().and_then(|w| w.document()).expect("a document");
     if let Some(root) = root_element() {
         let _ = root.set_attribute("data-accent", W::ACCENT);
@@ -781,6 +785,8 @@ fn install<W: WebHosted>(app: WebHost<W>) -> Rc<RefCell<WebHost<W>>> {
 /// was written with are the browser's no more: a press is the click's.
 #[cfg(feature = "hydrate")]
 pub fn hydrate<W: WebHosted>(app: WebHost<W>) {
+    #[cfg(feature = "dynamic-theme")]
+    ark_app::theme::host(dynamic::take);
     use wasm_bindgen::closure::Closure;
     let doc = web_sys::window().and_then(|w| w.document()).expect("a document");
     let root = root_element().expect("a root");

@@ -33,7 +33,7 @@ use iced::keyboard::{key::Named, Key};
 use iced::widget::{column, container, row, rule, Column, Space};
 use iced::{Alignment, Background, Border, Element, Event, Length, Point, Rectangle, Size, Vector};
 
-use crate::layout_tokens::{DROPDOWN_HEIGHT, DROPDOWN_WIDTH};
+use crate::layout_tokens::{dropdown_height, dropdown_width};
 use crate::panel::{self, ENTRY_GAP, ENTRY_PAD_X, PADDING};
 use crate::parts::Tint;
 use crate::text::{self, text};
@@ -41,7 +41,9 @@ use crate::theme::of;
 use crate::{glyphs, icon, style};
 
 /// The search line's height, a group's heading's and a row's.
-pub const SEARCH: f32 = crate::layout_tokens::SEARCH_HEIGHT;
+pub fn search() -> f32 {
+    crate::layout_tokens::search_height()
+}
 pub const HEADING: f32 = panel::TITLE;
 pub const ROW: f32 = panel::ENTRY;
 /// What the list says when nothing is found.
@@ -61,9 +63,9 @@ pub fn search_picker<M: Clone + 'static>(
     let chosen = choices.iter().find(|c| c.tag == selected).cloned();
     let value: Element<'static, M> = match &chosen {
         Some(c) => row![
-            icon::tinted(shape(&c.glyph), icon::SIZE, |p| p.background.base.text.scale_alpha(0.6)),
+            icon::tinted(shape(&c.glyph), icon::size(), |p| p.background.base.text.scale_alpha(0.6)),
             text(c.title.clone())
-                .size(crate::layout_tokens::TYPE_BODY)
+                .size(crate::layout_tokens::type_body())
                 .width(Length::Fill)
                 .wrapping(text::Wrapping::None),
         ]
@@ -71,9 +73,9 @@ pub fn search_picker<M: Clone + 'static>(
         .align_y(Alignment::Center)
         .into(),
         None => row![
-            icon::tinted(glyphs::UNCHOSEN, icon::SIZE, |p| p.warning.base.color),
+            icon::tinted(glyphs::UNCHOSEN, icon::size(), |p| p.warning.base.color),
             text(unset)
-                .size(crate::layout_tokens::TYPE_BODY)
+                .size(crate::layout_tokens::type_body())
                 .width(Length::Fill)
                 .wrapping(text::Wrapping::None)
                 .style(Tint::Caution.text()),
@@ -83,20 +85,20 @@ pub fn search_picker<M: Clone + 'static>(
         .into(),
     };
     let face = column![
-        text(label.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::dim),
+        text(label.to_string()).size(crate::layout_tokens::type_footnote()).style(style::dim),
         container(
             row![
                 value,
-                icon::tinted(glyphs::CHOOSE, icon::SIZE, |p| p.background.base.text.scale_alpha(0.5))
+                icon::tinted(glyphs::CHOOSE, icon::size(), |p| p.background.base.text.scale_alpha(0.5))
             ]
             .spacing(ENTRY_GAP)
             .align_y(Alignment::Center)
         )
-        .padding([crate::layout_tokens::POINTER_SPACE_S, crate::layout_tokens::SPACE_S])
+        .padding([crate::layout_tokens::pointer_space_s(), crate::layout_tokens::space_s()])
         .width(Length::Fill)
         .style(field),
     ]
-    .spacing(crate::layout_tokens::SPACE_XS);
+    .spacing(crate::layout_tokens::space_xs());
     Element::new(Picker {
         face: face.into(),
         choices,
@@ -172,13 +174,15 @@ fn lines(choices: &[Choice], s: &Searching) -> Vec<Line> {
 }
 
 /// How tall the list may be.
-const LIST: f32 = DROPDOWN_HEIGHT - SEARCH - 1.0 - PADDING * 2.0;
+fn list() -> f32 {
+    dropdown_height() - search() - 1.0 - PADDING * 2.0
+}
 
 /// The lines shown from `first`: as many whole lines as fit.
 fn shown(all: &[Line], first: usize) -> &[Line] {
     let mut h = 0.0;
     let mut end = first;
-    while end < all.len() && h + all[end].height() <= LIST {
+    while end < all.len() && h + all[end].height() <= list() {
         h += all[end].height();
         end += 1;
     }
@@ -189,7 +193,7 @@ fn shown(all: &[Line], first: usize) -> &[Line] {
 fn last_first(all: &[Line]) -> usize {
     let mut h = 0.0;
     let mut i = all.len();
-    while i > 0 && h + all[i - 1].height() <= LIST {
+    while i > 0 && h + all[i - 1].height() <= list() {
         h += all[i - 1].height();
         i -= 1;
     }
@@ -335,17 +339,17 @@ impl<M: Clone + 'static> Widget<M, iced::Theme, iced::Renderer> for Picker<M> {
 /// The dropdown drawn: the search line, a rule, the lines shown.
 fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &Searching, first: usize) -> Element<'static, M> {
     let typed: Element<'static, M> = match s.query.is_empty() {
-        true => text(prompt.to_string()).size(crate::layout_tokens::TYPE_BODY).style(style::dim).into(),
+        true => text(prompt.to_string()).size(crate::layout_tokens::type_body()).style(style::dim).into(),
         false => text(s.query.clone())
-            .size(crate::layout_tokens::TYPE_BODY)
+            .size(crate::layout_tokens::type_body())
             .wrapping(text::Wrapping::None)
             .into(),
     };
     // The caret, after what is typed: the keys are here.
     let caret = container(
         Space::new()
-            .width(crate::layout_tokens::HAIRLINE_WIDTH)
-            .height(crate::layout_tokens::CARET_HEIGHT),
+            .width(crate::layout_tokens::hairline_width())
+            .height(crate::layout_tokens::caret_height()),
     )
     .style(|t| container::Style {
         background: Some(Background::Color(of(t).background.base.text)),
@@ -353,17 +357,17 @@ fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &
     });
     let search = container(
         row![
-            icon::tinted(glyphs::SEARCH, icon::SIZE, |p| p.background.strong.text),
+            icon::tinted(glyphs::SEARCH, icon::size(), |p| p.background.strong.text),
             row![typed, caret].align_y(Alignment::Center)
         ]
         .spacing(ENTRY_GAP)
         .align_y(Alignment::Center),
     )
     .padding([0.0, ENTRY_PAD_X])
-    .center_y(Length::Fixed(SEARCH));
+    .center_y(Length::Fixed(search()));
     let all = lines(choices, s);
     let list: Element<'static, M> = match all.is_empty() {
-        true => container(text(EMPTY).size(crate::layout_tokens::TYPE_BODY).style(style::dim))
+        true => container(text(EMPTY).size(crate::layout_tokens::type_body()).style(style::dim))
             .center_x(Length::Fill)
             .center_y(Length::Fixed(ROW))
             .into(),
@@ -372,7 +376,7 @@ fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &
             .fold(Column::new(), |col, l| {
                 col.push(match l {
                     Line::Heading(name) => Element::from(
-                        container(text(name.clone()).size(crate::layout_tokens::TYPE_CAPTION).style(style::dim))
+                        container(text(name.clone()).size(crate::layout_tokens::type_caption()).style(style::dim))
                             .padding([0.0, ENTRY_PAD_X])
                             .center_y(Length::Fixed(HEADING)),
                     ),
@@ -381,26 +385,26 @@ fn drop_panel<M: 'static>(choices: &[Choice], selected: &str, prompt: &str, s: &
             })
             .into(),
     };
-    panel::panel(column![search, rule::horizontal(1).style(style::edge), list], DROPDOWN_WIDTH).into()
+    panel::panel(column![search, rule::horizontal(1).style(style::edge), list], dropdown_width()).into()
 }
 
 fn choice_row<M: 'static>(c: &Choice, chosen: bool, lit: bool) -> Element<'static, M> {
     let tint = Tint::named(&c.tint);
     let mut line = row![
-        icon::tinted(shape(&c.glyph), icon::SIZE, |p| p.background.base.text.scale_alpha(0.6)),
+        icon::tinted(shape(&c.glyph), icon::size(), |p| p.background.base.text.scale_alpha(0.6)),
         text(c.title.clone())
-            .size(crate::layout_tokens::TYPE_BODY)
+            .size(crate::layout_tokens::type_body())
             .width(Length::Fill)
             .wrapping(text::Wrapping::None),
     ]
     .spacing(ENTRY_GAP)
     .align_y(Alignment::Center);
     if !c.detail.is_empty() {
-        line = line.push(text(c.detail.clone()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(tint.text()));
+        line = line.push(text(c.detail.clone()).size(crate::layout_tokens::type_footnote()).style(tint.text()));
     }
     let tick: Element<'static, M> = match chosen {
-        true => icon::tinted(glyphs::TICK, icon::SIZE, |p| p.primary.base.color).into(),
-        false => Space::new().width(icon::SIZE).into(),
+        true => icon::tinted(glyphs::TICK, icon::size(), |p| p.primary.base.color).into(),
+        false => Space::new().width(icon::size()).into(),
     };
     container(line.push(tick))
         .padding([0.0, ENTRY_PAD_X])
@@ -436,7 +440,7 @@ impl<M> Down<'_, M> {
         }
         let s = self.state.open.as_ref()?;
         let all = lines(self.choices, s);
-        let mut y = bounds.y + PADDING + SEARCH + 1.0;
+        let mut y = bounds.y + PADDING + search() + 1.0;
         for l in shown(&all, self.state.first) {
             if p.y >= y && p.y < y + l.height() {
                 return match l {
@@ -479,7 +483,7 @@ impl<M> overlay::Overlay<M, iced::Theme, iced::Renderer> for Down<'_, M> {
             true => (self.field.y - 4.0 - h).max(panel::EDGE),
             false => below,
         };
-        let x = self.field.x.min(bounds.width - DROPDOWN_WIDTH - panel::EDGE).max(panel::EDGE);
+        let x = self.field.x.min(bounds.width - dropdown_width() - panel::EDGE).max(panel::EDGE);
         node.move_to(Point::new(x, y))
     }
 

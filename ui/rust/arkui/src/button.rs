@@ -6,7 +6,7 @@
 //! link is underlined and keeps its colour ([`underlined`]); an icon gets the
 //! faintest tint behind it ([`crate::style::quiet`]). The icon button is
 //! money's, a glyph from [`crate::glyphs`] in the text colour at
-//! [`crate::icon::SIZE`] with a little room around it, so the same action is
+//! [`crate::icon::size()`] with a little room around it, so the same action is
 //! the same shape in both apps.
 use crate::text::{self, text};
 use iced::widget::{button, container, rule, Button};

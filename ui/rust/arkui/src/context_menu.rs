@@ -35,7 +35,7 @@ use iced::keyboard::{key::Named, Key};
 use iced::widget::{column, svg, Column};
 use iced::{Background, Border, Element, Event, Length, Point, Rectangle, Size, Vector};
 
-use crate::menu::{Anchor, Menu, MAX_WIDTH, MIN_WIDTH};
+use crate::menu::{max_width, min_width, Anchor, Menu};
 use crate::panel::{self, ENTRY, PADDING, TITLE};
 use crate::{fit, icon, style};
 
@@ -91,18 +91,18 @@ pub fn on_row<'a, M: Clone + 'a>(content: impl Into<Element<'a, M>>, title: impl
 
 /// As wide as its longest label, within a menu's range.
 fn width_for<M>(items: &[Item<M>]) -> f32 {
-    panel::width_for(items.iter().map(|i| (i.label.as_str(), 0.0)), MIN_WIDTH, MAX_WIDTH)
+    panel::width_for(items.iter().map(|i| (i.label.as_str(), 0.0)), min_width(), max_width())
 }
 
 /// The panel, drawn with nothing lit: the lit row's wash is drawn under it
 /// by the overlay, which is what knows where the pointer and the keys are.
 fn panel_of<'a, M: 'a>(title: &str, items: &[Item<M>]) -> Element<'a, M> {
     let width = width_for(items);
-    let budget = panel::chars(width, panel::ENTRY_CHROME);
+    let budget = panel::chars(width, panel::entry_chrome());
     let rows: Column<'a, M> = items.iter().fold(column![].spacing(0), |col, i| {
         let destructive = i.destructive;
         let label = text(fit::tail(&i.label, budget))
-            .size(crate::layout_tokens::TYPE_BODY)
+            .size(crate::layout_tokens::type_body())
             .width(Length::Fill)
             .wrapping(text::Wrapping::None)
             .style(move |theme| text::Style {
@@ -115,8 +115,8 @@ fn panel_of<'a, M: 'a>(title: &str, items: &[Item<M>]) -> Element<'a, M> {
         let glyph = i.glyph.map(|g| {
             let g: Element<'a, M> = match destructive {
                 true => svg(svg::Handle::from_memory(g))
-                    .width(icon::SIZE)
-                    .height(icon::SIZE)
+                    .width(icon::size())
+                    .height(icon::size())
                     .style(|theme, _| svg::Style {
                         color: Some(crate::theme::of(theme).danger.base.color),
                     })

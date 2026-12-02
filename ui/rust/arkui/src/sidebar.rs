@@ -22,7 +22,9 @@ use crate::line::Line;
 use crate::{icon, style};
 
 /// What a window that has a sidebar usually makes it, edge included.
-pub const WIDTH: f32 = crate::layout_tokens::SIDEBAR_WIDTH;
+pub fn width() -> f32 {
+    crate::layout_tokens::sidebar_width()
+}
 
 /// One place in the sidebar.
 pub struct Item<'a, M> {
@@ -70,7 +72,7 @@ pub fn view_with_footer<'a, M: Clone + 'a>(
     id: &'static str,
     footer: Option<Element<'a, M>>,
 ) -> Element<'a, M> {
-    let mut side = column![].spacing(crate::layout_tokens::HAIRLINE_WIDTH).padding(Padding {
+    let mut side = column![].spacing(crate::layout_tokens::hairline_width()).padding(Padding {
         top: padding,
         right: 10.0,
         bottom: padding,
@@ -82,7 +84,7 @@ pub fn view_with_footer<'a, M: Clone + 'a>(
             side = side.push(
                 container(
                     text(item.heading.unwrap_or_default())
-                        .size(crate::layout_tokens::TYPE_CAPTION)
+                        .size(crate::layout_tokens::type_caption())
                         .font(crate::hero::BOLD)
                         .style(style::faint(0.45)),
                 )
@@ -102,7 +104,7 @@ pub fn view_with_footer<'a, M: Clone + 'a>(
         // `Wrapping::None` text would draw at full length, under the balance.
         let label = Line::new(item.label, 13.0, Cut::Middle, move |theme| style::entry_text(theme, lit));
         let mut line = row![icon::line(item.glyph, lit), container(label).width(Length::Fill)]
-            .spacing(crate::layout_tokens::POINTER_SPACE_S)
+            .spacing(crate::layout_tokens::pointer_space_s())
             .align_y(Alignment::Center);
         if let Some(trailing) = item.trailing {
             line = line.push(container(trailing).padding(Padding::ZERO.left(4)));
@@ -111,7 +113,7 @@ pub fn view_with_footer<'a, M: Clone + 'a>(
             mouse_area(
                 container(line)
                     .width(Length::Fill)
-                    .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_M])
+                    .padding([crate::layout_tokens::space_xs(), crate::layout_tokens::pointer_space_m()])
                     .style(move |theme| style::entry(theme, on_cursor, focused)),
             )
             .on_press(item.press),
@@ -121,7 +123,7 @@ pub fn view_with_footer<'a, M: Clone + 'a>(
     let body: Element<'a, M> = match footer {
         Some(f) => column![
             places,
-            container(f).padding([crate::layout_tokens::SPACE_S, crate::layout_tokens::POINTER_SPACE_M])
+            container(f).padding([crate::layout_tokens::space_s(), crate::layout_tokens::pointer_space_m()])
         ]
         .into(),
         None => places,
@@ -129,7 +131,7 @@ pub fn view_with_footer<'a, M: Clone + 'a>(
     container(body)
         // Its edge, a pixel, is part of its width (drawn by the window beside
         // it, `style::edge`), so the page is as wide as the window less this.
-        .width(Length::Fixed(width - crate::layout_tokens::HAIRLINE_WIDTH))
+        .width(Length::Fixed(width - crate::layout_tokens::hairline_width()))
         .height(Length::Fill)
         .style(style::surface)
         .into()

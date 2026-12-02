@@ -21,7 +21,7 @@ pub(super) fn ark_button<M: Clone + 'static>(
     busy: bool,
     tap: M,
 ) -> Element<'static, M> {
-    use crate::layout_tokens::{SPACE_L, SPACE_M, SPACE_S, TYPE_BODY};
+    use crate::layout_tokens::{space_l, space_m, space_s, type_body};
     use ark_app::view::ButtonLook;
     let mark = match busy {
         true => Some(shape("refresh-cw")),
@@ -29,14 +29,14 @@ pub(super) fn ark_button<M: Clone + 'static>(
     };
     let label = row![]
         .push_maybe(mark.map(|g| icon::plain(g, true)))
-        .push(text(title).size(TYPE_BODY).font(crate::hero::BOLD))
-        .spacing(SPACE_S)
+        .push(text(title).size(type_body()).font(crate::hero::BOLD))
+        .spacing(space_s())
         .align_y(Alignment::Center);
     let label: Element<'static, M> = match wide {
         true => container(label).center_x(Length::Fill).into(),
         false => label.into(),
     };
-    let b = button(label).padding([if wide { SPACE_M } else { SPACE_S }, SPACE_L]);
+    let b = button(label).padding([if wide { space_m() } else { space_s() }, space_l()]);
     let b = match look {
         ButtonLook::Plain => b.style(style::action),
         ButtonLook::Bordered => b.style(style::wide(false)),

@@ -9,7 +9,7 @@
 //! doc of [`crate::panel`] says why. Nor does it need to know where the list
 //! is on screen: only how far the pointer has moved.
 //!
-//! **A press that never moves is a click.** Under [`THRESHOLD`] pixels of
+//! **A press that never moves is a click.** Under [`threshold()`] pixels of
 //! travel nothing lifts, and letting go is [`Drop::Click`], so a row still
 //! does what a click on it did.
 //!
@@ -28,20 +28,24 @@ use iced::{Element, Length, Shadow, Vector};
 use crate::motion::{self, Slide, Spring};
 
 /// How far, in pixels, a press travels before it is a drag.
-pub const THRESHOLD: f32 = crate::layout_tokens::DRAG_THRESHOLD;
+pub fn threshold() -> f32 {
+    crate::layout_tokens::drag_threshold()
+}
 
 /// What a row slides out of the way on: the shared move
-/// ([`motion::SMOOTH`]), critically damped, so the gap is open by the time
+/// ([`motion::smooth()`]), critically damped, so the gap is open by the time
 /// the eye is on it. Sent back on its way — the pointer turned — it turns
 /// from where it is ([`crate::motion`]).
-pub const SLIDING: Spring = motion::SMOOTH;
+pub fn sliding() -> Spring {
+    motion::smooth()
+}
 
 /// What a row let go at `speed` settles into its place on, setting off as
 /// fast as the pointer was going: thrown — at least a flick's speed — a
-/// little under critically damped ([`motion::THROWN`]), so it swings a hair
+/// little under critically damped ([`motion::thrown()`]), so it swings a hair
 /// past and comes back, as a thing thrown does; put down, critically damped
-/// ([`motion::SMOOTH`]). The phones' `Springs.settle` and `released`, by
-/// [`motion::released`]. Either way it is at rest within [`motion::CAP`].
+/// ([`motion::smooth()`]). The phones' `Springs.settle` and `released`, by
+/// [`motion::released`]. Either way it is at rest within [`motion::cap()`].
 pub fn settling(speed: f32) -> Spring {
     motion::released(speed)
 }
@@ -51,7 +55,9 @@ pub fn settling(speed: f32) -> Spring {
 const HELD: Duration = Duration::from_millis(60);
 
 /// How much bigger a lifted row is drawn than its place.
-pub const LIFT: f32 = crate::motion_tokens::LIFT;
+pub fn lift() -> f32 {
+    crate::motion_tokens::lift()
+}
 
 /// A press on one row of a list `rows` long, each `row` tall, and the drag
 /// it may become.
@@ -83,7 +89,7 @@ pub enum Drop {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Settle {
     pub to: usize,
-    /// When it was let go: past [`motion::CAP`] it is in its place.
+    /// When it was let go: past [`motion::cap()`] it is in its place.
     since: Instant,
     slide: Slide,
 }
@@ -91,7 +97,7 @@ pub struct Settle {
 impl Settle {
     /// Whether the cap has gone by at `now`, however the spring stands.
     fn capped(&self, now: Instant) -> bool {
-        now.saturating_duration_since(self.since) >= motion::CAP
+        now.saturating_duration_since(self.since) >= motion::cap()
     }
 
     /// How far the row is from its place at `now`.
@@ -170,13 +176,13 @@ impl Reorder {
             self.moved = now;
         }
         self.y = y;
-        if !self.dragging && (y - self.press).abs() < THRESHOLD {
+        if !self.dragging && (y - self.press).abs() < threshold() {
             return;
         }
         self.dragging = true;
         let landing = (self.from as f32 * self.row + self.lift()) / self.row;
         self.to = (landing.round().max(0.0) as usize).min(self.rows.saturating_sub(1));
-        let sliding = SLIDING.or_instant();
+        let sliding = sliding().or_instant();
         for i in 0..self.rows {
             let target = self.gap(i);
             self.slides[i].toward(target, now, sliding);
@@ -288,14 +294,14 @@ pub fn list<'a, M: 'a>(rows: Vec<Element<'a, M>>, row: f32, drag: Option<&Reorde
     let shadowed = container(r).style(|_| container::Style {
         shadow: Shadow {
             color: iced::Color::from_rgba(0.0, 0.0, 0.0, 0.35),
-            offset: Vector::new(0.0, crate::layout_tokens::SPACE_XS),
-            blur_radius: crate::layout_tokens::SHADOW_BLUR,
+            offset: Vector::new(0.0, crate::layout_tokens::space_xs()),
+            blur_radius: crate::layout_tokens::shadow_blur(),
         },
         ..container::Style::default()
     });
     let top = column![
         Space::new().height(Length::Fixed(at as f32 * row)),
-        motion::transformed(shadowed, Vector::new(0.0, by), LIFT, 0.0, 0.0),
+        motion::transformed(shadowed, Vector::new(0.0, by), lift(), 0.0, 0.0),
     ];
     stack![under, top].into()
 }

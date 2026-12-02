@@ -14,7 +14,7 @@ use crate::panel::{self, ENTRY, ENTRY_GAP, PADDING, TITLE, TITLE_CHROME};
 use crate::{icon, style, vim};
 
 /// The narrowest a menu is. **A menu is as wide as its longest entry**, within
-/// [`MIN_WIDTH`]..=[`MAX_WIDTH`], which is AppKit's rule: an `NSMenu` sizes
+/// [`min_width()`]..=[`max_width()`], which is AppKit's rule: an `NSMenu` sizes
 /// itself to its widest item and only truncates when it runs out of screen.
 /// harken's was a flat 198, so `Go to Goldberg Variations, BWV 988` had to be
 /// cut to fit it — through the middle, spending the budget on `Go to` and an
@@ -22,8 +22,12 @@ use crate::{icon, style, vim};
 /// second line drew over its neighbour. The minimum is that old width, so
 /// nothing narrows; the maximum is what stops one long title making a menu
 /// the width of the window.
-pub const MIN_WIDTH: f32 = crate::layout_tokens::MENU_MIN_WIDTH;
-pub const MAX_WIDTH: f32 = crate::layout_tokens::MENU_MAX_WIDTH;
+pub fn min_width() -> f32 {
+    crate::layout_tokens::menu_min_width()
+}
+pub fn max_width() -> f32 {
+    crate::layout_tokens::menu_max_width()
+}
 
 /// How far a submenu laps over the menu it hangs off: **exactly the parent's
 /// own padding, so the lit row inside it touches the submenu's edge.**
@@ -178,7 +182,7 @@ impl<M> Menu<M> {
         }
     }
 
-    /// As wide as its longest entry, within [`MIN_WIDTH`]..=[`MAX_WIDTH`].
+    /// As wide as its longest entry, within [`min_width()`]..=[`max_width()`].
     ///
     /// Counted against [`panel::ENTRY_CHAR`], which errs wide. The entry that
     /// owns a submenu carries a chevron at the end of its row, so it needs that
@@ -187,19 +191,19 @@ impl<M> Menu<M> {
         panel::width_for(
             entries.iter().map(|e| {
                 let extra = match e.opens_submenu() {
-                    true => icon::SIZE + ENTRY_GAP,
+                    true => icon::size() + ENTRY_GAP,
                     false => 0.0,
                 };
                 (e.label.as_str(), extra)
             }),
-            MIN_WIDTH,
-            MAX_WIDTH,
+            min_width(),
+            max_width(),
         )
     }
 
     /// How many characters of a label its width affords.
     pub fn label_chars(&self) -> usize {
-        panel::chars(self.width, panel::ENTRY_CHROME)
+        panel::chars(self.width, panel::entry_chrome())
     }
 
     /// …and of the title, which sits in a line with no glyph column.

@@ -681,6 +681,8 @@ pub mod manifest;
 mod platform;
 pub mod shell;
 pub mod shots;
+#[cfg(feature = "dynamic-theme")]
+pub mod theme;
 pub mod view;
 
 /// A view's words: a template whose holes are filled apart.

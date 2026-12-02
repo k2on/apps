@@ -24,7 +24,7 @@ use iced::widget::{column, container, mouse_area, rule, scrollable};
 use iced::{Element, Length, Padding, Point};
 
 use crate::fit::middle;
-use crate::panel::{self, ENTRY_CHROME};
+use crate::panel::{self, entry_chrome};
 use crate::{glyphs, icon, menu, style, table, vim};
 
 /// A picker is as wide as its longest name and no wider, within this range. A
@@ -32,11 +32,17 @@ use crate::{glyphs, icon, menu, style, table, vim};
 /// that failed to fill rather than one sized to what is in it. The minimum is
 /// what a `New …` row needs, so a panel holding one short name is not narrower
 /// than its own last row.
-pub const MIN_WIDTH: f32 = crate::layout_tokens::PICKER_MIN_WIDTH;
-pub const MAX_WIDTH: f32 = crate::layout_tokens::PICKER_MAX_WIDTH;
+pub fn min_width() -> f32 {
+    crate::layout_tokens::picker_min_width()
+}
+pub fn max_width() -> f32 {
+    crate::layout_tokens::picker_max_width()
+}
 /// Thirty rows scroll inside a panel of a known size rather than growing one
 /// off the screen.
-pub const MAX_HEIGHT: f32 = crate::layout_tokens::PICKER_MAX_HEIGHT;
+pub fn max_height() -> f32 {
+    crate::layout_tokens::picker_max_height()
+}
 
 /// One row: what it stands for, what it is called, and whether it is ticked.
 #[derive(Debug, Clone, PartialEq)]
@@ -109,20 +115,20 @@ impl<T: Clone> Picker<T> {
     }
 
     /// As wide as the longest name it holds, the new row's included, within
-    /// [`MIN_WIDTH`]..=[`MAX_WIDTH`]. A name too long for the maximum gets an
+    /// [`min_width()`]..=[`max_width()`]. A name too long for the maximum gets an
     /// ellipsis through its middle rather than a wider panel.
     pub fn width_for(choices: &[Choice<T>], new_row: Option<&str>) -> f32 {
         panel::width_for(
             choices.iter().map(|c| (c.name.as_str(), 0.0)).chain(new_row.map(|n| (n, 0.0))),
-            MIN_WIDTH,
-            MAX_WIDTH,
+            min_width(),
+            max_width(),
         )
     }
 
     /// How many characters of a name the width it was built at affords. Read
     /// back from the answer, so the estimate is consulted once, not twice.
     pub fn label_chars(&self) -> usize {
-        panel::chars(self.width, ENTRY_CHROME)
+        panel::chars(self.width, entry_chrome())
     }
 
     /// How many rows the cursor walks: the choices, and the new row.
@@ -144,7 +150,7 @@ impl<T: Clone> Picker<T> {
     /// How tall it comes out as a submenu, which is the only way anything
     /// places it — a centred panel's height is the layout's business.
     pub fn submenu_height(&self) -> f32 {
-        menu::submenu_height(self.rows(), MAX_HEIGHT)
+        menu::submenu_height(self.rows(), max_height())
     }
 
     /// `<Enter>`: toggle the row, or start naming a new one.
@@ -223,7 +229,7 @@ pub fn view<'a, M: Clone + 'a, T: Clone>(picker: &'a Picker<T>, focused: bool, m
                 .id(NAMING)
                 .on_input(msgs.name)
                 .on_submit(msgs.create.clone())
-                .size(crate::layout_tokens::TYPE_BODY)
+                .size(crate::layout_tokens::type_body())
                 .padding(Padding::from([4.0, 6.0])),
         ),
         (Some(label), None) => {
@@ -251,18 +257,18 @@ pub fn view<'a, M: Clone + 'a, T: Clone>(picker: &'a Picker<T>, focused: bool, m
     let inside: Element<'a, M> = match picker.origin {
         Some(_) => body,
         None => column![
-            container(text(middle(&picker.title, 38)).size(crate::layout_tokens::TYPE_BODY)).padding(Padding::from([4.0, 10.0])),
+            container(text(middle(&picker.title, 38)).size(crate::layout_tokens::type_body())).padding(Padding::from([4.0, 10.0])),
             container(
                 text("j k move  \u{00b7}  <Enter> toggles  \u{00b7}  <Esc> back")
-                    .size(crate::layout_tokens::TYPE_CAPTION)
+                    .size(crate::layout_tokens::type_caption())
                     .style(style::dim)
             )
             .padding(Padding::from([0.0, 10.0])),
             rule::horizontal(1),
             body,
         ]
-        .spacing(crate::layout_tokens::SPACE_XS)
+        .spacing(crate::layout_tokens::space_xs())
         .into(),
     };
-    panel::panel(inside, picker.width).max_height(MAX_HEIGHT).into()
+    panel::panel(inside, picker.width).max_height(max_height()).into()
 }

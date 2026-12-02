@@ -17,7 +17,7 @@ use iced::{Alignment, Element, Length, Padding};
 
 use crate::fit::Cut;
 use crate::line::Line;
-use crate::{art, style, vim, SCROLLBAR};
+use crate::{art, scrollbar, style, vim};
 
 /// A card grid's geometry: the narrowest a card is drawn, the gap between
 /// two, and the page's padding either side.
@@ -49,7 +49,7 @@ impl Shelf {
     /// narrower than the rest. One card in five at the wrong size reads as a
     /// rendering fault and is an off-by-ten.
     pub fn room(&self, pane: f32) -> f32 {
-        (pane - self.padding * 2.0 - SCROLLBAR).max(0.0)
+        (pane - self.padding * 2.0 - scrollbar()).max(0.0)
     }
 
     /// How many cards fit across a pane `pane` wide. At least one.
@@ -132,7 +132,7 @@ pub fn view<'a, M: Clone + 'a>(
     }
     // Clear of the scrollbar on the right, which `room` has already left.
     let padding = Padding {
-        right: shelf.padding + SCROLLBAR,
+        right: shelf.padding + scrollbar(),
         ..Padding::new(shelf.padding)
     };
     let page: Element<'a, M> = container(page).padding(padding).into();
@@ -151,7 +151,9 @@ pub fn view<'a, M: Clone + 'a>(
 }
 
 /// How far the focus's ground reaches past a card's picture on each side.
-const PLATE: f32 = crate::layout_tokens::POINTER_SPACE_S;
+fn plate() -> f32 {
+    crate::layout_tokens::pointer_space_s()
+}
 
 /// One card `side` wide ([`Shelf::side`]): the picture, the name, and what
 /// is under it. Under the cursor it stands on the focus's rounded ground
@@ -159,7 +161,7 @@ const PLATE: f32 = crate::layout_tokens::POINTER_SPACE_S;
 /// inside the card's width, so the picture is a little narrower than the
 /// card and the grid's geometry is the same with or without it.
 pub fn view_card<'a, M: Clone + 'a>(side: f32, card: &Card<M>, on_cursor: bool, hover: M) -> Element<'a, M> {
-    let inner = (side - 2.0 * PLATE).max(1.0);
+    let inner = (side - 2.0 * plate()).max(1.0);
     let corner = if card.round { inner / 2.0 } else { 6.0 };
     mouse_area(
         container(
@@ -169,20 +171,20 @@ pub fn view_card<'a, M: Clone + 'a>(side: f32, card: &Card<M>, on_cursor: bool, 
                 // the layout node is as wide as the text, so a long title ran
                 // straight through the card beside it.
                 text(crate::fit::drawable(&card.title).into_owned())
-                    .size(crate::layout_tokens::TYPE_BODY)
+                    .size(crate::layout_tokens::type_body())
                     .width(Length::Fixed(inner))
                     .style(|theme| text::Style {
                         color: Some(crate::theme::of(theme).background.base.text),
                         ..Default::default()
                     }),
                 text(crate::fit::drawable(&card.under).into_owned())
-                    .size(crate::layout_tokens::TYPE_FOOTNOTE)
+                    .size(crate::layout_tokens::type_footnote())
                     .width(Length::Fixed(inner))
                     .style(style::faint(0.5)),
             ]
-            .spacing(crate::layout_tokens::SPACE_XS),
+            .spacing(crate::layout_tokens::space_xs()),
         )
-        .padding(PLATE)
+        .padding(plate())
         .width(Length::Fixed(side))
         .style(move |t| style::row(t, on_cursor, true, false)),
     )
@@ -193,7 +195,7 @@ pub fn view_card<'a, M: Clone + 'a>(side: f32, card: &Card<M>, on_cursor: bool, 
 
 /// What a page says when it has nothing to show.
 pub fn empty_page<'a, M: 'a>(message: &'a str, padding: f32) -> Element<'a, M> {
-    container(text(message).size(crate::layout_tokens::TYPE_BODY).style(style::faint(0.5)))
+    container(text(message).size(crate::layout_tokens::type_body()).style(style::faint(0.5)))
         .padding(padding)
         .into()
 }
@@ -230,7 +232,7 @@ pub fn header<'a, M: Clone + 'a>(
             column![
                 Line::new(kind, 10.0, Cut::End, faint),
                 text(crate::fit::drawable(&name).into_owned())
-                    .size(crate::layout_tokens::TYPE_LARGE_TITLE)
+                    .size(crate::layout_tokens::type_large_title())
                     .font(crate::hero::BOLD)
                     .wrapping(text::Wrapping::Word),
                 match open_under {
@@ -238,14 +240,14 @@ pub fn header<'a, M: Clone + 'a>(
                     None => under_line(under).into(),
                 },
                 text(crate::fit::drawable(&facts).into_owned())
-                    .size(crate::layout_tokens::TYPE_CAPTION)
+                    .size(crate::layout_tokens::type_caption())
                     .wrapping(text::Wrapping::Word)
                     .style(style::faint(0.5)),
             ]
-            .spacing(crate::layout_tokens::SPACE_XS)
+            .spacing(crate::layout_tokens::space_xs())
             .width(Length::Fill),
         ]
-        .spacing(crate::layout_tokens::SPACE_L)
+        .spacing(crate::layout_tokens::space_l())
         .align_y(Alignment::Center),
     )
     .padding(Padding {

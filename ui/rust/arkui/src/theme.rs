@@ -120,7 +120,7 @@ pub fn scrim(theme: &Theme) -> Color {
         true => crate::tokens::dark::SCRIM,
         false => crate::tokens::light::SCRIM,
     };
-    c.scale_alpha(crate::layout_tokens::SCRIM_OPACITY)
+    c.scale_alpha(crate::layout_tokens::scrim_opacity())
 }
 
 /// The app's colours for whichever of the two themes iced picked.

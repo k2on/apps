@@ -31,13 +31,15 @@ use crate::{art, glyphs, icon, panel};
 /// How tall the account button is — and as wide: a circle. Declared,
 /// because the menu is placed before iced lays the button out: a bar
 /// holding it is given this height, and the menu hangs from its bottom.
-pub const HEIGHT: f32 = crate::layout_tokens::ACCOUNT_SIZE;
+pub fn height() -> f32 {
+    crate::layout_tokens::account_size()
+}
 
 /// The band at the window's top the face floats in, when it stands
 /// `padding` down: what a page scrolling under it goes soft beneath
 /// ([`crate::edge`]) and where its small header comes ([`crate::compact`]).
 pub fn band(padding: f32) -> f32 {
-    padding + HEIGHT
+    padding + height()
 }
 
 /// Who is signed in, as the app knows them: the name they gave, and the id
@@ -189,11 +191,11 @@ fn ink_on(fill: Color) -> Color {
     }
 }
 
-/// The button: the face ([`face`]), [`HEIGHT`] across. `press` opens the
+/// The button: the face ([`face`]), [`height()`] across. `press` opens the
 /// menu; with the menu up its backdrop is over the button, so a second
 /// click closes it as a click anywhere else does.
 pub fn button<'a, M: Clone + 'a>(account: &Account<M>, picture: Option<&image::Handle>, press: M) -> Element<'a, M> {
-    mouse_area(face(account.who.as_ref(), picture, HEIGHT))
+    mouse_area(face(account.who.as_ref(), picture, height()))
         .on_press(press)
         .interaction(mouse::Interaction::Pointer)
         .into()

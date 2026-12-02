@@ -37,15 +37,17 @@ pub const FIRA_SANS_BOLD: &[u8] = include_bytes!("../fonts/FiraSans-Bold.ttf");
 pub const ASPECT: f32 = 2400.0 / 933.0;
 
 /// How tall a banner `width` wide is drawn: its shape, within reason — a
-/// phone-width page would make a strip, and past [`TALLEST`] a wide monitor
+/// phone-width page would make a strip, and past [`tallest()`] a wide monitor
 /// would make a wall, so it is cropped from there.
 pub fn height(width: f32) -> f32 {
-    (width / ASPECT).clamp(200.0, TALLEST)
+    (width / ASPECT).clamp(200.0, tallest())
 }
 
 /// The tallest a banner is drawn: its whole shape up to a page about 1250
 /// wide.
-pub const TALLEST: f32 = crate::layout_tokens::HERO_TALLEST;
+pub fn tallest() -> f32 {
+    crate::layout_tokens::hero_tallest()
+}
 
 /// The banner: `picture` edge to edge across `width`, square-cornered as a
 /// catalogue's is, `kind` in small capitals and `name` in bold on its
@@ -80,10 +82,13 @@ pub fn banner<'a, M: 'a>(picture: Option<&image::Handle>, kind: &str, name: &str
     };
     let words = container(
         column![
-            text(kind.to_string()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(white(0.85)),
-            text(name.to_string()).size(crate::layout_tokens::TYPE_HERO).font(BOLD).style(white(1.0)),
+            text(kind.to_string()).size(crate::layout_tokens::type_footnote()).style(white(0.85)),
+            text(name.to_string())
+                .size(crate::layout_tokens::type_hero())
+                .font(BOLD)
+                .style(white(1.0)),
         ]
-        .spacing(crate::layout_tokens::POINTER_SPACE_XXS),
+        .spacing(crate::layout_tokens::pointer_space_xxs()),
     )
     .width(Length::Fill)
     .height(Length::Fixed(h))
@@ -118,7 +123,7 @@ fn shade() -> image::Handle {
 
 /// A section's heading, in bold.
 pub fn heading<'a, M: 'a>(title: &str) -> Element<'a, M> {
-    container(text(title.to_string()).size(crate::layout_tokens::TYPE_TITLE).font(BOLD))
+    container(text(title.to_string()).size(crate::layout_tokens::type_title()).font(BOLD))
         .padding(Padding {
             top: 28.0,
             right: 0.0,
@@ -141,12 +146,14 @@ pub struct Entry<M> {
 }
 
 /// The narrowest a [`listing`] column is drawn.
-pub const COLUMN: f32 = crate::layout_tokens::HERO_COLUMN;
+pub fn column_width() -> f32 {
+    crate::layout_tokens::hero_column()
+}
 
 /// How many columns a listing `room` wide has: as many as fit, and no more
 /// than three, past which a line is too short to hold a title.
 pub fn columns(room: f32) -> usize {
-    ((room / COLUMN) as usize).clamp(1, 3)
+    ((room / column_width()) as usize).clamp(1, 3)
 }
 
 /// Entries in `columns` columns, read across, each over a hairline — a
@@ -166,7 +173,7 @@ pub fn grid<'a, M: 'a>(entries: Vec<Element<'a, M>>, columns: usize) -> Element<
     while entries.peek().is_some() {
         let chunk: Vec<_> = entries.by_ref().take(columns).collect();
         let n = chunk.len();
-        let mut line = row![].spacing(crate::layout_tokens::SPACE_XL).align_y(Alignment::Start);
+        let mut line = row![].spacing(crate::layout_tokens::space_xl()).align_y(Alignment::Start);
         for e in chunk {
             line = line.push(e);
         }
@@ -182,29 +189,31 @@ pub fn grid<'a, M: 'a>(entries: Vec<Element<'a, M>>, columns: usize) -> Element<
 /// One entry over its hairline, with `picture` (a cover, a face) at its
 /// left when it has one.
 pub fn entry<'a, M: Clone + 'a>(picture: Option<Element<'a, M>>, e: &Entry<M>, on_cursor: bool, hover: M) -> Element<'a, M> {
-    let title = text(e.title.clone()).size(crate::layout_tokens::TYPE_ROW).style(|t| text::Style {
+    let title = text(e.title.clone()).size(crate::layout_tokens::type_row()).style(|t| text::Style {
         color: Some(theme::of(t).background.base.text),
         ..Default::default()
     });
-    let mut words = column![].spacing(crate::layout_tokens::POINTER_SPACE_XXS).width(Length::Fill);
+    let mut words = column![].spacing(crate::layout_tokens::pointer_space_xxs()).width(Length::Fill);
     if !e.over.is_empty() {
-        words = words.push(text(e.over.clone()).size(crate::layout_tokens::TYPE_CAPTION2).style(style::faint(0.5)));
+        words = words.push(text(e.over.clone()).size(crate::layout_tokens::type_caption2()).style(style::faint(0.5)));
     }
     // The line under is drawn even empty, so a row of entries lines up.
     words = words
         .push(title)
-        .push(text(e.under.clone()).size(crate::layout_tokens::TYPE_CAPTION).style(style::faint(0.5)));
-    let body = row![].spacing(crate::layout_tokens::SPACE_M).align_y(Alignment::Center);
+        .push(text(e.under.clone()).size(crate::layout_tokens::type_caption()).style(style::faint(0.5)));
+    let body = row![].spacing(crate::layout_tokens::space_m()).align_y(Alignment::Center);
     let body = match picture {
         Some(p) => body.push(p),
         None => body,
     };
     let body = row![
         body.push(words).width(Length::Fill),
-        text(e.count.clone()).size(crate::layout_tokens::TYPE_FOOTNOTE).style(style::faint(0.45)),
-        text("\u{203A}").size(crate::layout_tokens::TYPE_SHEET_TITLE).style(style::faint(0.45)),
+        text(e.count.clone())
+            .size(crate::layout_tokens::type_footnote())
+            .style(style::faint(0.45)),
+        text("\u{203A}").size(crate::layout_tokens::type_sheet_title()).style(style::faint(0.45)),
     ]
-    .spacing(crate::layout_tokens::POINTER_SPACE_M)
+    .spacing(crate::layout_tokens::pointer_space_m())
     .align_y(Alignment::Center);
     mouse_area(
         column![
@@ -230,14 +239,14 @@ pub fn entry<'a, M: Clone + 'a>(picture: Option<Element<'a, M>>, e: &Entry<M>, o
 /// the cursor, filled as the cursor's row is. Opening it is the caller's.
 pub fn more<'a, M: 'a>(label: &str, lit: bool) -> Element<'a, M> {
     let line = row![
-        text(label.to_string()).size(crate::layout_tokens::TYPE_ROW).style(style::accent),
+        text(label.to_string()).size(crate::layout_tokens::type_row()).style(style::accent),
         Space::new().width(Length::Fill),
-        text("\u{203A}").size(crate::layout_tokens::TYPE_SHEET_TITLE).style(style::faint(0.45)),
+        text("\u{203A}").size(crate::layout_tokens::type_sheet_title()).style(style::faint(0.45)),
     ]
     .align_y(Alignment::Center);
     container(
         container(line)
-            .padding([crate::layout_tokens::SPACE_XS, crate::layout_tokens::POINTER_SPACE_S])
+            .padding([crate::layout_tokens::space_xs(), crate::layout_tokens::pointer_space_s()])
             .style(move |t| match lit {
                 true => style::row(t, true, true, false),
                 false => container::Style::default(),
