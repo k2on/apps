@@ -277,8 +277,8 @@ rec {
 
   # The app's generated crates, in crate2nix's form (nix/rust.nix's
   # `extraCrates`); `manifestOf` gives an app's manifest, which its phones'
-  # library is written from. An app of Kotlin alone (no `crate`:
-  # revelation) has none.
+  # library is written from. An app of Kotlin alone (no `crate`) has
+  # none.
   crates = pkgs: cargoMetadata: manifestOf: dir:
     let a = read dir; in lib.optionalAttrs (a ? crate && a ? ffi) {
       "${ffiName a}" = {
@@ -342,11 +342,6 @@ rec {
         export ARK_CARGO_METADATA=${cargoMetadata}
         python3 ui/prebuild.py views ${dir} --root . --manifest ${declared} --written $out
       '' else null;
-      # What an app with no crate (no generator) is given in place of its
-      # views: the theme's own colours, which its splash and icon take.
-      views = if ui != null then ui else pkgs.runCommand "${a.id}-theme" { } ''
-        ${build { packageId = "ark-ui-gen"; }}/bin/ark-theme views $out
-      '';
       native = pkgs.runCommand "${a.id}-native" {
         nativeBuildInputs = [ pkgs.python3 pkgs.librsvg ];
         # Of the app's directory, only what ui/prebuild.py's `write` reads:
@@ -362,7 +357,7 @@ rec {
         cd $src
         # Its device modules: its crate's dependencies, in the workspace's metadata.
         export ARK_CARGO_METADATA=${cargoMetadata}
-        python3 ui/prebuild.py write ${dir} --views ${views} ${lib.optionalString (ui != null) "--manifest ${declared}"} --bundle-prefix ${bundlePrefix} --out $out/${dir}/.native
+        python3 ui/prebuild.py write ${dir} ${lib.optionalString (ui != null) "--views ${ui} --manifest ${declared}"} --bundle-prefix ${bundlePrefix} --out $out/${dir}/.native
       '';
     in
     {

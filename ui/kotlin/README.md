@@ -8,7 +8,6 @@ mode every app has, Android's framework alone), and its apps are:
 
 - `harken/android`, which this was drawn out of;
 - `money/android`;
-- `revelation` (`shots/` alone);
 - `showcase/android`, the docs' captures of the components.
 
 **The app library** is `app/` (package `dev.arkui.app`, the project's

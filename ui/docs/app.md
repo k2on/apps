@@ -1414,8 +1414,6 @@ Nothing native of an app is committed. An app is
 └── debug.keystore  the one public Android debug key app.toml's `keystore` names
 ```
 
-revelation, Kotlin alone with no crate, is `app.toml`, `icon.svg`, its own
-`native/` (not yet an Ark app's) and `src/demo/shots.json`, its walk.
 Nothing else is committed beside them (`checks.prebuild` refuses an
 `app/`, `core/`, `demo/` or `domain/` beside app.toml, and every generated
 directory): the layout is this convention, and the server folds into the
@@ -1682,8 +1680,7 @@ its declaration's `#[shell]`), its theme arkui's in its accent, its tab glyphs t
 view's names in ArkUI's glyph sets, its account marks the records' glyph
 and chart slot drawn by ArkUI's `MarkTile`, and its Maven graph ArkUI's
 (`ui/kotlin/android/deps.json`, which every app on the app library
-replays). Revelation, not on the app library, keeps its own Kotlin and
-resources in `revelation/native/android`.
+replays).
 
 ## Escape Hatches
 

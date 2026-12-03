@@ -2283,13 +2283,6 @@ rec {
         crateName = "ark-ui-gen";
         version = "0.1.0";
         edition = "2021";
-        crateBin = [
-          {
-            name = "ark-theme";
-            path = "src/bin/theme.rs";
-            requiredFeatures = [ ];
-          }
-        ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ../ui/rust/gen; };
         libName = "ark_ui_gen";
         dependencies = [

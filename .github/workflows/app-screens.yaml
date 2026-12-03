@@ -243,8 +243,7 @@ jobs:
               lists
             } | tee -a "$GITHUB_OUTPUT"
           }
-          # revelation comes back to the screenshots once ported to an Ark app.
-          shots() { [ -f "$1/src/demo/shots.json" ] && ! grep -qxE 'revelation' <<< "$1"; }
+          shots() { [ -f "$1/src/demo/shots.json" ]; }
           # An app whose shots.json has the wide windows' walk (the desktop's and the browser's).
           desktop() { shots "$1" && jq -e '.wide.shots | length > 0' "$1/src/demo/shots.json" > /dev/null; }
           iphones() { for a in $(jq -r '.ios[]' "$RUNNER_TEMP/apps.json"); do if shots "$a"; then echo "$a"; fi; done; }
@@ -452,8 +451,6 @@ jobs:
         run: |
           refs=()
           for f in */src/demo/server.sh; do
-            # revelation comes back to the screenshots once ported to an Ark app.
-            grep -qxE 'revelation' <<< "${f%%/*}" && continue
             while read -r p; do refs+=(".#$p"); done < <(grep -o '\.#[A-Za-z0-9_-]*' "$f" | cut -c3- | sort -u)
           done
           # A commit from before `screens-crates` has none to build.

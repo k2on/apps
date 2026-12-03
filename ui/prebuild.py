@@ -661,7 +661,7 @@ ANDROID_DEPENDENCIES = [
 
 def kernel(a):
     """Whether the app has a Rust crate, so a kernel the phones load (an
-    Ark app on ArkUI), or is Kotlin alone (revelation)."""
+    Ark app on ArkUI), or is Kotlin alone."""
     return "crate" in a
 
 

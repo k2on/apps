@@ -13,8 +13,7 @@
 //!   splash of).
 //!
 //! An app's generator writes both beside its views (`<id>-gen write`,
-//! [`written`]); the nix builds of ArkUI write the library half, and an app
-//! with no crate the theme's own (the `ark-theme` binary). The
+//! [`written`]), and its ArkUI is compiled against them. The
 //! desktop and the web read the theme as it is, and the watch's tokens are
 //! its crate's build script's ([`pebble`]).
 
@@ -102,24 +101,18 @@ pub fn side(dark: bool) -> &'static str {
     }
 }
 
-/// What an app's build writes of its theme beside its views, `(path,
-/// text)`: the theme's tokens ArkUI is compiled against ([`library`], under
-/// theme/) and the app's accent in the theme ([`app`]), worked out from
-/// its one colour (`None`: the theme's own). With no `package` (an app of
-/// Kotlin alone, which draws nothing of ArkUI's) only accent.json, which
-/// its splash and icon are coloured from.
-pub fn written(accent: Option<Rgb>, package: Option<&str>) -> Vec<(String, String)> {
+/// What an app's generator writes of its theme beside its views, `(path,
+/// text)`: the theme's tokens its ArkUI is compiled against ([`library`],
+/// under theme/) and its accent in the theme ([`app`]), worked out from
+/// its one colour (`None`: the theme's own).
+pub fn written(accent: Option<Rgb>, package: &str) -> Vec<(String, String)> {
     let theme = ark_theme_standard::Standard;
     let own = theme.tokens();
     let tokens = accent.map_or(own, |c| theme.with_accent(c));
-    let mut out: Vec<(String, String)> = library(&own).into_iter().map(|(p, t)| (format!("theme/{p}"), t)).collect();
-    out.extend(
-        app(&tokens, package.unwrap_or(""))
-            .into_iter()
-            .filter(|(p, _)| package.is_some() || *p == "accent.json")
-            .map(|(p, t)| (p.to_string(), t)),
-    );
-    out
+    let library = library(&own).into_iter().map(|(p, t)| (format!("theme/{p}"), t));
+    library
+        .chain(app(&tokens, package).into_iter().map(|(p, t)| (p.to_string(), t)))
+        .collect()
 }
 
 /// Each of [`written`]'s files under `dir`, its path printed.

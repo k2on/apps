@@ -8,8 +8,8 @@
 //
 //   {"shots": [{"id": "welcome", "steps": []}, {"id": "budget", "steps": [{"tap": …}, …]}, …]}
 //
-// `"theme": "dark"` in it: an app that draws one theme whatever the system's (revelation's page,
-// always dark), each screen taken once and written as both.
+// `"theme": "dark"` in it: an app that draws one theme whatever the system's
+// (always dark, say), each screen taken once and written as both.
 //
 // Each shot's steps are taken by the app's [ShotsWalk.Steps] (an Ark app's: Rust's,
 // `ArkHost.shotsStep`, which reaches what a step names in the views on the screen and sends the

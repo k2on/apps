@@ -11,11 +11,7 @@ ark-app = { path = "../app" }
 # The glyphs' drawings, flattened for the watch (`pebble`).
 arkui-glyphs = { path = "../glyphs" }
 # What a theme is, and the standard one: written out for the phones, the
-# browser's CSS and the watch (`theme`, the `ark-theme` binary).
+# watch (`theme`), as an app's generator runs.
 ark-theme = { path = "../theme" }
 ark-theme-standard = { path = "../../../themes/standard" }
 serde_json.workspace = true
-
-[[bin]]
-name = "ark-theme"
-path = "src/bin/theme.rs"

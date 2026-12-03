@@ -135,7 +135,7 @@ pub fn main(app: App) {
                 dir,
                 files(&app, package)
                     .into_iter()
-                    .chain(crate::theme::written(app.accent, Some(package)))
+                    .chain(crate::theme::written(app.accent, package))
                     .collect(),
             );
         }

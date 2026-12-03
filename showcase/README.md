@@ -6,10 +6,11 @@ app's code in it, nor ArkDB's kernel: each is the shared components and a
 screen that draws one shot of them by name.
 
 Both compile ArkUI against the standard theme's tokens, which are written
-first and never committed (an app's are written by its prebuild):
+first and never committed: the showcase is no Ark app and has no generator,
+so it takes money's (the same tokens every app's ArkUI has):
 
 ```
-cargo run --manifest-path rust/Cargo.toml -p ark-ui-gen --bin ark-theme -- library showcase/.theme
+nix build .#money-ui -o result-ui && cp -r --no-preserve=mode result-ui/theme showcase/.theme
 ```
 
 - `android/` — a Gradle project compiling arkui (`ui/kotlin`, the

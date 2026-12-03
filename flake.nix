@@ -78,7 +78,7 @@
       arkApp = import ./nix/ark-app.nix { inherit lib self; };
       # The release channels, stable and unstable, every app's alike.
       channelsOf = pkgs: theme: import ./nix/channels.nix { inherit lib pkgs self theme; };
-      arkApps = [ "harken" "money" "revelation" ];
+      arkApps = [ "harken" "money" ];
 
       rustDirs = [ "rust" "ui/rust" "modules" "themes" ] ++ lib.concatMap (app: map (p: "${app}/${p}") [ "Cargo.toml" "src" "tests" "server" ]) [ "harken" "money" ];
       # The wasm-bindgen CLI must be the exact version of the `wasm-bindgen`
@@ -349,7 +349,9 @@
           # Each Ark app's generated pieces (nix/ark-app.nix): its
           # generator, the SwiftUI and Compose of its #[view]s (`<app>-ui`),
           # its native projects (`<app>-native`) and its prebuild.
-          channels = channelsOf pkgs themeJson;
+          # The band's colours are the theme's caution, every app's alike:
+          # read from the colours money's generator wrote.
+          channels = channelsOf pkgs "${arkOf.money.ui}/accent.json";
           # The apps with a browser page (app.toml's `platforms`), and each
           # page per channel it is in: built from `<app>-web`.
           webApps = lib.filter (n: lib.elem "web" ((arkApp.read n).platforms or [ ])) arkApps;
@@ -722,11 +724,11 @@
           # (`<module>.jar`), which every app links (`-ParkuiLib`, a
           # directory of jars; app/build.gradle.kts) instead of compiling
           # ui/kotlin in each app's build. `shots` is ui/kotlin/shots alone
-          # (every app's screenshot mode; revelation links only it);
+          # (every app's screenshot mode);
           # `arkui` is ui/kotlin/src, compiled against shots' jar, and
           # carries that jar beside its own. Each one's source is its own
           # directory and the gradle project, so an edit to the look moves
-          # `arkui` and the apps that link it, and not revelation. Release
+          # `arkui` and the apps that link it. Release
           # classes: the library has no BuildConfig and no resources, so
           # the debug builds link the same. Its Maven graph is
           # ui/kotlin/android/deps.json (`nix run .#arkui-kotlin-deps`).
@@ -765,27 +767,29 @@
               '';
             });
           arkui-kotlin-shots = arkuiKotlin { module = "shots"; dir = "ui/kotlin/shots"; };
-          # The theme's tokens ArkUI is compiled against (`ark-theme
-          # library`): written as it builds, never committed.
-          arkuiTheme = pkgs.runCommand "arkui-theme" { } ''
-            ${themeWriter}/bin/ark-theme library $out
+          # ArkUI is compiled against an app's theme: the tokens its
+          # generator wrote beside its views (`<app>-ui`'s theme/), put
+          # where ArkUI's gradle module reads them (`../src`, and `../static`
+          # or `../dynamic`, arkui/build.gradle.kts). Never committed.
+          arkuiKotlinTokens = ui: side: ''
+            cp -r --no-preserve=mode ${ui}/theme/kotlin/common/. ../src/
+            mkdir -p ../${side} && cp -r --no-preserve=mode ${ui}/theme/kotlin/${side}/. ../${side}/
           '';
-          # The tokens put where ArkUI's gradle module reads them (`../src`,
-          # and `../static` or `../dynamic`, arkui/build.gradle.kts).
-          arkuiKotlinTokens = side: ''
-            cp -r --no-preserve=mode ${arkuiTheme}/kotlin/common/. ../src/
-            mkdir -p ../${side} && cp -r --no-preserve=mode ${arkuiTheme}/kotlin/${side}/. ../${side}/
-          '';
-          arkui-kotlin = arkuiKotlin { module = "arkui"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots; preGradle = arkuiKotlinTokens "static"; };
-          # ArkUI built with the dynamic theme (ui/kotlin/dynamic, ui/docs/theme.md),
-          # linked into an app that takes it in place of `arkui-kotlin`; no other
-          # app's build has it.
-          arkui-kotlin-dynamic = arkuiKotlin {
-            module = "arkui"; pname = "arkui-kotlin-dynamic"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots;
-            extraSrc = [ "ui/kotlin/dynamic" ]; flags = [ "-ParkuiTheme=dynamic" ]; preGradle = arkuiKotlinTokens "dynamic";
-          };
-          # The ArkUI an app links: the dynamic theme's if it takes it.
-          arkuiKotlinOf = name: if arkApp.dynamicTheme (arkApp.read name) then arkui-kotlin-dynamic else arkui-kotlin;
+          # One app's ArkUI, in its theme: built with the dynamic theme
+          # (ui/kotlin/dynamic, ui/docs/theme.md) if the app takes it.
+          arkuiKotlinFor = name: dynamic: arkuiKotlin ({
+            module = "arkui"; pname = "arkui-kotlin-${name}${lib.optionalString dynamic "-dynamic"}"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots;
+            preGradle = arkuiKotlinTokens arkOf.${name}.ui (if dynamic then "dynamic" else "static");
+          } // lib.optionalAttrs dynamic { extraSrc = [ "ui/kotlin/dynamic" ]; flags = [ "-ParkuiTheme=dynamic" ]; });
+          # money's, which the app library is compiled against and CI builds
+          # on its own.
+          arkui-kotlin = arkuiKotlinFor "money" false;
+          # The same with the dynamic theme (ui/kotlin/dynamic,
+          # ui/docs/theme.md), which no app takes yet: built to hold it to
+          # compile.
+          arkui-kotlin-dynamic = arkuiKotlinFor "money" true;
+          # The ArkUI an app links: its own, in its theme.
+          arkuiKotlinOf = name: arkuiKotlinFor name (arkApp.dynamicTheme (arkApp.read name));
           # **The shared app library, compiled once** (ui/kotlin/app, the
           # gradle project's `:app`): what every Ark app is underneath its
           # screens (ui/docs/app.md, "The App Library"), its classes
@@ -829,7 +833,7 @@
           #
           # An Ark app (`ark`, its nix/ark-app.nix packages) builds its
           # generated project (`<name>/.native/android`), with its own Kotlin
-          # where it still has some (`<name>/native/android`: revelation's)
+          # where it still has some (`<name>/native/android`)
           # and the key its app.toml names; its Maven graph is that
           # directory's deps.json, else ArkUI's (ui/kotlin/android/deps.json),
           # which every app on the app library replays.
@@ -939,18 +943,7 @@
           };
           money-apk = money.apk;
           # Every Android app by its name, each with both channels' APKs.
-          androidApps = { inherit harken money revelation; };
-
-          # The Bible as one scroll, zoomed like a map (revelation/README.md,
-          # docs/plan-bible.md): plain Kotlin, no native library and none of
-          # ArkDB, so it is the SDK and gradle alone.
-          revelation = androidApp {
-            name = "revelation";
-            ark = arkOf.revelation;
-            # ArkUI's screenshot mode and ready signal alone (ui/kotlin/shots),
-            # linked prebuilt.
-            flags = [ "-ParkuiLib=${arkui-kotlin-shots}" ];
-          };
+          androidApps = { inherit harken money; };
 
           # An Ark app's F-Droid metadata, written from its app.toml's
           # [store] by ui/prebuild.py (nothing of F-Droid's is committed).
@@ -976,11 +969,6 @@
                 name = "harken";
                 metadata = storeYml "harken";
                 icon = ./harken/icon.svg;
-              }
-              {
-                name = "revelation";
-                metadata = storeYml "revelation";
-                icon = ./revelation/icon.svg;
               }
               {
                 name = "money";
@@ -1530,34 +1518,35 @@
             };
           # **ArkUI for SwiftUI** (ui/swift): its two modules, each a
           # derivation of its own per platform: ArkUICore (Foundation alone),
-          # then ArkUI over it. Every app of that platform links both
-          # (`iosApp`) rather than compiling the package in its own
-          # xcodebuild, so each is compiled once a run, not once an app; an
-          # edit to ArkUI's views leaves ArkUICore as it was, and an edit to
-          # an app rebuilds that app alone.
+          # then ArkUI over it, each with the theme's tokens an app's
+          # generator wrote (`theme`, `<app>-ui`'s theme/). Each app links
+          # its own (`iosApp`) rather than compiling the package in its own
+          # xcodebuild; an edit to ArkUI's views leaves ArkUICore as it was.
           #
           # `dynamic`: built with the dynamic theme (`ARK_DYNAMIC_THEME`,
           # ui/docs/theme.md), for an app that takes it alone; every other
           # app links the static theme's, whose tokens are `static let`s.
-          arkuiSwiftCoreOf = dynamic: kind: swiftModule {
+          arkuiSwiftCoreOf = theme: dynamic: kind: swiftModule {
             name = "arkui-swift-core${lib.optionalString dynamic "-dynamic"}"; module = "ArkUICore"; inherit kind;
             src = only [ "ui/swift/Sources/ArkUICore" ];
-            sources = "ui/swift/Sources/ArkUICore/*.swift ${arkuiTheme}/swift/ArkUICore/*.swift";
+            sources = "ui/swift/Sources/ArkUICore/*.swift ${theme}/swift/ArkUICore/*.swift";
             defines = lib.optional dynamic "ARK_DYNAMIC_THEME";
           };
-          arkuiSwiftUiOf = dynamic: kind: swiftModule {
+          arkuiSwiftUiOf = theme: dynamic: kind: swiftModule {
             name = "arkui-swift-ui${lib.optionalString dynamic "-dynamic"}"; module = "ArkUI"; inherit kind;
             src = only [ "ui/swift/Sources/ArkUI" ];
-            sources = "ui/swift/Sources/ArkUI/*.swift ${arkuiTheme}/swift/ArkUI/*.swift";
-            deps = [ (arkuiSwiftCoreOf dynamic kind) ];
+            sources = "ui/swift/Sources/ArkUI/*.swift ${theme}/swift/ArkUI/*.swift";
+            deps = [ (arkuiSwiftCoreOf theme dynamic kind) ];
             defines = lib.optional dynamic "ARK_DYNAMIC_THEME";
           };
-          arkuiSwiftCore = arkuiSwiftCoreOf false;
-          arkuiSwiftUi = arkuiSwiftUiOf false;
+          # money's, in its theme (the tokens its generator wrote): what the
+          # fixture links and CI builds on its own.
+          moneyTheme = "${moneyIos.ark.ui}/theme";
+          arkuiSwiftUi = arkuiSwiftUiOf moneyTheme false;
           # Both: what an app of the platform links, the dynamic theme's for
           # one that takes it (`arkApp.dynamicTheme`).
-          arkuiSwiftOf = dynamic: kind: [ (arkuiSwiftCoreOf dynamic kind) (arkuiSwiftUiOf dynamic kind) ];
-          arkuiSwift = arkuiSwiftOf false;
+          arkuiSwiftOf = theme: dynamic: kind: [ (arkuiSwiftCoreOf theme dynamic kind) (arkuiSwiftUiOf theme dynamic kind) ];
+          arkuiSwift = arkuiSwiftOf moneyTheme false;
           arkui-swift-simulator = arkuiSwiftUi "simulator";
           arkui-swift-archive = arkuiSwiftUi "archive";
           arkui-swift-macos = arkuiSwiftUi "macos";
@@ -1576,9 +1565,10 @@
           iosApp = { name, App, ffi, framework, kind, ark ? null, shared ? [ ] }:
             let
               bundle = "${bundlePrefix}.${name}";
-              # ArkUI as this app links it: built with the dynamic theme if
-              # it takes it (ui/docs/theme.md).
-              arkui = arkuiSwiftOf (ark != null && arkApp.dynamicTheme ark.a) kind;
+              # ArkUI as this app links it: in its theme, the tokens its
+              # generator wrote, and built with the dynamic theme if it
+              # takes it (ui/docs/theme.md).
+              arkui = if ark == null then arkuiSwift kind else arkuiSwiftOf "${ark.ui}/theme" (arkApp.dynamicTheme ark.a) kind;
               # Only the slice it links: the simulator's for the screenshots'
               # app, the phone's for the archive.
               target = { simulator = "aarch64-apple-ios-sim"; archive = "aarch64-apple-ios"; macos = "aarch64-apple-darwin"; }.${kind};
@@ -1827,7 +1817,7 @@
               cp ${self.checks.${system}.ffi}/${app}/swift/* bindings/
               chmod u+w bindings/*
               sed -i 's/nonisolated(unsafe) //' bindings/*.swift
-              SWIFT_EXEC=$PWD/bin/swiftc-here TYPED=$PWD/rust/ark-ffi/swift/Typed.swift ARKUI_THEME=${arkuiTheme} \
+              SWIFT_EXEC=$PWD/bin/swiftc-here TYPED=$PWD/rust/ark-ffi/swift/Typed.swift ARKUI_THEME=${arkOf.${app}.ui}/theme \
                 ARK_MODULES="${lib.concatMapStringsSep " " (m: m.name) (arkApp.modulesOf (arkApp.read app))}" \
                 bash ui/swift/typecheck.sh ${app} bindings
             '';
@@ -2034,11 +2024,6 @@
               done
             '';
           };
-          # ark-ui-gen's `ark-theme`: the standard theme (themes/standard)
-          # written out as builds need it (ArkUI's tokens, `arkuiTheme`; the
-          # tokens as JSON, `themeJson`). Nothing it writes is committed.
-          themeWriter = crate { packageId = "ark-ui-gen"; };
-          themeJson = pkgs.runCommand "theme.json" { } "${themeWriter}/bin/ark-theme json > $out";
           # The catalogue as its repository builds it, and the copy the demo
           # embeds made from it.
           classical = pkgs.writeText "catalogue.json" (import "${inputs.classical}/catalogue.nix");
@@ -2073,9 +2058,6 @@
             harken-ui = arkOf.harken.ui;
             harken-native = arkOf.harken.native;
             inherit harken-prebuild;
-            # revelation's: Kotlin alone, its Android project generated.
-            revelation-native = arkOf.revelation.native;
-            revelation-prebuild = arkOf.revelation.prebuild { };
             # `nix run .#harken-serve [ADDR]`: the dev server, anyone is
             # whoever they say.
             harken-serve = pkgs.callPackage ./harken/server/nix/serve.nix { inherit harken-server; };
@@ -2093,8 +2075,6 @@
             default = ark;
             inherit harken-apk;
             harken-apk-deps = harken.deps;
-            revelation-apk = revelation.apk;
-            revelation-apk-deps = revelation.deps;
             # money's phone, over money-android-lib (money/README.md).
             inherit money-apk;
             money-apk-deps = money.deps;
@@ -2128,7 +2108,7 @@
               checks = [
                 "fmt" "clippy" "rust" "ffi" "traces" "vectors" "fuzz-smoke" "versions"
                 "harken-domain" "harken-module" "docs"
-                "prebuild" "money-native" "harken-native" "revelation-native" "money-web-sync"
+                "prebuild" "money-native" "harken-native" "money-web-sync"
               ];
               # The docs, which on main `page` builds.
               all = [ (docsCrate { }) docs-web.wasm docs-web.export ];
@@ -2209,7 +2189,6 @@
             # ark-ui-gen's tests (checks.rust).
             money-native = arkOf.money.native;
             harken-native = arkOf.harken.native;
-            revelation-native = arkOf.revelation.native;
             # What an app opts into is what it builds with (ui/docs/app.md,
             # The Device): its app.toml says what it must, its modules are its
             # crate's dependencies (the workspace's `cargo metadata`), each a
@@ -2475,7 +2454,6 @@
               apks = [
                 # The kernel for every ABI first, so its failure reads on its own.
                 (apk "harken" harken { first = [ "harken-android-lib" ]; })
-                (apk "revelation" revelation { })
                 # money's kernel for every ABI first, as harken's.
                 (apk "money" money { first = [ "money-android-lib" ]; })
               ];

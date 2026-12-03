@@ -19,7 +19,7 @@
 // Off (every other launch) none of it exists.
 //
 // Its own source directory (ui/kotlin/shots), Android's framework alone, so
-// an app that draws nothing of ArkUI's (revelation) has it too: every app's
+// an app that draws nothing of ArkUI's has it too: every app's
 // project compiles it ([watchForShots] is what such an app calls; an ArkUI
 // app's [keepMotion] calls it).
 package dev.arkui

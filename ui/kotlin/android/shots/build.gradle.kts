@@ -1,6 +1,6 @@
 // ArkUI's screenshot mode and ready signal (ui/kotlin/shots): Android's
 // framework and androidx.activity alone, so an app that draws nothing of
-// ArkUI's (revelation) links it too. nix takes its classes as `shots.jar`
+// ArkUI's links it too. nix takes its classes as `shots.jar`
 // (`packages.arkui-kotlin-shots`).
 plugins {
     id("com.android.library")

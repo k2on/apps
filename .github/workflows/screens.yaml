@@ -23,7 +23,7 @@ on:
       - "showcase/**"
       - "ui/swift/**"
       - "ui/kotlin/**"
-      # The theme both are compiled against (`ark-theme library`).
+      # The theme both are compiled against (money's generator writes it).
       - "ui/rust/gen/src/theme/**"
       - "ui/rust/theme/**"
       - "themes/**"
@@ -145,15 +145,6 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      # Built under the nix steps (meanwhile.sh), and waited for before the
-      # capture.
-      - name: Start building the showcase
-        run: |
-          bash .github/screens/meanwhile.sh start showcase bash -c '
-            cargo run -q --manifest-path rust/Cargo.toml -p ark-ui-gen --bin ark-theme -- library showcase/.theme &&
-            gradle -p showcase/android :app:assembleDebug &&
-            cp showcase/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/showcase.apk"'
-
       # Nix, reading the tools from k2on.cachix.org by its public key: the
       # upstream installer, lighter on macOS than Determinate's, and no
       # cachix program unless tools.sh has something to push.
@@ -165,6 +156,16 @@ jobs:
 
       - name: Tools
         run: bash .github/screens/tools.sh get screens-ffmpeg
+
+      # Built under the next steps (meanwhile.sh), and waited for before the
+      # capture: ArkUI's tokens first, as money's generator writes them
+      # (the showcase has none of its own; showcase/README.md).
+      - name: Start building the showcase
+        run: |
+          bash .github/screens/meanwhile.sh start showcase bash -c '
+            nix build .#money-ui -o "$RUNNER_TEMP/ui" && cp -r --no-preserve=mode "$RUNNER_TEMP/ui/theme" showcase/.theme &&
+            gradle -p showcase/android :app:assembleDebug &&
+            cp showcase/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/showcase.apk"'
 
       - name: The showcase, built
         run: bash .github/screens/meanwhile.sh wait showcase
@@ -268,8 +269,8 @@ jobs:
           path: ~/screens-tools
           key: screens-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('nix/screens-tools.nix', 'flake.lock', '.github/screens/bundle.sh') }}
 
-      - if: steps.tools.outputs.cache-hit != 'true'
-        uses: cachix/install-nix-action@v31
+      # Nix always: the showcase's tokens are money's generator's.
+      - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: |
             extra-substituters = https://k2on.cachix.org
@@ -292,7 +293,7 @@ jobs:
       - name: Start building the showcase for the simulator
         run: |
           bash .github/screens/meanwhile.sh start showcase bash -c '
-            cargo run -q --manifest-path rust/Cargo.toml -p ark-ui-gen --bin ark-theme -- library showcase/.theme &&
+            nix build .#money-ui -o "$RUNNER_TEMP/ui" && cp -r --no-preserve=mode "$RUNNER_TEMP/ui/theme" showcase/.theme &&
             cd showcase/ios && xcodegen generate &&
             xcodebuild build \
               -project Showcase.xcodeproj -scheme Showcase -configuration Debug \

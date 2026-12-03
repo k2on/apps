@@ -119,10 +119,7 @@ link it, and its binary (`money-seed`, `harken-seed`) seeds a server's data dire
 for the screenshots or for `nix run .#<app>-demo`. `docs/seed.md` says
 what each holds and the contract they share.
 
-`revelation/` is another app, and not on ArkDB: an Android app in plain
-Kotlin, no Rust and no native library, that is the Bible as one scroll
-zoomed like a map. `revelation/README.md` says how to build and run it and
-`docs/plan-bible.md` is its plan. Every app's APKs are published through
+Every app's APKs are published through
 F-Droid, in two channels: the tagged releases in one repository and every
 build of main, as `.unstable` apps beside them, in another
 (`docs/releasing.md`, which also says how to cut a release).
@@ -148,7 +145,6 @@ One command holds all of it:
     nix run .#money-desktop     # money's desktop window, generated from app.toml
                                 # (and harken-desktop, harken-export-web)
     nix build .#harken-apk      # the kernel for three ABIs and the APK over it
-    nix build .#revelation-apk  # Revelation's APK
     nix build .#fdroid-repo     # every APK as the stable F-Droid repository,
                                 # signed and checked; apps-fdroid is what CI
                                 # runs, for either channel (docs/releasing.md)

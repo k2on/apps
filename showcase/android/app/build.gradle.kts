@@ -35,8 +35,8 @@ android {
     sourceSets {
         getByName("main") {
             kotlin.srcDir(arkUi)
-            // ArkUI's tokens, the standard theme's, as `ark-theme library
-            // showcase/.theme` writes them (README.md; never committed).
+            // ArkUI's tokens, the standard theme's, as money's generator
+            // writes them (README.md; never committed).
             kotlin.srcDir(rootProject.file("../.theme/kotlin/common"))
             kotlin.srcDir(rootProject.file("../.theme/kotlin/static"))
             kotlin.srcDir(rootProject.file("../../ui/kotlin/shots"))

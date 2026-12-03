@@ -1,7 +1,7 @@
 # The shared components' showcase for iOS: an app of its own over ArkUI for
 # SwiftUI (ui/swift) and nothing else — no app's code, no kernel. ArkUI's
 # two modules are frameworks of this project, its sources beside the
-# standard theme's tokens (`ark-theme library showcase/.theme`, README.md). The
+# standard theme's tokens (money's generator's, README.md). The
 # docs' captures are taken from it (.github/workflows/screens.yaml), launched
 # at one shot by name: `-showcase art`. `xcodegen generate` here (or
 # `nix run .#xcodegen -- generate`, the pinned one CI uses) writes

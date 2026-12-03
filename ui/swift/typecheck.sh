@@ -19,9 +19,9 @@ TYPED="${TYPED:-$HERE/../../rust/ark-ffi/swift/Typed.swift}"
 # ArkUI's Foundation half (ui/swift), which the library imports: built first
 # as a module of its own, as Xcode builds the package.
 CORE="${ARKUI_CORE:-$HERE/Sources/ArkUICore}"
-# Its tokens, the theme's, which are written and never committed:
-# `ark-theme library DIR` (ui/rust/gen), DIR given as ARKUI_THEME.
-THEME="${ARKUI_THEME:?ARKUI_THEME: the theme's tokens, \`ark-theme library DIR\`}"
+# Its tokens, the app's theme's, which its generator writes (`<id>-gen
+# write`'s theme/) and are never committed, given as ARKUI_THEME.
+THEME="${ARKUI_THEME:?ARKUI_THEME: the theme/ its generator wrote}"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
