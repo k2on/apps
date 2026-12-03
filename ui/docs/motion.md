@@ -121,7 +121,7 @@ of the phones' 700 stiffness), and every module's spring is one of them,
 so a new iced motion uses those rather than adding another number.
 
 **The browser** (arkui-web, ui/rust/web) has no spring, so the same springs
-are drawn as CSS `linear()` curves that ui/theme.py samples from the
+are drawn as CSS `linear()` curves sampled (`ark_theme::spring_samples`) from the
 stiffness and damping above (`--ark-move` and `--ark-move-ms`, `--ark-size`,
 `--ark-fade`, in `theme.css`), with `--ark-enter-scale`, `--ark-press` and
 `--ark-rise`. Reduced motion is `data-motion="reduced"` on the page, which
@@ -751,8 +751,9 @@ git diff "$base"... -U0 -- '*.kt' '*.swift' '*.rs' > /tmp/motion.diff
 
 ## One Source for Every Value
 
-Every number in this document is written once, in `ui/theme.toml`'s
-`[motion]`, and `nix run .#update-theme` writes it into each toolkit:
+Every number in this document is written once, in the standard theme's
+`motion` (themes/standard): Rust reads it as it is, and `nix run
+.#update-theme` writes it into each toolkit that cannot:
 `dev.arkui.MotionTokens` (Kotlin), `MotionTokens` in ArkUICore (Swift) and
 `arkui::motion_tokens` (Rust). Kotlin's springs take the stiffness; Swift
 and Rust take the response worked out from it, 2π/√stiffness, so a spring

@@ -16,6 +16,14 @@ crates = ["ark", "ark-macros", "ark-kernel"]
 uses = []
 external = ["serde", "serde_json", "sha2", "memcomparable", "postcard", "proc-macro2", "quote", "syn"]
 
+[layers.theme]
+# What a theme is and the themes themselves (ui/rust/theme, themes/):
+# data only, the colours by role, the layout and the motion. Nothing of
+# a toolkit: the toolkits and the generator read them.
+crates = ["ark-theme", "ark-theme-standard"]
+uses = []
+external = ["serde", "serde_json"]
+
 [layers.core]
 # The domains: what a household's budget and a listener's library are, and
 # their rules. Nothing of how they are drawn, stored, routed or carried.
@@ -62,7 +70,7 @@ crates = [
   "money-server", "money-seed",
   "harken-server", "harken-seed",
 ]
-uses = ["kernel", "core", "runtime", "modules", "app"]
+uses = ["kernel", "theme", "core", "runtime", "modules", "app"]
 external = ["*"]
 
 # Today's violations, each `"<crate> -> <dependency>"` with what removes

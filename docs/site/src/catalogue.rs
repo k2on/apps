@@ -55,7 +55,7 @@ pub const ENTRIES: &[Entry] = &[
         module: "theme",
         name: "Theme",
         summary: "An app's palette, installed once: light and dark iced palettes and the derived square's gradient pairs for each. Every style closure asks `of(theme)` rather than writing a colour down, which is why dark mode works.",
-        api: &["Palette { light, dark, light_art, dark_art }", "Palette::NEUTRAL", "install(palette) -> bool", "palette()", "of(&Theme) -> &Extended", "is_dark(&Theme)", "art(&Theme)"],
+        api: &["Palette { light, dark, light_art, dark_art }", "Palette::NEUTRAL", "Palette::of(&Tokens)", "install(palette) -> bool", "palette()", "of(&Theme) -> &Extended", "is_dark(&Theme)", "art(&Theme)"],
         rules: &[
             "Install before the first frame; a second install is refused, so one window has one answer to \"what colour is this\".",
             "NEUTRAL (AppKit greys, system blue) is the only colour arkui owns. The docs' pictures are drawn in it.",

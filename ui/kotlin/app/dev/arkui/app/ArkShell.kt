@@ -383,7 +383,7 @@ private fun AccountOf(h: ArkHousehold, onSettings: () -> Unit, onSignOut: () -> 
 }
 
 /**
- * Every Ark app's look: Material You (arkui's `MaterialYou`) in arkui's theme (ui/theme.toml) — the
+ * Every Ark app's look: Material You (arkui's `MaterialYou`) in arkui's theme (themes/standard) — the
  * neutrals every app shares and the app's accent (app.toml's), the shared caution in the tertiary
  * slot — Material's expressive type scale tracked for each size as the iPhone's is, and money written
  * by the library (ark_format) in the phone's locale. The wallpaper's colours are not taken: an app

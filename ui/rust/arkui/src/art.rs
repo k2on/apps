@@ -9,12 +9,12 @@
 //! square has to agree about which of the gradients a name picks, or one album
 //! is two squares depending on which screen you look at. So the hash is
 //! specified down to the width of what it walks, and the gradients are the
-//! app's ([`crate::theme::Palette`]'s `light_art` and `dark_art`), generated
-//! for every client from one description.
+//! app's ([`crate::theme::Palette`]'s `light_art` and `dark_art`), the
+//! theme's squares for every client.
 use iced::widget::{container, image, stack, svg, Space};
 use iced::{Color, ContentFit, Element, Length, Theme};
 
-use crate::theme::{self, Palette};
+use crate::theme;
 
 /// FNV-1a, over UTF-16 code units.
 ///
@@ -34,10 +34,7 @@ pub fn hash(text: &str) -> u32 {
 
 /// The two stops `seed` draws as, in whichever theme iced picked.
 pub fn pair(theme: &Theme, seed: &str) -> [Color; 2] {
-    let mut set = theme::art(theme);
-    if set.is_empty() {
-        set = Palette::NEUTRAL.art(theme::is_dark(theme));
-    }
+    let set = theme::art(theme);
     set[hash(seed) as usize % set.len()]
 }
 

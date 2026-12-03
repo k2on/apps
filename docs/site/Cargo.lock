@@ -311,12 +311,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "ark-theme"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ark-theme-standard"
+version = "0.1.0"
+dependencies = [
+ "ark-theme",
+]
+
+[[package]]
 name = "arkui"
 version = "0.1.0"
 dependencies = [
  "ark-app",
  "ark-format",
  "ark-router",
+ "ark-theme",
+ "ark-theme-standard",
  "arkui-glyphs",
  "chrono",
  "iced",
@@ -352,6 +369,7 @@ dependencies = [
  "ark-format",
  "ark-peer",
  "ark-router",
+ "ark-theme",
  "arkui-glyphs",
  "leptos",
  "wasm-bindgen",

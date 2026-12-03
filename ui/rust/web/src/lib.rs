@@ -1,6 +1,6 @@
 //! ArkUI in the browser: an `ark_app` [`View`] drawn by Leptos over the
 //! real DOM (ui/docs/app.md, "The Layers"), in the theme's CSS
-//! (`theme.css`, written by ui/theme.py from ui/theme.toml) and ArkUI's
+//! (`theme.css`, written by `nix run .#update-theme` from the standard theme) and ArkUI's
 //! own (`arkui.css`), as `arkui::view` draws the same view in iced.
 //!
 //! - [`render`] draws a page's view (`#[view]`'s `web(&record)`);
@@ -69,7 +69,7 @@ pub use host::{HostMsg, WebHost, WebHosted};
 pub use parts::render;
 pub use shell::shell;
 
-/// The theme's variables, generated (ui/theme.py): `nix run .#update-theme`.
+/// The theme's variables, generated (`nix run .#update-theme`): `nix run .#update-theme`.
 pub const THEME_CSS: &str = include_str!("../theme.css");
 /// ArkUI's parts as CSS, over the theme's variables.
 pub const ARKUI_CSS: &str = include_str!("../arkui.css");

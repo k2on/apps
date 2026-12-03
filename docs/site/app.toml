@@ -7,7 +7,7 @@
 name = "ArkUI"
 id = "docs"
 version = "0.1"
-# ui/theme.toml's [accent.blue].
+# the `blue` accent.
 accent = "blue"
 platforms = ["web"]
 # Its crate is this directory's (no core, server or demo beside it), and

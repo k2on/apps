@@ -333,7 +333,7 @@ fn surface(s: Surface, th: &Theme) -> Color {
         Surface::Card => crate::style::surface_color(th),
         Surface::Raised => of(th).background.strong.color,
         // Paper is white on either side.
-        Surface::Paper => crate::tokens::light::PAPER,
+        Surface::Paper => crate::tokens::color(crate::tokens::side(false).paper),
         Surface::Accent => of(th).primary.base.color,
     }
 }
@@ -355,7 +355,7 @@ fn colour(i: Ink) -> impl Fn(&Theme) -> Color + Copy + 'static {
         match (kind, t) {
             (1, _) => p.background.base.text.scale_alpha(crate::style::dim_alpha()),
             (2, _) => p.primary.base.color,
-            (5, _) => crate::tokens::light::ON_PAPER,
+            (5, _) => crate::tokens::color(crate::tokens::side(false).on_paper),
             (6, _) => p.primary.base.text,
             (3, t) => t.color(th),
             (4, Tint::Neutral) | (0, _) => p.background.base.text,

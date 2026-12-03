@@ -208,5 +208,5 @@ fn hash(seed: &str) -> u32 {
     h
 }
 
-/// How many square classes theme.css writes (ui/theme.py's `SQUARES`).
+/// How many square classes theme.css writes (ark-ui-gen's `theme::css`).
 const SQUARES: u32 = 12;

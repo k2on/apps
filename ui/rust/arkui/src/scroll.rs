@@ -32,7 +32,7 @@
 //! The band, the spring and the fling re-implement Gecko's (Mozilla's
 //! `gfx/layers/apz`, MPL-2.0: `Axis::ApplyResistance`,
 //! `Axis::StartOverscrollAnimation`, `AxisPhysicsMSDModel`,
-//! `DesktopFlingPhysics`), with its constants in `ui/theme.toml`;
+//! `DesktopFlingPhysics`), with its constants in `themes/standard`;
 //! none of its code is copied.
 use std::sync::atomic::{AtomicBool, Ordering};
 

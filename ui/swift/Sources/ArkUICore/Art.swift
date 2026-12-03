@@ -20,7 +20,7 @@ public enum Art {
 /// The colours the derived square picks from — each its gradient's first
 /// stop, as `0xRRGGBB` — for a white page and for a dark one. An app gives
 /// its own (SwiftUI's `\.squares`); until it does, ark-ui's neutral greys.
-/// The sets themselves (`.neutral`, `.gold`, `.green`) are ui/theme.toml's,
+/// The sets themselves (`.neutral`, `.gold`, `.green`) are the standard theme's (themes/standard),
 /// in Tokens.swift.
 public struct Squares: Equatable, Sendable {
     public var light: [UInt32]

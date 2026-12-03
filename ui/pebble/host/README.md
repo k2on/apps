@@ -89,7 +89,7 @@ spacer, a glyph, a meter, a list and the action bar, the same view the
 phones' generator and iced draw. The watch's build (`watch/build.rs`)
 records it and ark-ui-gen's `pebble` emitter writes it out as no_std Rust:
 the layers made once at frames worked out from the window and
-ui/theme.toml's tokens (`rust/src/tokens.rs`, written by `nix run
+the theme's tokens (`rust/src/tokens.rs`, written by `nix run
 .#update-theme`), a function for each layer written from the view's
 `let`s over the node's sources (the host's status and time, the playback
 row, the queue's watch) and a table binding each layer to its own, and

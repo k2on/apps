@@ -10,7 +10,7 @@
 
 use ark_app::view::*;
 
-/// How large a cover is drawn: one of `ui/theme.toml`'s `[layout]`
+/// How large a cover is drawn: one of `themes/standard`'s `[layout]`
 /// `art-*` measures, or as wide as it is given.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ArtSize {

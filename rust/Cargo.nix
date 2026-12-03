@@ -2279,6 +2279,13 @@ rec {
         crateName = "ark-ui-gen";
         version = "0.1.0";
         edition = "2021";
+        crateBin = [
+          {
+            name = "ark-theme";
+            path = "src/bin/theme.rs";
+            requiredFeatures = [ ];
+          }
+        ];
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ../ui/rust/gen; };
         libName = "ark_ui_gen";
         dependencies = [
@@ -2287,8 +2294,21 @@ rec {
             packageId = "ark-app";
           }
           {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+          {
+            name = "ark-theme-standard";
+            packageId = "ark-theme-standard";
+          }
+          {
             name = "arkui-glyphs";
             packageId = "arkui-glyphs";
+          }
+          {
+            name = "serde_json";
+            packageId = "serde_json";
+            features = [ "raw_value" ];
           }
         ];
 
@@ -2386,6 +2406,14 @@ rec {
             packageId = "ark-secure-store";
             optional = true;
             features = [ "desktop" ];
+          }
+          {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+          {
+            name = "ark-theme-standard";
+            packageId = "ark-theme-standard";
           }
           {
             name = "arkui-glyphs";
@@ -2635,6 +2663,10 @@ rec {
             packageId = "ark-router";
           }
           {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+          {
             name = "arkui-glyphs";
             packageId = "arkui-glyphs";
           }
@@ -2662,6 +2694,12 @@ rec {
             name = "web-sys";
             packageId = "web-sys";
             features = [ "Window" "Document" "Element" "HtmlElement" "HtmlInputElement" "KeyboardEvent" "MouseEvent" "Event" "EventTarget" "DomRect" "Location" "UrlSearchParams" "MediaQueryList" "CssStyleDeclaration" "Node" "History" "FocusEvent" "PointerEvent" "ScrollIntoViewOptions" "ScrollLogicalPosition" "Navigator" "NodeList" "HtmlDocument" "Storage" ];
+          }
+        ];
+        devDependencies = [
+          {
+            name = "ark-theme-standard";
+            packageId = "ark-theme-standard";
           }
         ];
         features = {

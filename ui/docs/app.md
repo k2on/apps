@@ -1081,7 +1081,7 @@ native: ui/docs/primitives.md.)
 
 Laid out once, in `ark_app::view`, of the primitives where nothing native
 is needed, and as native parts where a gesture, a decoder or a timeline
-is; their motion from `ui/theme.toml`'s `[motion]` through `Springs`/
+is; their motion from the theme's `motion` (themes/standard) through `Springs`/
 `Press`/`arkui::motion`, presses `Press.Give` (artwork, tiles) and
 `Press.Highlight` (rows), haptics `SensoryFeedback` on a change:
 
@@ -1451,7 +1451,7 @@ If you are an agent, or anyone, about to add to one of these:
 - **Something of the shell** (a section, a tab's glyph, a toolbar, an
   inspector, what is hosted where, Settings): the shell's `#[view]` in
   `src/app/_layout.rs` (its further views in its `#[ark_router::screen]`); what every app's shell does goes in
-  ArkApp and ark-app-android (`ArkShell`), a value in `ui/theme.toml`, a
+  ArkApp and ark-app-android (`ArkShell`), a value in the theme (themes/standard), a
   glyph in ArkUI's glyph sets, a mark in the record (its glyph and chart
   slot, drawn by `MarkTile`).
 - **A device feature** (camera, keychain, player, sharing…): a port in
@@ -1505,7 +1505,7 @@ app.toml that says it again (`crate`, `scheme`, `[screens]`, `[views]`,
 name = "Money"                 # what the person sees; its phones hold `MoneyHost`
 id = "money"                   # us.koon.<id>: the bundle id, the applicationId, the scheme (money://auth)
 version = "0.1"
-accent = "green"               # ui/theme.toml's [accent.<name>]
+accent = "green"               # a named accent (ui/theme.json)
 platforms = ["iphone", "ipad", "mac", "android", "desktop", "web"]
 
 [icon]
@@ -1708,7 +1708,7 @@ resources in `revelation/native/android`.
   primitive, a native container or a native control has a hand-written
   file per toolkit; generated files are composition and never edited.
 - Every colour, measure and spring a part uses is the theme's
-  (`ui/theme.toml`, `ui/docs/motion.md`); a generated view has no
+  (themes/standard, `ui/docs/motion.md`); a generated view has no
   literals but words.
 - Exported names avoid C, Swift and Kotlin keywords (`register` is why the
   runtime's call is `useModules`).
@@ -1797,7 +1797,7 @@ over by script (`ssr`, `hydrate`: "The Browser's Modes", below) — the way
   (`arkui::vim`) reads iced's `Key`, so this is its twin in the DOM's
   words, not the same code: moving the grammar into a toolkit-free crate
   is what is left.
-- **The theme**: `theme.css` is ui/theme.py's (`checks.theme` holds it):
+- **The theme**: `theme.css` is written from the standard theme (`checks.theme` holds it):
   every role a variable, dark by the system unless the page says
   (`data-theme`), an app's accent by `data-accent`, the window's measures,
   the springs as CSS `linear()` curves sampled from the same stiffness and
@@ -1916,7 +1916,7 @@ window, so a written page is drawn once per band of `[layout]`'s size
 classes — compact (the tab bar at the foot), medium (the tab bar at the
 top, a split view a column at a time), large (its columns side by side)
 and sidebar — each in a `.ark-at-<band>` that theme.css's media queries
-(written by ui/theme.py from the same tokens) show alone at its widths.
+(written from the same tokens) show alone at its widths.
 Each band's controls are the page's, in the order drawn, so a form from
 any band is taken against the same draw made again; an element id is
 suffixed by its band (`page::unique`). The module's first draw is the same
@@ -2050,7 +2050,7 @@ look.
 - **What it would have changed, and does not**: its text is 1.4 times
   its size where upstream's is 1.3, so every line of every window was a
   tenth taller. `arkui::text` and `arkui::text_input` set ArkUI's
-  (`ui/theme.toml`'s `[layout] line-height`), and every window's text
+  (the theme's `layout.line_height`), and every window's text
   goes through them. money's desktop shots are pixel for pixel what they
   were on upstream iced; harken's table (`arkui::line` cells under
   `arkui::table` headings) sits about one logical pixel higher.
@@ -2084,7 +2084,7 @@ ui/docs/apps/money.md for money):
    `confirmation_dialog`, `alert`, `settings_panes` (one shown, by title),
    and the menu bar's
    `CommandMenu`s; `View::map` hosts a shell in another app's messages.
-   The size classes are `ui/theme.toml`'s `[layout]` (`LayoutTokens`,
+   The size classes are the theme's `layout` (`LayoutTokens`,
    `arkui::layout_tokens`), decided by the parts alone (`arkui::shell::
    SizeClass`; a sidebar from `sidebar-min-width`, a tab bar at the top
    short of it, as an iPad upright). The inspector puts its own toggle at
@@ -2206,7 +2206,7 @@ and demo. arkui's `host` (feature `host`) is the browser's host over iced:
 
 **What money/iced had that the shared views do not yet** (those marked
 done are back), each to come back as a shared part with a message of the app's (never a closure), on
-every toolkit where it applies, its numbers in `ui/theme.toml`:
+every toolkit where it applies, its numbers in the theme (themes/standard):
 
 | Behaviour | Shared as |
 |---|---|

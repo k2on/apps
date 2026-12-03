@@ -20,24 +20,111 @@ mod role;
 
 pub use accent::{Accent, AccentSide};
 pub use layout::Layout;
-pub use motion::Motion;
+pub use motion::{spring_samples, Motion};
 pub use pebble::Pebble;
 pub use rgb::Rgb;
 pub use role::{Role, Side};
 
 use serde::{Deserialize, Serialize};
 
-/// A struct of values: what a theme gives a value for, each with its sentence.
+/// A struct of values: what a theme gives a value for, each with its
+/// sentence. Its `fields()` say each one's name, sentence and value, which
+/// the generator writes out; and it makes an exported macro (`$accessors`)
+/// that writes a function per value over a place that holds the struct,
+/// which the desktop reads its tokens by (`arkui::layout_tokens`).
 macro_rules! tokens {
-    ($(#[$doc:meta])* $name:ident { $($(#[$fdoc:meta])* $field:ident: $ty:ty,)* }) => {
-        $(#[$doc])*
+    ($d:tt $(#[doc = $doc:literal])* $name:ident $accessors:ident {
+        $($(#[doc = $fdoc:literal])* $(#[serde($s:meta)])? $field:ident: $ty:ty,)*
+    }) => {
+        $(#[doc = $doc])*
         #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
         pub struct $name {
-            $($(#[$fdoc])* pub $field: $ty,)*
+            $($(#[doc = $fdoc])* $(#[serde($s)])? pub $field: $ty,)*
+        }
+
+        impl $name {
+            /// Every value, in the order they are written: its name, its sentence, its value.
+            pub fn fields(&self) -> Vec<$crate::Field> {
+                vec![$($crate::Field {
+                    name: $crate::field_name(stringify!($field)),
+                    doc: concat!($($fdoc),*),
+                    value: $crate::Value::from(self.$field),
+                    derived: false $(|| { let _ = stringify!($s); true })?,
+                },)*]
+            }
+        }
+
+        /// A function per value, each reading it from `$now` (an expression
+        /// that is the struct): `layout_accessors!(crate::now().layout)`.
+        #[macro_export]
+        macro_rules! $accessors {
+            ($d now:expr) => {
+                $($(#[doc = $fdoc])* #[inline(always)] pub fn $field() -> $ty { ($d now).$field })*
+            };
         }
     };
 }
 pub(crate) use tokens;
+
+/// One value of a section, as the generator writes it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Field {
+    /// Its name, snake_case, as Rust and a theme's JSON name it: `space_xs`, `move`.
+    pub name: &'static str,
+    /// Its sentence.
+    pub doc: &'static str,
+    pub value: Value,
+    /// Worked out from others, never given (a spring's response).
+    pub derived: bool,
+}
+
+impl Field {
+    /// Its sentence, trimmed.
+    pub fn sentence(&self) -> &'static str {
+        self.doc.trim()
+    }
+
+    /// Its name, kebab-case: `space-xs`.
+    pub fn kebab(&self) -> String {
+        self.name.replace('_', "-")
+    }
+}
+
+/// A value: a measure or a count.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Value {
+    F32(f32),
+    U64(u64),
+}
+
+impl From<f32> for Value {
+    fn from(v: f32) -> Value {
+        Value::F32(v)
+    }
+}
+
+impl From<u64> for Value {
+    fn from(v: u64) -> Value {
+        Value::U64(v)
+    }
+}
+
+impl Value {
+    pub fn f32(self) -> f32 {
+        match self {
+            Value::F32(v) => v,
+            Value::U64(v) => v as f32,
+        }
+    }
+}
+
+#[doc(hidden)]
+pub const fn field_name(s: &'static str) -> &'static str {
+    match s.as_bytes() {
+        [b'r', b'#', ..] => s.split_at(2).1,
+        _ => s,
+    }
+}
 
 /// Every colour of both sides: the light theme's and the dark one's.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

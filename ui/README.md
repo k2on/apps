@@ -9,8 +9,7 @@ are packages of their own, beside this one, under `modules/`.
 ```
 ui/
 ├── README.md         this file: what is where, and the theme
-├── theme.toml        every colour, measure and motion value (below)
-├── theme.py          writes theme.toml out for each toolkit
+├── theme.json        the theme's tokens for the Python tools (generated, below)
 ├── prebuild.py       every Ark app's native projects, from its app.toml (ui/docs/app.md)
 ├── docs/
 │   ├── design.md     how every Ark app is designed: Mac-first, then Rust, then its domain
@@ -19,6 +18,7 @@ ui/
 │   ├── motion.md     how everything moves and answers a touch (a standing rule)
 │   └── parts.md      ArkUI's generic parts, one name in Compose, SwiftUI and iced
 ├── rust/
+│   ├── theme/        crate `ark-theme`: what a theme is (roles, tokens, the `Theme` trait)
 │   ├── arkui/        crate `arkui`: the iced components, the desktop
 │   ├── web/          crate `arkui-web`: the same parts in the browser, Leptos over the DOM
 │   ├── glyphs/       crate `arkui-glyphs`: the glyph table, toolkit-free
@@ -43,25 +43,36 @@ read `docs/motion.md` (the repository's `CLAUDE.md` says so too).
 
 ## The theme
 
-`theme.toml` is the one place a colour of any Ark app is written down. Every
-app shares one calm neutral base and the same signals; an app differs only in
-its accent: harken's gold, money's green. `theme.py` writes it out for each
-platform's arkui:
+A theme is Rust data: `ark-theme` (`ui/rust/theme`) says what one is (every
+colour by its role, the layout, the motion, the `Theme` trait), and each
+theme is a crate of its own under `themes/` that implements it. The
+standard one, `themes/standard`, is what every app is drawn in. Every app
+shares its calm neutral base and its signals; an app differs only in its
+accent, one colour the theme works the accent's five roles out from
+(`Theme::with_accent`): harken's gold, money's green. Another theme starts
+from the standard one's tokens and changes what differs.
 
-| Platform | Generated | An app takes its accent with |
+A theme writes nothing. The desktop (arkui) and the browser's Rust read it
+as it is; for what cannot read Rust, ark-ui-gen's `ark-theme` binary
+writes it out:
+
+| Platform | Written out | An app takes its accent with |
 | --- | --- | --- |
 | Android (Compose) | `ui/kotlin/src/dev/arkui/Tokens.kt` | `arkuiScheme(Accent.Gold, dark)`, and `Accent.Gold.art(dark)` for the squares |
-| iPhone (SwiftUI) | `ui/swift/Sources/ArkUICore/Tokens.swift`, `ui/swift/Sources/ArkUI/Colors.swift`, each app's `AccentColor.colorset` | `Accent.use(.gold)` at launch, then `.ink`, `.quiet`, `.accent`… |
-| Desktop (iced) | `ui/rust/arkui/src/tokens.rs` | `arkui::theme::install(arkui::tokens::GOLD)` |
+| iPhone (SwiftUI) | `ui/swift/Sources/ArkUICore/Tokens.swift`, `ui/swift/Sources/ArkUI/Colors.swift`; each app's `AccentColor.colorset` by ui/prebuild.py | `Accent.use(.gold)` at launch, then `.ink`, `.quiet`, `.accent`… |
+| Desktop (iced) | nothing: arkui reads the theme | `Desktop::ACCENT` (`arkui::theme::Palette::of`) |
 | Browser (arkui-web) | `ui/rust/web/theme.css` (CSS variables, the springs as `linear()`, the size classes' container queries) | `arkui_web::run(app, "gold", css)` (`data-accent`) |
+| Pebble | `ui/pebble/host/rust/src/tokens.rs` | its dark side |
+| The Python tools | `ui/theme.json` | ui/prebuild.py, nix/channel.py |
 
-After editing `theme.toml`, from the repository's root:
+After editing a theme, from the repository's root:
 
     nix run .#update-theme
 
-`checks.theme` fails when a generated file is not what the tokens make, and
-`checks.theme-contrast` fails when a pair is under its ratio. Both run in CI.
-`python3 ui/theme.py contrast` prints every pair and its ratio.
+`checks.theme` fails when a written file is not what the theme makes, and
+`ark-theme-standard`'s tests (`checks.rust`) fail when a pair is under its
+ratio, in the theme's own accent and in ten an app might give:
+`cargo test -p ark-theme-standard`.
 
 ### The roles
 
@@ -90,7 +101,7 @@ tonal button still shows on an accent card), `tertiary` is the caution and
 
 ### The contrast rule
 
-WCAG 2's ratio, as `[contrast]` lists it:
+WCAG 2's ratio, as `ark_theme::contrast` holds every theme to it:
 
 - every text role (ink, quiet, accent, accent-text and the signals) on every
   ground (background, surface, each container, glass) at **4.5:1**;
@@ -105,14 +116,11 @@ goes in `large`, never in `text`.
 
 ### Adding an app's accent
 
-1. Add an `[accent.<name>]` table: the five roles for `light` and for
-   `dark`, `art` naming an `[art.<name>]` set (add one, or use `neutral`),
-   and `colorsets` listing the iPhone app's
-   `Assets.xcassets/AccentColor.colorset`, if it has one.
-2. `nix run .#update-theme`, then `python3 ui/theme.py contrast`, and
-   adjust until every pair passes. The light accent has to be deep enough to
-   be text on white and on the palest container; the dark one bright enough
-   to read on the glass.
+1. Add the app's name and its one colour to ark-ui-gen's `theme::ACCENTS`
+   (until an app says its accent in its own Rust), and name it as the
+   app.toml's `accent`.
+2. `nix run .#update-theme`. The theme works the accent out legible on
+   both sides, and its tests hold it to the contrast rule.
 3. Draw the app in it: `arkuiScheme(Accent.<Name>, dark)` on Android,
-   `Accent.use(.<name>)` on the iPhone, `arkui::tokens::<NAME>` on the
+   `Accent.use(.<name>)` on the iPhone, `Desktop::ACCENT` on the
    desktop.

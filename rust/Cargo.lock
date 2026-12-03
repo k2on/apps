@@ -542,7 +542,10 @@ name = "ark-ui-gen"
 version = "0.1.0"
 dependencies = [
  "ark-app",
+ "ark-theme",
+ "ark-theme-standard",
  "arkui-glyphs",
+ "serde_json",
 ]
 
 [[package]]
@@ -569,6 +572,8 @@ dependencies = [
  "ark-router",
  "ark-scanner",
  "ark-secure-store",
+ "ark-theme",
+ "ark-theme-standard",
  "arkui-glyphs",
  "arkui-shots",
  "chrono",
@@ -635,6 +640,8 @@ dependencies = [
  "ark-format",
  "ark-peer",
  "ark-router",
+ "ark-theme",
+ "ark-theme-standard",
  "arkui-glyphs",
  "leptos",
  "serde_json",

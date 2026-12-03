@@ -2,7 +2,7 @@
 // and inputs its Rust builder declares (`Part::call`), so a generated shell
 // (`MoneyShell`, `MoneySettings`, `moneyCommands`) is only calls to these.
 // Material's adaptive shape, decided here by the window's width against
-// the theme's size classes (`LayoutTokens`, ui/theme.toml `[layout]`) and
+// the theme's size classes (`LayoutTokens`, the theme's `layout`) and
 // nowhere in an app: a navigation bar, a rail or a drawer for the sections
 // (what NavigationSuiteScaffold picks), a list and its detail side by side
 // or one at a time (ListDetailPaneScaffold's panes), a top app bar with its
@@ -121,7 +121,7 @@ private fun shellGlyph(name: String): ImageVector = ArkGlyphs.named(name) ?: Ark
 
 // * The size classes
 
-/** How wide a window is, as the parts that adapt read it (ui/theme.toml `[layout]`). */
+/** How wide a window is, as the parts that adapt read it (the theme's `layout`). */
 public enum class SizeClass { Compact, Medium, Expanded }
 
 public fun sizeClassOf(width: Dp): SizeClass = when {

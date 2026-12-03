@@ -10,7 +10,7 @@
 //!
 //! The size class is the window's width against `[layout]`'s tokens,
 //! read from the theme's CSS variables (`--ark-compact-width`, …), so the
-//! numbers are written once, in ui/theme.toml; what only moves (the title
+//! numbers are written once, in themes/standard; what only moves (the title
 //! inline or large, the search in the bar or under the title) is the
 //! generated container queries' (`.ark-if-sidebar`, `.ark-if-compact`).
 
@@ -48,7 +48,7 @@ thread_local! {
 
 /// `[layout]`'s compact, expanded and sidebar widths, from the theme's
 /// CSS: the page's computed variables in a browser, and natively the
-/// same variables as ui/theme.py wrote them into `theme.css`.
+/// same variables as `nix run .#update-theme` wrote them into `theme.css`.
 pub fn widths() -> (f64, f64, f64) {
     if let Some(t) = TOKENS.with(|t| t.get()) {
         return t;

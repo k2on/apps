@@ -18,7 +18,7 @@
 { lib, pkgs, self }:
 let
   py = "${pkgs.python3}/bin/python3 -I ${./channel.py}";
-  theme = ../ui/theme.toml;
+  theme = ../ui/theme.json;
   defaults = { stable = true; unstable = true; ios-unstable = false; };
 in
 rec {

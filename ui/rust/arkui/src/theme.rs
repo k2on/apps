@@ -17,8 +17,8 @@
 //! The palette is installed once, at startup, with [`install`], because a style
 //! closure is `Fn(&Theme)` and has nowhere else to find it. Before anything is
 //! installed — and in every test — the answer is [`Palette::NEUTRAL`], which is
-//! a default rather than a brand. Every palette is ui/theme.toml's,
-//! generated into [`crate::tokens`]: an app installs its accent's.
+//! a default rather than a brand. Every palette is the theme's
+//! ([`crate::tokens`]): an app installs its accent's ([`Palette::of`]).
 use iced::theme::palette::Extended;
 use iced::{Color, Theme};
 use std::sync::OnceLock;
@@ -26,7 +26,7 @@ use std::sync::OnceLock;
 /// An app's colours: one iced palette per theme, and the gradient pairs the
 /// derived square ([`crate::art`]) picks from.
 ///
-/// Generated, one per accent, from ui/theme.toml ([`crate::tokens`]): an
+/// Made from the theme's tokens in the app's accent ([`Palette::of`]): an
 /// app hands its own over once.
 #[derive(Debug, Clone, Copy)]
 pub struct Palette {
@@ -34,17 +34,45 @@ pub struct Palette {
     pub dark: iced::theme::Palette,
     /// Stand-in artwork against white: the two stops of each gradient. It has
     /// to stay dark enough that the note drawn on the square reads.
-    pub light_art: &'static [[Color; 2]],
+    pub light_art: [[Color; 2]; 3],
     /// …and against the dark page.
-    pub dark_art: &'static [[Color; 2]],
+    pub dark_art: [[Color; 2]; 3],
 }
 
 impl Palette {
-    /// What is drawn when an app installs nothing: the shared neutrals with
-    /// the system blue, ui/theme.toml's `accent.blue`. Deliberately
-    /// nobody's brand: the accent is the one slot an app is expected to fill,
-    /// with its own from [`crate::tokens`].
-    pub const NEUTRAL: Palette = crate::tokens::BLUE;
+    /// What is drawn when an app installs nothing: the standard theme in its
+    /// own accent, the system blue. Deliberately nobody's brand: the accent
+    /// is the one slot an app is expected to fill.
+    pub const NEUTRAL: Palette = Palette::of(&crate::tokens::STANDARD);
+
+    /// A theme's tokens as iced's palettes: the page, the ink, the accent and
+    /// the signals of each side, and its squares.
+    pub const fn of(t: &crate::tokens::Tokens) -> Palette {
+        use crate::tokens::color;
+        const fn side(s: &crate::tokens::Side) -> iced::theme::Palette {
+            iced::theme::Palette {
+                background: color(s.background),
+                text: color(s.ink),
+                primary: color(s.accent),
+                success: color(s.positive),
+                warning: color(s.caution),
+                danger: color(s.error),
+            }
+        }
+        const fn art(s: &[[crate::tokens::Rgb; 2]; 3]) -> [[Color; 2]; 3] {
+            [
+                [color(s[0][0]), color(s[0][1])],
+                [color(s[1][0]), color(s[1][1])],
+                [color(s[2][0]), color(s[2][1])],
+            ]
+        }
+        Palette {
+            light: side(&t.colors.light),
+            dark: side(&t.colors.dark),
+            light_art: art(&t.squares.light),
+            dark_art: art(&t.squares.dark),
+        }
+    }
 
     /// The iced palette for one side.
     pub fn colors(&self, dark: bool) -> iced::theme::Palette {
@@ -55,10 +83,10 @@ impl Palette {
     }
 
     /// The gradient pairs for one side.
-    pub fn art(&self, dark: bool) -> &'static [[Color; 2]] {
+    pub fn art(&self, dark: bool) -> &[[Color; 2]] {
         match dark {
-            true => self.dark_art,
-            false => self.light_art,
+            true => &self.dark_art,
+            false => &self.light_art,
         }
     }
 }
@@ -113,13 +141,10 @@ pub fn is_dark(theme: &Theme) -> bool {
 }
 
 /// What lies over the page under an overlay (a dialog, a sheet, Settings):
-/// the theme's scrim at `scrim-opacity` (ui/theme.toml), as the browser's
+/// the theme's scrim at its `scrim_opacity`, as the browser's
 /// `.ark-scrim` and Compose's dialogs draw it.
 pub fn scrim(theme: &Theme) -> Color {
-    let c = match is_dark(theme) {
-        true => crate::tokens::dark::SCRIM,
-        false => crate::tokens::light::SCRIM,
-    };
+    let c = crate::tokens::color(crate::tokens::side(is_dark(theme)).scrim);
     c.scale_alpha(crate::layout_tokens::scrim_opacity())
 }
 
@@ -132,14 +157,11 @@ pub fn of(theme: &Theme) -> &'static Extended {
     }
 }
 
-/// A chart's `i`-th colour on this side (ui/theme.toml `[chart]`): the
+/// A chart's `i`-th colour on this side (the theme's `chart`): the
 /// largest part, or the first series, takes the first.
 pub fn chart(theme: &Theme, i: usize) -> Color {
-    let colours = match is_dark(theme) {
-        true => crate::tokens::CHART_DARK,
-        false => crate::tokens::CHART_LIGHT,
-    };
-    colours[i % colours.len()]
+    let colours = crate::tokens::STANDARD.chart(is_dark(theme));
+    crate::tokens::color(colours[i % colours.len()])
 }
 
 /// The gradient pairs the derived square picks from, for this theme.

@@ -53,7 +53,7 @@ pub trait WebHosted: 'static {
     /// come back on (`money`).
     const NAME: &'static str;
     const SCHEME: &'static str;
-    /// Its accent (an `[accent.<name>]` of ui/theme.toml) and version.
+    /// Its accent (a named accent of the theme (ui/theme.json)) and version.
     const VERSION: &'static str;
     const ACCENT: &'static str;
     /// Its icon (icon.svg): the mark its first run's pages show, and the

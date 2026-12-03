@@ -1827,7 +1827,7 @@ pub fn date_field<M: 'static>(label: &'static str, day: impl Into<Val<String>>, 
 // * A table's parts
 
 /// How wide a table's column is: one of the theme's widths
-/// (`ui/theme.toml`'s `[layout]`), or a share of what is left.
+/// (`themes/standard`'s `[layout]`), or a share of what is left.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColumnWidth {
     /// A column of figures (`amount-column-width`).

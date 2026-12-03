@@ -11,7 +11,7 @@
 //!   ([`Screen::glyphs`]), arkui's Lucide drawings flattened into line
 //!   segments here, painted on the watch at the size they are drawn;
 //! - `build(ui)`: each layer made once, at a frame worked out from the
-//!   room the window gives and ui/theme.toml's tokens (`ark_pebble::tokens`,
+//!   room the window gives and the standard theme's (themes/standard) tokens (`ark_pebble::tokens`,
 //!   named, never a number): a text layer, a meter, a glyph's bitmap layer,
 //!   a list (`MenuLayer`), a rectangle behind, and the action bar;
 //! - `BINDINGS`: what each layer shows, as data: for each a function of
@@ -55,7 +55,7 @@ pub struct Screen {
     /// sources and the functions the view's `let`s name, as the view
     /// imports them (`now_playing::{show, Act}`).
     pub uses: &'static [&'static str],
-    /// The app's accent (ui/theme.toml's `[accent.<name>]`).
+    /// The app's accent (the standard theme's (themes/standard) `[accent.<name>]`).
     pub accent: &'static str,
     /// The glyphs a path the view reads may name (a play glyph that is
     /// `pause` while playing), painted beside those it names itself.

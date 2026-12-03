@@ -3,7 +3,7 @@
 //! panes has the keyboard, and the keyboard every app gets.
 //!
 //! - **[`SizeClass`]**: the one decision of how wide a window is, from
-//!   `ui/theme.toml`'s `[layout]` (`layout_tokens`), as SwiftUI's
+//!   `themes/standard`'s `[layout]` (`layout_tokens`), as SwiftUI's
 //!   horizontal size class and Compose's window size class make it. The
 //!   parts that adapt ask it (`crate::view`'s shell); an app never does.
 //! - **[`Pane`]** and **[`Frame`]**: the window as the shell draws it —

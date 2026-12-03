@@ -216,7 +216,7 @@ public struct MarkTile: View {
         Tile(symbol: ArkGlyphs.mark(glyph), color: MarkTile.color(slot), side: side)
     }
 
-    /// The chart palette's colour of `slot` (ui/theme.toml), the quiet colour for none.
+    /// The chart palette's colour of `slot` (themes/standard), the quiet colour for none.
     public static func color(_ slot: Int64) -> Color {
         let c = Color.chart
         return slot >= 0 && slot < Int64(c.count) ? c[Int(slot)] : .quiet

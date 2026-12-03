@@ -791,7 +791,7 @@
             dir = "ui/kotlin/app";
             shots = arkui-kotlin-shots;
             carryShots = false;
-            extraSrc = [ "rust/ark-ffi/kotlin" "modules" "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money");
+            extraSrc = [ "rust/ark-ffi/kotlin" "modules" "ui/prebuild.py" "ui/theme.json" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money");
             flags = [ "-ParkuiLib=${arkui-kotlin}" "-ParkBindings=${self.checks.${system}.ffi}/money/kotlin" ];
             # The fixture's generated Kotlin, written where `:fixture` compiles it.
             preGradle = "ARK_CARGO_METADATA=${cargoMetadata} python3 ../../prebuild.py fixture --kotlin fixture/generated";
@@ -944,7 +944,7 @@
           # An Ark app's F-Droid metadata, written from its app.toml's
           # [store] by ui/prebuild.py (nothing of F-Droid's is committed).
           storeYml = dir: pkgs.runCommand "${dir}-fdroid.yml" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            cd ${only [ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "modules" "${dir}/app.toml" ]}
+            cd ${only [ "ui/prebuild.py" "ui/theme.json" "modules" "${dir}/app.toml" ]}
             python3 ui/prebuild.py fdroid ${dir} --root . --out $out
           '';
 
@@ -1759,7 +1759,7 @@
                 deps = [ app.bindings ];
               };
               written = pkgs.runCommand "ark-app-fixture-swift" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-                cd ${only ([ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "modules" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money"))}
+                cd ${only ([ "ui/prebuild.py" "ui/theme.json" "modules" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money"))}
                 ARK_CARGO_METADATA=${cargoMetadata} python3 ui/prebuild.py fixture --swift $out
               '';
             in
@@ -2023,11 +2023,13 @@
               done
             '';
           };
-          # `nix run .#update-theme`, from the repository's root: the colours
-          # every app is drawn in, written from ui/theme.toml into the
-          # Kotlin, Swift and Rust each platform's arkui reads (ui/README.md).
+          # `nix run .#update-theme`, from the repository's root: the standard
+          # theme (themes/standard) written out by ark-ui-gen's `ark-theme`
+          # for what cannot read Rust: the Kotlin, the Swift, the browser's
+          # CSS, the watch's tokens and ui/theme.json (ui/README.md).
+          themeWriter = crate { packageId = "ark-ui-gen"; };
           update-theme = pkgs.writeShellScriptBin "update-theme" ''
-            ${pkgs.python3}/bin/python3 ui/theme.py write
+            ${themeWriter}/bin/ark-theme write
           '';
           # The catalogue as its repository builds it, and the copy the demo
           # embeds made from it.
@@ -2055,7 +2057,7 @@
             # demo's copy of the catalogue made from the `classical` input.
             inherit classical update-catalogue update-cargo-nix update-covers;
             # `nix run .#update-theme`: the theme's generated files, from
-            # ui/theme.toml.
+            # the standard theme (themes/standard).
             inherit update-theme;
             # An Ark app's generated pieces (nix/ark-app.nix): its
             # #[view]s as SwiftUI and Compose (`<app>-ui`), its native
@@ -2120,7 +2122,7 @@
             ci-crates = ciCrates {
               checks = [
                 "fmt" "clippy" "rust" "ffi" "traces" "vectors" "fuzz-smoke" "versions"
-                "harken-domain" "harken-module" "docs" "theme" "theme-contrast"
+                "harken-domain" "harken-module" "docs" "theme"
                 "prebuild" "money-native" "harken-native" "revelation-native" "money-web-sync"
               ];
               # The docs, which on main `page` builds.
@@ -2196,14 +2198,14 @@
                 ++ map (a: a.App) self.publish.${pkgs.system}.ios);
               files = [ ./nix/channel.py ./nix/channels.nix ./.github/channels.sh ./.github/ios-archive.sh ];
             };
-            # What is generated from ui/theme.toml is what is committed:
-            # edit the tokens, then `nix run .#update-theme`.
-            theme = pkgs.runCommand "theme-current" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-              python3 ${./ui}/theme.py write generated > /dev/null
+            # What is written from the standard theme is what is committed:
+            # edit themes/standard, then `nix run .#update-theme`.
+            theme = pkgs.runCommand "theme-current" { } ''
+              ${themeWriter}/bin/ark-theme write generated > /dev/null
               status=0
-              for f in $(python3 ${./ui}/theme.py files); do
+              for f in $(${themeWriter}/bin/ark-theme files); do
                 cmp "generated/$f" "${self}/$f" || {
-                  echo "$f is not what ui/theme.toml makes: nix run .#update-theme" >&2
+                  echo "$f is not what the standard theme makes: nix run .#update-theme" >&2
                   status=1
                 }
               done
@@ -2217,9 +2219,6 @@
             money-native = arkOf.money.native;
             harken-native = arkOf.harken.native;
             revelation-native = arkOf.revelation.native;
-            # Every text colour the tokens define is legible on every ground
-            # it is drawn on, at WCAG's 4.5:1 (3:1 for large text, icons and
-            # a control's edge), the player's wash among them.
             # What an app opts into is what it builds with (ui/docs/app.md,
             # The Device): its app.toml says what it must, its modules are its
             # crate's dependencies (the workspace's `cargo metadata`), each a
@@ -2229,7 +2228,7 @@
               # app.toml and its crates' manifests (what is derived beside
               # it), ark-ffi's, which registers the phones' devices, and
               # arkui's, whose features are the desktop's.
-              cd ${only ([ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "modules" "ui/rust/module/src" "rust/ark-ffi/Cargo.toml" "ui/rust/arkui/Cargo.toml" ]
+              cd ${only ([ "ui/prebuild.py" "ui/theme.json" "modules" "ui/rust/module/src" "rust/ark-ffi/Cargo.toml" "ui/rust/arkui/Cargo.toml" ]
                 ++ lib.filter (p: builtins.pathExists (./. + "/${p}"))
                   (lib.concatMap (d: [ "${d}/app.toml" "${d}/icon.svg" ]) arkApps)
                 ++ lib.concatMap (d: arkApp.cargoFiles (arkApp.read d)) arkApps)}
@@ -2245,10 +2244,6 @@
               cd ${only (rustDirs ++ [ "layers.toml" "tools/layers.py" ])}/rust
               export CARGO_HOME=$TMPDIR/cargo
               cargo metadata --no-deps --offline --format-version 1 | python3 ../tools/layers.py ../layers.toml
-              touch $out
-            '';
-            theme-contrast = pkgs.runCommand "theme-contrast" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-              python3 ${./ui}/theme.py contrast
               touch $out
             '';
             # The fleet run mixed (docs/plan-db.md D1): every pinned

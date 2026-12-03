@@ -9,7 +9,7 @@ name = "Harken"
 # this: us.koon.harken.
 id = "harken"
 version = "0.1"
-# ui/theme.toml's [accent.gold].
+# the `gold` accent.
 accent = "gold"
 platforms = ["iphone", "ipad", "mac", "android", "desktop", "web"]
 # Everything else is said in its Rust and its Cargo (ui/docs/app.md, "The

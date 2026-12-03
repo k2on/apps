@@ -7,7 +7,7 @@
 //!
 //! A primitive takes no number: every gap and inset is a [`Space`], every
 //! corner a [`Corner`], every colour an [`Ink`] or a [`Surface`] and every
-//! face a [`TextStyle`], each one of `ui/theme.toml`'s.
+//! face a [`TextStyle`], each one of `themes/standard`'s.
 //!
 //! What carries a platform's behaviour (a list, a section, a sheet, a
 //! field, navigation) stays a native part and is never rebuilt of these.
@@ -18,7 +18,7 @@ use super::{Val, View};
 
 // * The tokens
 
-/// A gap or an inset: one of `ui/theme.toml`'s `[layout]` steps.
+/// A gap or an inset: one of `themes/standard`'s `[layout]` steps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Space {
     /// `space-xs`: a figure from its label.
@@ -54,7 +54,7 @@ impl Space {
         }
     }
 
-    /// As `ui/theme.toml` names it: the browser's `--ark-<name>`.
+    /// As `themes/standard` names it: the browser's `--ark-<name>`.
     pub fn token(self) -> &'static str {
         match self {
             Space::Xs => "space-xs",
@@ -78,7 +78,7 @@ pub enum Corner {
     Circle,
 }
 
-/// A fixed measure: one of `ui/theme.toml`'s `[layout]` `art-*` lengths, a
+/// A fixed measure: one of `themes/standard`'s `[layout]` `art-*` lengths, a
 /// picture's side or a column's least width.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Measure {
@@ -118,7 +118,7 @@ impl Measure {
         }
     }
 
-    /// As `ui/theme.toml` names it: the browser's `--ark-<name>`.
+    /// As `themes/standard` names it: the browser's `--ark-<name>`.
     pub fn token(self) -> &'static str {
         match self {
             Measure::ArtRow => "art-row",
@@ -177,7 +177,7 @@ impl TextStyle {
         }
     }
 
-    /// As `ui/theme.toml` names its desktop size: `type-headline`.
+    /// As `themes/standard` names its desktop size: `type-headline`.
     pub fn token(self) -> &'static str {
         match self {
             TextStyle::LargeTitle => "type-large-title",

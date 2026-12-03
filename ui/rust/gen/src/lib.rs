@@ -2,6 +2,8 @@
 //! and Compose ([`kotlin`]), written from what the view function says when
 //! it is run over paths (`ark_app::view::Recorder`, `accounts::record()`);
 //! and the watch's, Pebble's layers as no_std Rust ([`pebble`]).
+//! And a theme written out for what cannot read Rust ([`theme`], the
+//! `ark-theme` binary): the phones' tokens, the browser's CSS, the watch's.
 //!
 //! A recording is a [`View`] whose values are paths into the screen's
 //! record (`shelf.title`), whose `for`s and `if`s are kept as such, and
@@ -24,6 +26,7 @@ pub mod app;
 pub mod kotlin;
 pub mod pebble;
 pub mod swift;
+pub mod theme;
 
 /// What an emitter needs to know of the screen besides its view.
 #[derive(Clone, Debug)]

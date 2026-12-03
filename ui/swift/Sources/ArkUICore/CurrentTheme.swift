@@ -39,7 +39,7 @@ public final class CurrentTheme: Observable, @unchecked Sendable {
         let motion: MotionTheme
     }
 
-    /// The theme in `json` (`ui/theme.py json`'s shape) made the current
+    /// The theme in `json` (`Tokens::json`'s shape) made the current
     /// one, each value checked as arkui checks it; one that fails is refused
     /// and the current theme stays.
     public func set(json: String) throws {

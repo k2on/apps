@@ -1,7 +1,9 @@
 # The Theme: Static by Default, Dynamic by Choice
 
-Every value of the theme is written once, in `ui/theme.toml`, and generated
-into each toolkit's tokens by `nix run .#update-theme` (ui/theme.py). How an
+Every value of the theme is written once, in the standard theme
+(themes/standard, a crate implementing `ark_theme::Theme`): Rust reads it
+as it is, and `nix run .#update-theme` writes it into the phones' and the
+browser's tokens. How an
 app reads them is its own choice, made in Cargo:
 
 - **Static** (every app, unless it says otherwise). Each token is a
@@ -40,8 +42,8 @@ toolkit's dynamic theme for that app only.
 ## A Theme's JSON
 
 A theme is its JSON, every value by its Rust name in two sections, `layout`
-and `motion`. `python3 ui/theme.py json` prints the theme's own; an app's
-theme starts from it. The springs' responses are worked out from their
+and `motion` (`ark_theme::Tokens::json` writes them; ui/theme.json holds
+the standard theme's); an app's theme starts from it. The springs' responses are worked out from their
 stiffness and may be left out. A theme is checked as it is set: a spring's
 stiffness above nothing, and `compact-width < expanded-width ≤
 sidebar-min-width`. One that fails is refused (`ark_app::theme::Refused`) and

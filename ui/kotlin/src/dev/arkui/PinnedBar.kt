@@ -83,7 +83,7 @@ public object PinnedBar {
     /** The corners of a square cover at [ART]; a face is round. */
     public val CORNER: Dp = Space.xs
 
-    /** How far the copy rises as it comes in: ui/theme.toml's `rise`. */
+    /** How far the copy rises as it comes in: the standard theme's (themes/standard) `rise`. */
     public val RISE: Dp get() = MotionTokens.RISE.dp
 
     /** How far the soft edge under the bar runs into the list. */

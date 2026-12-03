@@ -1,7 +1,7 @@
 // The tokens every screen is laid out by: one set of spacings, the corner a
 // cover and a card have, and the little an app has to say that Material's
 // scheme has no slot for — the gradients its derived squares are drawn in
-// (`ArkTheme`). Colours are the theme's (ui/theme.toml, generated into
+// (`ArkTheme`). Colours are the theme's (themes/standard, generated into
 // Tokens.kt): an app is drawn in `arkuiScheme(accent, dark)`, everything here
 // asks `MaterialTheme.colorScheme`, and this library writes no colour of
 // its own.
@@ -17,7 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** The spacings, so that every screen has the same rhythm: ui/theme.toml's `[layout]` steps, the iPhone's to the point. */
+/** The spacings, so that every screen has the same rhythm: the theme's `layout` steps, the iPhone's to the point. */
 public object Space {
     public val xs: Dp get() = LayoutTokens.SPACE_XS.dp
     public val s: Dp get() = LayoutTokens.SPACE_S.dp
@@ -60,7 +60,7 @@ public object Space {
 @Immutable
 public data class ArkTheme(public val art: List<Pair<Color, Color>> = NeutralLight) {
     public companion object {
-        /** The neutral squares against white: ui/theme.toml's, as `Accent.Blue` draws them. */
+        /** The neutral squares against white: the standard theme's (themes/standard), as `Accent.Blue` draws them. */
         public val NeutralLight: List<Pair<Color, Color>> = Accent.Blue.art(dark = false)
 
         /** …and against a dark page. */

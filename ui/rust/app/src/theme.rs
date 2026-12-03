@@ -6,7 +6,7 @@
 //!
 //! The app says which theme; the host it runs in (arkui's window, the
 //! browser's page, the phones' shells) takes it and redraws. A theme is its
-//! JSON: `python3 ui/theme.py json` prints the theme's own.
+//! JSON: `ark_theme::Tokens::json` writes a theme's.
 
 use std::sync::OnceLock;
 

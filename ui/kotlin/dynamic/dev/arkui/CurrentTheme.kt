@@ -21,7 +21,7 @@ public object CurrentTheme {
     public val motion: MotionTheme get() = current.second
 
     /**
-     * The theme in [json] (`ui/theme.py json`'s shape) made the current one,
+     * The theme in [json] (`Tokens::json`'s shape) made the current one,
      * each value checked as arkui checks it; one that fails is refused
      * (thrown) and the current theme stays.
      */

@@ -57,7 +57,7 @@ public struct MarkedCents: View {
 }
 
 /// What a figure says about itself: the colour of its pill and its text, the
-/// theme's signals (ui/theme.toml), each legible on the page. The same
+/// theme's signals (themes/standard), each legible on the page. The same
 /// five as Android's `Tint` and the desktop's `arkui::parts::Tint`.
 public enum Tint: Equatable, Sendable {
     case neutral, positive, caution, negative, accent

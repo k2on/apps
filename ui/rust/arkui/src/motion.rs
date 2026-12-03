@@ -59,7 +59,7 @@ pub struct Spring {
 /// drag's way, the small header. Critically damped ([`tokens::r#move()`]), so
 /// it lands without a bounce, at the one response every toolkit here moves
 /// at ([`tokens::response()`], the phones' 700 stiffness: about 0.24 s) —
-/// written once, in `ui/theme.toml`'s `[motion]`.
+/// written once, in `themes/standard`'s `[motion]`.
 pub fn smooth() -> Spring {
     Spring {
         damping: tokens::r#move(),

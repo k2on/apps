@@ -1,5 +1,5 @@
 /* ArkUI's parts in the DOM (arkui-web), over the theme's variables
-   (theme.css, generated from ui/theme.toml). A colour, a measure of the
+   (theme.css, generated from themes/standard). A colour, a measure of the
    window or a spring here is always a variable; what is written as a
    number is a part's own measure, the desktop's (arkui's `panel`,
    `sidebar`, `view`), so the two toolkits draw one window. */

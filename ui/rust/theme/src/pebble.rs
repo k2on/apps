@@ -1,8 +1,9 @@
 //! The watch's own measures: in pixels, but the line's height.
 
 crate::tokens! {
+    $
     /// A Pebble Time 2's own layout (ui/docs/pebble.md): its 200 by 228 pixels.
-    Pebble {
+    Pebble pebble_accessors {
         /// The least gap: a figure from its label.
         space_xs: f32,
         /// A small gap: a glyph from its words.

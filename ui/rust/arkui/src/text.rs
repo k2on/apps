@@ -1,7 +1,7 @@
 //! Text, as every ArkUI window sets it: iced's `text` module and its `text`
 //! widget, a line of it [`line_height()`] times its size.
 //!
-//! The line height is the theme's (`ui/theme.toml` `[layout]`): upstream
+//! The line height is the theme's (`themes/standard` `[layout]`): upstream
 //! iced 0.14's 1.3, which every row, panel and keyboard step here was
 //! measured at. COSMIC's fork defaults to 1.4, which made every line of
 //! every window a tenth taller; text made here keeps ArkUI's measure.

@@ -150,7 +150,7 @@ static GRect rect(const ArkFrame *f) {
   return GRect(f->x, f->y, f->w, f->h);
 }
 
-// Gothic at a size the theme's tokens name (ui/theme.toml's pebble-type-*).
+// Gothic at a size the theme's tokens name (the theme's `pebble.type_*`).
 static GFont gothic(uint8_t size, bool bold) {
   const char *key;
   switch (size) {

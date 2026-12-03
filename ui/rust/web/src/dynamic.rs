@@ -63,29 +63,12 @@ fn variables(layout: &Map<String, Value>, motion: &Map<String, Value>) -> Result
     Ok(out)
 }
 
-/// A spring from rest to rest as CSS has it, theme.py's `spring_curve`:
-/// how long it takes to come within `rest` of where it goes, in ms, and
-/// `linear()` sampled along it.
+/// A spring as CSS has it, as theme.css's are written: its length in ms,
+/// and `linear()` through its samples ([`ark_theme::spring_samples`]).
 fn spring_curve(stiffness: f64, damping: f64, rest: f64) -> (i64, String) {
-    let w = stiffness.sqrt();
-    let x = |t: f64| {
-        if damping >= 1.0 {
-            1.0 - (1.0 + w * t) * (-w * t).exp()
-        } else {
-            let wd = w * (1.0 - damping * damping).sqrt();
-            1.0 - (-damping * w * t).exp() * ((wd * t).cos() + damping * w / wd * (wd * t).sin())
-        }
-    };
-    let (mut t, step, mut end) = (0.0, 0.001, 0.0);
-    while t < 5.0 {
-        if (1.0 - x(t)).abs() > rest {
-            end = t;
-        }
-        t += step;
-    }
-    end += step;
-    let points: Vec<String> = (0..24).map(|i| format!("{:.4}", x(end * i as f64 / 24.0))).collect();
-    ((end * 1000.0).round() as i64, format!("linear({}, 1)", points.join(", ")))
+    let (ms, points) = ark_theme::spring_samples(stiffness, damping, rest);
+    let points: Vec<String> = points.iter().map(|p| format!("{p:.4}")).collect();
+    (ms, format!("linear({}, 1)", points.join(", ")))
 }
 
 #[cfg(test)]
@@ -93,17 +76,19 @@ mod tests {
     use super::*;
 
     /// A theme's spring is the page's own curve when it is the theme's own:
-    /// theme.css's, from ui/theme.toml's springs.
+    /// theme.css's, from the standard theme's springs.
     #[test]
     fn the_theme_own_springs_are_theme_css_curves() {
-        let toml = include_str!("../../../theme.toml");
-        let motion = toml.split("[motion]").nth(1).unwrap().split("\n[").next().unwrap();
+        let m = ark_theme_standard::Standard::TOKENS.motion;
         let num = |k: &str| {
-            motion
-                .lines()
-                .find_map(|l| l.split_once('=').filter(|(n, _)| n.trim() == k))
-                .map(|(_, v)| v.split('#').next().unwrap().trim().parse::<f64>().unwrap())
-                .unwrap()
+            let v = match k {
+                "stiffness" => m.stiffness,
+                "move" => m.r#move,
+                "size" => m.size,
+                "fade-stiffness" => m.fade_stiffness,
+                _ => m.rest,
+            };
+            format!("{v:?}").parse::<f64>().unwrap()
         };
         let css = include_str!("../theme.css");
         let own = |name: &str| {

@@ -11,7 +11,7 @@
 //!   or frames into the node, and each space's changes handed to the app.
 //! - [`ui`]: arkui's Pebble toolkit: the native layers a screen generated
 //!   from a `#[view]` is made of (ui/docs/pebble.md), laid out by
-//!   [`tokens`], ui/theme.toml's.
+//!   [`tokens`], the standard theme's (themes/standard).
 //!
 //! The C side (`c/ark_pebble.c`) is a thin shim: the SDK's main loop, the
 //! window and its layers, AppMessage and timers, each calling in here.

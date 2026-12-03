@@ -115,7 +115,7 @@ import kotlinx.coroutines.launch
 /** The glass's look, said once. */
 public object Glass {
     /**
-     * What glass is filled with: the theme's glass (ui/theme.toml), which `arkuiScheme` puts in
+     * What glass is filled with: the theme's glass (themes/standard), which `arkuiScheme` puts in
      * the scheme's brightest surface — white on a light page, a lifted charcoal on a dark one.
      */
     @Composable

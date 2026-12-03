@@ -9,7 +9,7 @@
 //! SwiftUI and Compose by `ark-ui-gen`, drawn by iced (`arkui::view`), and
 //! the browser's when it has a DOM client. Each adapts to the size class
 //! inside itself — a sidebar or a tab bar, columns or a stack, a pane or a
-//! sheet — from the widths `ui/theme.toml`'s `[layout]` names, so an app
+//! sheet — from the widths `themes/standard`'s `[layout]` names, so an app
 //! never asks how wide it is.
 //!
 //! ```ignore

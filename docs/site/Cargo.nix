@@ -1060,6 +1060,40 @@ rec {
         ];
 
       };
+      "ark-theme" = rec {
+        crateName = "ark-theme";
+        version = "0.1.0";
+        edition = "2021";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ../../ui/rust/theme; };
+        libName = "ark_theme";
+        dependencies = [
+          {
+            name = "serde";
+            packageId = "serde";
+            features = [ "derive" ];
+          }
+          {
+            name = "serde_json";
+            packageId = "serde_json";
+            features = [ "raw_value" ];
+          }
+        ];
+
+      };
+      "ark-theme-standard" = rec {
+        crateName = "ark-theme-standard";
+        version = "0.1.0";
+        edition = "2021";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ../../themes/standard; };
+        libName = "ark_theme_standard";
+        dependencies = [
+          {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+        ];
+
+      };
       "arkui" = rec {
         crateName = "arkui";
         version = "0.1.0";
@@ -1078,6 +1112,14 @@ rec {
           {
             name = "ark-router";
             packageId = "ark-router";
+          }
+          {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+          {
+            name = "ark-theme-standard";
+            packageId = "ark-theme-standard";
           }
           {
             name = "arkui-glyphs";
@@ -1211,6 +1253,10 @@ rec {
           {
             name = "ark-router";
             packageId = "ark-router";
+          }
+          {
+            name = "ark-theme";
+            packageId = "ark-theme";
           }
           {
             name = "arkui-glyphs";

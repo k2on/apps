@@ -48,7 +48,7 @@ import androidx.compose.foundation.background
 public data class Part(val label: String, val value: Long, val color: Color)
 
 /**
- * Colours for a chart's parts: the theme's chart palette (ui/theme.toml, [ChartColors]), the
+ * Colours for a chart's parts: the theme's chart palette (themes/standard, [ChartColors]), the
  * same the iPhone draws, for the side the page is on.
  */
 @Composable

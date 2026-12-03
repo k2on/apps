@@ -289,7 +289,7 @@ pub fn kind_glyph(kind: &str) -> &'static str {
     }
 }
 
-/// Where in the theme's chart palette (ui/theme.toml) a kind of account's
+/// Where in the theme's chart palette (themes/standard) a kind of account's
 /// mark is coloured: each kind its own, the same on every client; below
 /// zero, a kind of none, is the quiet colour.
 pub fn kind_slot(kind: &str) -> i64 {

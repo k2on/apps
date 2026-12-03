@@ -26,16 +26,19 @@ composition of those, never hand-written per toolkit: one app's own is a
 and rows are `harken-app`'s `components`), and one several apps really share is a
 composition in ark-app (`ark_app::view`'s components). Every value is a
 token: every motion value (stiffness, damping, fade, cap, flick speed,
-deceleration, press scale, entrance scale) is written once, in
-`ui/theme.toml`'s `[motion]`, every gap, corner and measure in its
-`[layout]`, and generated into `MotionTokens`/`LayoutTokens` for Kotlin
-and Swift and `arkui::motion_tokens`/`layout_tokens` for Rust by `nix run
-.#update-theme` (`checks.theme` fails if they drift). The libraries'
+deceleration, press scale, entrance scale) is written once, in the
+standard theme's `motion` (`themes/standard`, a crate implementing
+`ark_theme::Theme`), every gap, corner and measure in its `layout`, every
+colour by its role; Rust (`arkui::motion_tokens`/`layout_tokens`) reads
+the theme as it is, and `nix run .#update-theme` writes it out into
+`MotionTokens`/`LayoutTokens` for Kotlin and Swift and the browser's CSS
+(`checks.theme` fails if they drift). The libraries'
 `Springs` / `arkui::motion` are built on those tokens, and an app uses
 only the libraries' springs, transitions, press and haptics: no number,
 curve or spring of its own. A primitive, container or control that is
-missing is added to arkui on every toolkit (and to `theme.toml` if it is
-a value), then used from there.
+missing is added to arkui on every toolkit (and to the theme if it is a
+value: a field in `ark-theme`, its value in each theme), then used from
+there.
 
 ## An App's Directory
 

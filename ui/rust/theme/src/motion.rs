@@ -4,8 +4,9 @@
 //! response is worked out from the stiffness ([`Motion::settle`]).
 
 crate::tokens! {
+    $
     /// How everything moves (ui/docs/motion.md): every spring, fade, flick and press.
-    Motion {
+    Motion motion_accessors {
         /// The one stiffness every move rides: a page, the player, a sheet, a row.
         stiffness: f32,
         /// The damping of a move nothing threw: arrives and stops.
@@ -84,7 +85,7 @@ crate::tokens! {
         band_lift_ms: u64,
         /// A lift seen only by its stillness, slower than this share of the gesture's fastest, has run down by itself: no coast after it.
         coast_spent: f32,
-        /// A move's response, Apple's period of the spring: 2π/√stiffness, in seconds. Worked out, never given ([`Motion::settle`]).
+        /// A move's response, Apple's period of the spring: 2π/√stiffness, in seconds.
         #[serde(default)]
         response: f32,
         /// A fade's response.
@@ -109,4 +110,30 @@ impl Motion {
         self.band_response = response(self.band_stiffness);
         Ok(())
     }
+}
+
+/// A spring from rest to rest, sampled: how long it takes to come within
+/// `rest` of where it goes, in ms, and where it is at 24 even steps of
+/// that. The same spring as every toolkit's (unit mass, critically damped
+/// or under); what the browser draws it by (CSS's `linear()`), since CSS
+/// has no spring.
+pub fn spring_samples(stiffness: f64, damping: f64, rest: f64) -> (i64, [f64; 24]) {
+    let w = stiffness.sqrt();
+    let x = |t: f64| {
+        if damping >= 1.0 {
+            1.0 - (1.0 + w * t) * (-w * t).exp()
+        } else {
+            let wd = w * (1.0 - damping * damping).sqrt();
+            1.0 - (-damping * w * t).exp() * ((wd * t).cos() + damping * w / wd * (wd * t).sin())
+        }
+    };
+    let (mut t, step, mut end) = (0.0, 0.001, 0.0);
+    while t < 5.0 {
+        if (1.0 - x(t)).abs() > rest {
+            end = t;
+        }
+        t += step;
+    }
+    end += step;
+    ((end * 1000.0).round() as i64, std::array::from_fn(|i| x(end * i as f64 / 24.0)))
 }

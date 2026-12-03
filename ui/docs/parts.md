@@ -12,10 +12,10 @@ inputs. What an app is about (a transaction's row, a track's row, the
 player) stays in the app and is listed in `spec/<app>-components.md`; where
 such a component has a generic piece in it, it is made of the ArkUI part.
 
-Every colour is the theme's (`ui/theme.toml`), every move one of the
+Every colour is the theme's (themes/standard), every move one of the
 shared springs (`ui/docs/motion.md`), every press `pressable` / `.press` /
-`.pressRow`. Every gap and inset on a phone and a tablet is one of `ui/theme.toml`'s
-`[layout]` steps (`space-xs` … `space-xxl`, `page-margin`, `card-corner`,
+`.pressRow`. Every gap and inset on a phone and a tablet is one of the theme's
+`layout` steps (`space-xs` … `space-xxl`, `page-margin`, `card-corner`,
 `row-height`, `large-title-height`, `title-below`, `section-gap`,
 `wide-button-height`, `sheet-bar-height`), generated into `LayoutTokens`
 and read through `Space`, so the iPhone and Android lay a page out alike:

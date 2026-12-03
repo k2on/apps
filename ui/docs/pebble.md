@@ -136,7 +136,7 @@ the browser's `Part::ActionBar`), so the watch's view is not a dialect.
 
 ## Tokens
 
-Pebble's values are `ui/theme.toml`'s `[layout]` `pebble-*` keys, written
+Pebble's values are the theme's `pebble` (themes/standard), written
 by `nix run .#update-theme` into `ui/pebble/host/rust/src/tokens.rs`
 (`checks.theme` holds it):
 
@@ -151,7 +151,7 @@ by `nix run .#update-theme` into `ui/pebble/host/rust/src/tokens.rs`
 - the colours: every role of the dark side and each accent's, as the one
   of the Time 2's 64 (`GColor8`, two bits a channel) that looks nearest on
   its display: by L*a*b* distance to what the display shows of each (the
-  SDK screenshots' colour correction, `ui/theme.py`'s `SHOWN`), not by
+  SDK screenshots' colour correction, ark-ui-gen's `theme::pebble::SHOWN`), not by
   rounding each channel, which turns harken's gold a peach there. The gold
   is the display's yellow, a pale gold on it.
 

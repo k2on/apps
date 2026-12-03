@@ -37,7 +37,7 @@ import os
 import re
 import shutil
 import sys
-import tomllib
+import json
 
 SUFFIX = ".unstable"
 LABEL = " Unstable"
@@ -57,10 +57,10 @@ def fail(why):
 
 def colours(theme):
     """The band's colours: the theme's caution and what is drawn on it
-    (ui/theme.toml's [signal.dark], the brighter of the two)."""
-    with open(theme, "rb") as f:
-        signal = tomllib.load(f)["signal"]["dark"]
-    return signal["caution"], signal["on-caution"]
+    (ui/theme.json's standard dark side, the brighter of the two)."""
+    with open(theme) as f:
+        dark = json.load(f)["standard"]["colors"]["dark"]
+    return dark["caution"], dark["on-caution"]
 
 
 def stripes(x0, x1, y0, y1):

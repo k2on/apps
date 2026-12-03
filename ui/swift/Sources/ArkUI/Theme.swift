@@ -49,7 +49,7 @@ extension NSColor {
 }
 #endif
 
-/// The spacings, so every screen has the same rhythm: ui/theme.toml's
+/// The spacings, so every screen has the same rhythm: the standard theme's (themes/standard)
 /// `[layout]` steps (`LayoutTokens`), Android's `Space`.
 public enum Space {
     public static var xs: CGFloat { CGFloat(LayoutTokens.spaceXs) }
@@ -77,7 +77,7 @@ public enum Space {
 }
 
 /// The springs everything moves by, made of arkui's motion tokens
-/// (`MotionTokens`, ui/theme.toml `[motion]`), so they are Android's
+/// (`MotionTokens`, the theme's `motion`), so they are Android's
 /// (`Springs.kt`) and the desktop's to the number: one stiffness, 700 at
 /// unit mass, critically damped — a thing put somewhere lands there without
 /// passing it, as Apple's own moves do — and a little under that, 0.8, only

@@ -59,7 +59,7 @@ EOF
 shots_file=${ARK_WEB_SHOTS:-$PWD/$app/src/demo/shots.json}
 if [ "$(jq -r '.wide.web.demo // false' "$shots_file")" = true ]; then
   served=$conf/site
-  python3 -I "$here/../../nix/channel.py" web "$site" "$served" / "$here/../../ui/theme.toml" stable demo
+  python3 -I "$here/../../nix/channel.py" web "$site" "$served" / "$here/../../ui/theme.json" stable demo
   site=$served
 fi
 

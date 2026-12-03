@@ -78,7 +78,7 @@ rec {
   # it.
   genMain = pkgs: a:
     let
-      files = [ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "${a.dir}/app.toml" ] ++ cargoFiles a;
+      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" ] ++ cargoFiles a;
       src = lib.cleanSourceWith {
         src = self;
         filter = path: _:
@@ -102,7 +102,7 @@ rec {
   ffiSrc = pkgs: cargoMetadata: manifest: a:
     let
       members = map (m: normal "rust/${m}") (builtins.fromTOML (builtins.readFile (self + "/rust/Cargo.toml"))).workspace.members;
-      files = [ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "${a.dir}/app.toml" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
+      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
       src = lib.cleanSourceWith {
         src = self;
         filter = path: _:
@@ -130,7 +130,7 @@ rec {
       members = map (m: normal "rust/${m}") (builtins.fromTOML (builtins.readFile (self + "/rust/Cargo.toml"))).workspace.members;
       w = a.web or { };
       look = map (f: "${a.dir}/${f}") ((w.css or [ ]) ++ (w.files or [ ]) ++ lib.optional (w ? head) w.head);
-      files = [ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ]
+      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ]
         ++ look ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
       src = lib.cleanSourceWith {
         src = self;
@@ -155,7 +155,7 @@ rec {
   desktopSrc = pkgs: cargoMetadata: a:
     let
       members = map (m: normal "rust/${m}") (builtins.fromTOML (builtins.readFile (self + "/rust/Cargo.toml"))).workspace.members;
-      files = [ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
+      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
       src = lib.cleanSourceWith {
         src = self;
         filter = path: _:
@@ -338,7 +338,7 @@ rec {
       # Every view its manifest names is among them.
       ui = if declared != null then pkgs.runCommand "${a.id}-ui" { nativeBuildInputs = [ pkgs.python3 ]; } ''
         ${gen}/bin/${a.id}-gen write $out --package ${a.android.package or "dev.${a.id}.android"}
-        cd ${only ([ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "${dir}/app.toml" ] ++ cargoFiles a)}
+        cd ${only ([ "ui/prebuild.py" "ui/theme.json" "${dir}/app.toml" ] ++ cargoFiles a)}
         export ARK_CARGO_METADATA=${cargoMetadata}
         python3 ui/prebuild.py views ${dir} --root . --manifest ${declared} --written $out
       '' else null;
@@ -349,7 +349,7 @@ rec {
         # resources) and its own modules; not its Rust, its server or its
         # seed, an edit to which would otherwise write the same projects
         # again and build every phone's app over them.
-        src = only ([ "ui/prebuild.py" "ui/theme.py" "ui/theme.toml" "modules"
+        src = only ([ "ui/prebuild.py" "ui/theme.json" "modules"
           "${dir}/app.toml" "${dir}/${a.icon.svg or "icon.svg"}" "${dir}/native" "${dir}/modules" ] ++ cargoFiles a);
       } ''
         cd $src

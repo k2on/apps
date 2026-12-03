@@ -146,7 +146,7 @@ a `Corner`, every colour an `Ink` or a `Surface`, every face a `TextStyle`:
 | `Surface::Card`, `Raised` | `container-low`, `container-high` | `Color.surfaceContainerLow`… via `ArkSurface` | `surfaceContainerLow`, `surfaceContainerHigh` | `style::card`'s colours | `var(--ark-container-low)` |
 
 So CLAUDE.md's rule holds for layout as it does for motion: a value is
-written once, in `ui/theme.toml`, and a view names it.
+written once, in the theme (themes/standard), and a view names it.
 
 ## Overlay and Button
 

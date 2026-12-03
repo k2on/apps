@@ -44,7 +44,7 @@ a crate of plain Rust every peer links — and harken, the first app on it.
   and the apps never rebuild each other: arkui's components by component,
   each for the desktop and both phones (https://k2on.github.io/apps/docs/).
 - `ui/` — ArkUI, everything an app is drawn with (`ui/README.md` says
-  what is where): the theme (`ui/theme.toml`), the iced components
+  what is where): the theme (`ui/rust/theme`, its values in `themes/standard`), the iced components
   (`ui/rust/arkui`), ArkUI for SwiftUI (`ui/swift`) and for Compose
   (`ui/kotlin`), the runtime that runs an app's screens in Rust
   (`ui/rust/app`, `ui/docs/app.md`) and the generator that writes them

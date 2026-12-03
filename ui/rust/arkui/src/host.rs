@@ -60,8 +60,9 @@ pub trait Desktop: 'static {
     /// come back on (`money`).
     const NAME: &'static str;
     const SCHEME: &'static str;
-    /// Its accent's palette (ui/theme.toml's `[accent.<name>]`) and version.
-    const PALETTE: crate::theme::Palette;
+    /// Its accent, the one colour the theme works its accent out from
+    /// (`None`: the theme's own), and its version.
+    const ACCENT: Option<crate::tokens::Rgb>;
     const VERSION: &'static str;
     /// Its icon (icon.svg): the mark its first run's pages show.
     const MARK: &'static str;
@@ -284,7 +285,7 @@ where
     AppMsg<W>: Send,
 {
     crate::renderer::choose();
-    crate::theme::install(W::PALETTE);
+    crate::theme::install(crate::theme::Palette::of(&crate::tokens::in_accent(W::ACCENT)));
     crate::glyphs::set_app(W::MARK);
     crate::motion::reduced();
     #[cfg(feature = "dynamic-theme")]

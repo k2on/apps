@@ -1,9 +1,10 @@
 //! How a window is laid out: the size classes, every gap, corner and
-//! measure a primitive or a part takes, each with its default.
+//! measure a primitive or a part takes. A theme gives the values.
 
 crate::tokens! {
+    $
     /// How a window is laid out: every gap, corner and measure (ui/docs/design.md). Widths are dp on Android, pt on Apple's and logical px on the desktop.
-    Layout {
+    Layout layout_accessors {
         /// Narrower than this (dp, pt or logical px) a window is compact: the sidebar is a tab bar, the split view a stack, the inspector a sheet.
         compact_width: f32,
         /// At least this wide a window is expanded: the split view shows its sidebar, its content and its detail at once.
