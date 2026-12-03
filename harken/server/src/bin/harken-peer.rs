@@ -109,8 +109,7 @@ use harken_server::domain::host::Listening;
 use harken_server::hosted::Hosted;
 use serde_json::{json, Map, Value};
 
-const USAGE: &str =
-    "usage: harken-peer --dir DIR (--server URL [--user NAME] | --alone [--user NAME])
+const USAGE: &str = "usage: harken-peer --dir DIR (--server URL [--user NAME] | --alone [--user NAME])
                    [--pump-ms 50] [--ping-ms 20000] [--backoff-ms 500,30000]
                    [--auth-patience-ms N] [--roles ROLE,ROLE]
                    [--device KIND,NAME,CAN_PLAY]
@@ -163,14 +162,7 @@ fn flags(args: &[String]) -> Result<Flags, String> {
     while let Some(a) = it.next() {
         match a.as_str() {
             "--dir" => dir = Some(PathBuf::from(it.next().ok_or("--dir needs a value")?)),
-            "--server" => {
-                f.server = Some(
-                    it.next()
-                        .ok_or("--server needs a value")?
-                        .trim_end_matches('/')
-                        .to_string(),
-                )
-            }
+            "--server" => f.server = Some(it.next().ok_or("--server needs a value")?.trim_end_matches('/').to_string()),
             "--user" => f.user = Some(it.next().ok_or("--user needs a value")?.clone()),
             "--alone" => f.alone = true,
             "--pump-ms" => f.pump = Duration::from_millis(ms(it.next(), "--pump-ms")?.max(1)),
@@ -181,19 +173,11 @@ fn flags(args: &[String]) -> Result<Flags, String> {
                 let v = it.next().ok_or("--backoff-ms needs FIRST,MAX")?;
                 let (a, b) = v.split_once(',').ok_or("--backoff-ms takes FIRST,MAX")?;
                 f.backoff = (
-                    a.trim()
-                        .parse()
-                        .map_err(|_| "--backoff-ms takes milliseconds")?,
-                    b.trim()
-                        .parse()
-                        .map_err(|_| "--backoff-ms takes milliseconds")?,
+                    a.trim().parse().map_err(|_| "--backoff-ms takes milliseconds")?,
+                    b.trim().parse().map_err(|_| "--backoff-ms takes milliseconds")?,
                 );
             }
-            "--auth-patience-ms" => {
-                f.patience = Patience::of(Duration::from_millis(
-                    ms(it.next(), "--auth-patience-ms")?.max(1),
-                ))
-            }
+            "--auth-patience-ms" => f.patience = Patience::of(Duration::from_millis(ms(it.next(), "--auth-patience-ms")?.max(1))),
             "--roles" => {
                 f.roles = it
                     .next()
@@ -208,8 +192,7 @@ fn flags(args: &[String]) -> Result<Flags, String> {
                 let v = it.next().ok_or("--device needs KIND,NAME,CAN_PLAY")?;
                 // The kind before the first comma, whether it can play after the last, and
                 // the name — which may hold commas of its own — between.
-                let (Some((kind, rest)), true) = (v.split_once(','), v.matches(',').count() >= 2)
-                else {
+                let (Some((kind, rest)), true) = (v.split_once(','), v.matches(',').count() >= 2) else {
                     return Err("--device takes KIND,NAME,CAN_PLAY".into());
                 };
                 let (name, can) = rest.rsplit_once(',').expect("two commas");
@@ -251,12 +234,7 @@ fn logins(dir: &Path) -> ark_peer::Logins {
 /// a code and no page; anything else needs a person, so the URL is said on
 /// stderr for one to open.
 fn log_in(server: &str, user: &str, patience: Patience) -> Result<Login, String> {
-    ark_auth::client::login_with(
-        server,
-        Some(user),
-        |url| eprintln!("harken-peer: open {url} to sign in"),
-        patience,
-    )
+    ark_auth::client::login_with(server, Some(user), |url| eprintln!("harken-peer: open {url} to sign in"), patience)
 }
 
 /// Nobody: a peer signed out, or one alone with no name.
@@ -280,48 +258,22 @@ fn listening_json(l: &Listening) -> Value {
 /// One line from stdin, read.
 #[derive(Clone, Debug, PartialEq)]
 enum Cmd {
-    Mutate {
-        name: String,
-        args: Value,
-    },
+    Mutate { name: String, args: Value },
     Status,
     Hash,
-    Wait {
-        cursor: i64,
-        timeout: Duration,
-    },
-    Settle {
-        timeout: Duration,
-    },
-    Query {
-        name: String,
-        args: Value,
-    },
-    Rejections {
-        all: bool,
-    },
-    Standing {
-        id: [u8; 16],
-    },
+    Wait { cursor: i64, timeout: Duration },
+    Settle { timeout: Duration },
+    Query { name: String, args: Value },
+    Rejections { all: bool },
+    Standing { id: [u8; 16] },
     Disconnect,
     Reconnect,
-    SignIn {
-        user: String,
-    },
+    SignIn { user: String },
     SignOut,
-    Join {
-        server: String,
-        user: Option<String>,
-    },
+    Join { server: String, user: Option<String> },
     Leave,
-    Call {
-        live: String,
-        transition: String,
-        input: Value,
-    },
-    Live {
-        name: String,
-    },
+    Call { live: String, transition: String, input: Value },
+    Live { name: String },
     LiveRefusals,
     Persist,
     Quit,
@@ -341,10 +293,7 @@ fn parse(line: &str) -> Result<Cmd, String> {
         None => Err(format!("`{k}` is missing")),
     };
     let int = |k: &str| match m.get(k) {
-        Some(v) => v
-            .as_i64()
-            .map(Some)
-            .ok_or_else(|| format!("`{k}` is an integer")),
+        Some(v) => v.as_i64().map(Some).ok_or_else(|| format!("`{k}` is an integer")),
         None => Ok(None),
     };
     let object = |k: &str| match m.get(k) {
@@ -352,9 +301,7 @@ fn parse(line: &str) -> Result<Cmd, String> {
         Some(_) => Err(format!("`{k}` is an object")),
         None => Ok(json!({})),
     };
-    let timeout = || -> Result<Duration, String> {
-        Ok(int("timeout_ms")?.map_or(DEFAULT_TIMEOUT, |n| Duration::from_millis(n.max(0) as u64)))
-    };
+    let timeout = || -> Result<Duration, String> { Ok(int("timeout_ms")?.map_or(DEFAULT_TIMEOUT, |n| Duration::from_millis(n.max(0) as u64))) };
     Ok(match text("cmd")?.as_str() {
         "mutate" => Cmd::Mutate {
             name: text("name")?,
@@ -366,9 +313,7 @@ fn parse(line: &str) -> Result<Cmd, String> {
             cursor: int("cursor")?.ok_or("`cursor` is missing")?,
             timeout: timeout()?,
         },
-        "settle" => Cmd::Settle {
-            timeout: timeout()?,
-        },
+        "settle" => Cmd::Settle { timeout: timeout()? },
         "query" => Cmd::Query {
             name: text("name")?,
             args: object("args")?,
@@ -387,9 +332,7 @@ fn parse(line: &str) -> Result<Cmd, String> {
         },
         "disconnect" => Cmd::Disconnect,
         "reconnect" => Cmd::Reconnect,
-        "sign_in" => Cmd::SignIn {
-            user: text("user")?,
-        },
+        "sign_in" => Cmd::SignIn { user: text("user")? },
         "sign_out" => Cmd::SignOut,
         "join" => Cmd::Join {
             server: text("server")?.trim_end_matches('/').to_string(),
@@ -404,9 +347,7 @@ fn parse(line: &str) -> Result<Cmd, String> {
             transition: text("transition")?,
             input: object("input")?,
         },
-        "live" => Cmd::Live {
-            name: text("name")?,
-        },
+        "live" => Cmd::Live { name: text("name")? },
         "live_refusals" => Cmd::LiveRefusals,
         "persist" => Cmd::Persist,
         "quit" => Cmd::Quit,
@@ -470,14 +411,11 @@ impl Headless {
         std::fs::create_dir_all(&f.dir).map_err(|e| format!("{}: {e}", f.dir.display()))?;
         let login = match (&f.server, f.alone) {
             (Some(server), false) => {
-                let remembered = logins(&f.dir)
-                    .recall(server)
-                    .filter(|l| f.user.as_ref().is_none_or(|u| *u == l.user.id));
+                let remembered = logins(&f.dir).recall(server).filter(|l| f.user.as_ref().is_none_or(|u| *u == l.user.id));
                 match (remembered, &f.user) {
                     (Some(l), _) => Some(l),
                     (None, Some(user)) => {
-                        let l = log_in(server, user, f.patience)
-                            .map_err(|e| format!("signing {user} in at {server}: {e}"))?;
+                        let l = log_in(server, user, f.patience).map_err(|e| format!("signing {user} in at {server}: {e}"))?;
                         logins(&f.dir).remember(server, &l);
                         Some(l)
                     }
@@ -499,8 +437,7 @@ impl Headless {
             }
             None => Config::of(hosted.domain.clone()),
         };
-        let disk = Files::new(f.dir.join("replica"))
-            .map_err(|e| format!("opening {}: {e}", f.dir.display()))?;
+        let disk = Files::new(f.dir.join("replica")).map_err(|e| format!("opening {}: {e}", f.dir.display()))?;
         let mut client = Peer::open(config, who.clone(), Box::new(disk), false);
         client.link.backoff = (f.backoff.0.max(1), f.backoff.1.max(f.backoff.0).max(1));
         client.link.chunk = CHUNK;
@@ -511,13 +448,7 @@ impl Headless {
         }
         // A directory that was another login's, or alone: what it has
         // pending is authored again as this one.
-        if login.is_some()
-            && client
-                .log
-                .pending
-                .iter()
-                .any(|p| p.entry.session != who.session)
-        {
+        if login.is_some() && client.log.pending.iter().any(|p| p.entry.session != who.session) {
             reauthor(&mut client, who);
         }
         let peer = ark_ffi::Peer::of(client).map_err(|e| e.to_string())?;
@@ -595,12 +526,7 @@ impl Headless {
 
     /// Looks at the peer every `step` until `done`, or the timeout:
     /// whether it was done.
-    fn until(
-        &self,
-        timeout: Duration,
-        step: Duration,
-        mut done: impl FnMut(&mut Peer) -> bool,
-    ) -> bool {
+    fn until(&self, timeout: Duration, step: Duration, mut done: impl FnMut(&mut Peer) -> bool) -> bool {
         ark_peer::link::until(timeout, step, || self.peer.with(&mut done))
     }
 
@@ -610,10 +536,7 @@ impl Headless {
         let (dialling, diverged, fork) = self.peer.with(|p| {
             let fork = match &p.log.role {
                 Role::Authority {
-                    journal:
-                        Journal {
-                            fork: Some((n, _)), ..
-                        },
+                    journal: Journal { fork: Some((n, _)), .. },
                 } => *n,
                 _ => 0,
             };
@@ -663,10 +586,7 @@ impl Headless {
                 let Some(name) = binding(&name) else {
                     return Answer::refused(format!("no function {name}"));
                 };
-                match self
-                    .args(&name, &args)
-                    .and_then(|a| self.peer.mutate(name, a).map_err(|e| e.to_string()))
-                {
+                match self.args(&name, &args).and_then(|a| self.peer.mutate(name, a).map_err(|e| e.to_string())) {
                     Err(why) => Answer::refused(why),
                     Ok(id) => Answer::ok(true).set("id", json!(id)),
                 }
@@ -697,9 +617,7 @@ impl Headless {
                     (p.linked || p.is_alone()) && p.pending_len() == 0 && still >= 2
                 });
                 let st = self.peer.status();
-                Answer::ok(ok)
-                    .set("cursor", json!(st.cursor))
-                    .set("pending", json!(st.pending))
+                Answer::ok(ok).set("cursor", json!(st.cursor)).set("pending", json!(st.pending))
             }
             Cmd::Query { name, args } => {
                 let Some(name) = binding(&name) else {
@@ -731,15 +649,7 @@ impl Headless {
             Cmd::Standing { id } => {
                 // The kit's standing, and what is in the log: a confirmed
                 // entry stays so across a restart.
-                let logged = || {
-                    self.peer.with(|p| {
-                        p.log
-                            .log()
-                            .entries()
-                            .iter()
-                            .any(|l| l.entry.id == EntryId(id))
-                    })
-                };
+                let logged = || self.peer.with(|p| p.log.log().entries().iter().any(|l| l.entry.id == EntryId(id)));
                 let (standing, why) = match self.peer.standing(hex(&id)) {
                     Standing::Pending => ("pending", None),
                     Standing::Rejected { why } => ("rejected", Some(why)),
@@ -748,9 +658,7 @@ impl Headless {
                     Standing::Unknown => ("unknown", None),
                 };
                 match why {
-                    Some(why) => Answer::default()
-                        .set("standing", json!(standing))
-                        .set("why", json!(why)),
+                    Some(why) => Answer::default().set("standing", json!(standing)).set("why", json!(why)),
                     None => Answer::default().set("standing", json!(standing)),
                 }
             }
@@ -768,15 +676,11 @@ impl Headless {
                 };
                 let login = match log_in(&server, &user, self.patience) {
                     Ok(l) => l,
-                    Err(e) => {
-                        return Answer::refused(format!("signing {user} in at {server}: {e}"))
-                    }
+                    Err(e) => return Answer::refused(format!("signing {user} in at {server}: {e}")),
                 };
                 logins(&self.dir).remember(&server, &login);
                 self.signed_in(&login);
-                Answer::ok(true)
-                    .set("user", json!(login.user.id))
-                    .set("session", json!(login.session))
+                Answer::ok(true).set("user", json!(login.user.id)).set("session", json!(login.session))
             }
             Cmd::SignOut => {
                 // The session revoked through the domain, while linked.
@@ -794,19 +698,13 @@ impl Headless {
                 // person, when it has one: the chain it made alone is its
                 // session's, and a server adopts it from that session as it
                 // is. Another login authors it again, with ids of its own.
-                let remembered = user.as_ref().and_then(|u| {
-                    logins(&self.dir)
-                        .recall(&server)
-                        .filter(|l| l.user.id == *u)
-                });
+                let remembered = user.as_ref().and_then(|u| logins(&self.dir).recall(&server).filter(|l| l.user.id == *u));
                 let login = match (&user, remembered) {
                     (None, _) => None,
                     (Some(_), Some(l)) => Some(l),
                     (Some(user), None) => match log_in(&server, user, self.patience) {
                         Ok(l) => Some(l),
-                        Err(e) => {
-                            return Answer::refused(format!("signing {user} in at {server}: {e}"))
-                        }
+                        Err(e) => return Answer::refused(format!("signing {user} in at {server}: {e}")),
                     },
                 };
                 let took = Instant::now();
@@ -827,14 +725,8 @@ impl Headless {
                     }
                 }
                 let st = self.peer.status();
-                eprintln!(
-                    "harken-peer: joined {server}: {} pending in {:?}",
-                    st.pending,
-                    took.elapsed()
-                );
-                Answer::ok(true)
-                    .set("pending", json!(st.pending))
-                    .set("cursor", json!(st.cursor))
+                eprintln!("harken-peer: joined {server}: {} pending in {:?}", st.pending, took.elapsed());
+                Answer::ok(true).set("pending", json!(st.pending)).set("cursor", json!(st.cursor))
             }
             Cmd::Leave => {
                 if self.peer.status().alone {
@@ -847,30 +739,18 @@ impl Headless {
                 self.server = None;
                 Answer::ok(true).set("cursor", json!(self.peer.status().cursor))
             }
-            Cmd::Call {
-                live,
-                transition,
-                input,
-            } => {
+            Cmd::Call { live, transition, input } => {
                 let name = format!("{live}.{transition}");
-                let ephemeral = self
-                    .peer
-                    .with(|p| p.config.live.as_ref().map(|l| l.ephemeral.contains(&name)));
+                let ephemeral = self.peer.with(|p| p.config.live.as_ref().map(|l| l.ephemeral.contains(&name)));
                 let Some(ephemeral) = ephemeral else {
                     return Answer::refused("this peer is no device (--device)");
                 };
                 if self.hosted.get(&name).is_none() {
                     return Answer::refused(format!("no transition {name}"));
                 }
-                match self
-                    .args(&name, &input)
-                    .and_then(|a| self.peer.call(name, a).map_err(|e| e.to_string()))
-                {
+                match self.args(&name, &input).and_then(|a| self.peer.call(name, a).map_err(|e| e.to_string())) {
                     Err(why) => Answer::refused(why),
-                    Ok(()) => Answer::ok(true).set(
-                        "kind",
-                        json!(if ephemeral { "ephemeral" } else { "ordered" }),
-                    ),
+                    Ok(()) => Answer::ok(true).set("kind", json!(if ephemeral { "ephemeral" } else { "ordered" })),
                 }
             }
             Cmd::Live { name } => {
@@ -880,19 +760,12 @@ impl Headless {
                 self.peer.with(|p| {
                     let me = p.me().clone();
                     let (value, seq, pending) = match &p.live {
-                        Some(l) => (
-                            Some(Listening::of(&l.store, &me.actor)),
-                            l.log().head().0,
-                            l.pending.len(),
-                        ),
+                        Some(l) => (Some(Listening::of(&l.store, &me.actor)), l.log().head().0, l.pending.len()),
                         None => (None, 0, 0),
                     };
                     // The hub has paged it since the connection opened:
                     // this device stands in the session it holds.
-                    let synced = p.linked
-                        && value
-                            .as_ref()
-                            .is_some_and(|l| l.device(&me.session).is_some());
+                    let synced = p.linked && value.as_ref().is_some_and(|l| l.device(&me.session).is_some());
                     Answer::default()
                         .set("value", value.as_ref().map_or(Value::Null, listening_json))
                         .set("device", json!(me.session))
@@ -901,9 +774,7 @@ impl Headless {
                         .set("synced", json!(synced))
                 })
             }
-            Cmd::LiveRefusals => {
-                Answer::default().set("refusals", json!(self.peer.take_live_refusals()))
-            }
+            Cmd::LiveRefusals => Answer::default().set("refusals", json!(self.peer.take_live_refusals())),
             Cmd::Persist | Cmd::Quit => {
                 self.peer.pump();
                 match self.peer.status().failure {
@@ -930,10 +801,7 @@ impl ark_ffi::Listener for Stderr {
         };
         let mut was = self.was.lock().unwrap_or_else(|e| e.into_inner());
         match (was.0, st.linked) {
-            (false, true) => eprintln!(
-                "harken-peer: linked (epoch {}, cursor {})",
-                st.epoch, st.cursor
-            ),
+            (false, true) => eprintln!("harken-peer: linked (epoch {}, cursor {})", st.epoch, st.cursor),
             (true, false) => eprintln!("harken-peer: dropped"),
             _ => {}
         }
@@ -981,11 +849,7 @@ fn run(f: Flags) -> Result<(), String> {
             Err(why) => (Answer::refused(why), false),
         };
         // A reader that has gone is a driver that has gone: stop.
-        if writeln!(out, "{}", answer.line())
-            .and_then(|_| out.flush())
-            .is_err()
-            || quit
-        {
+        if writeln!(out, "{}", answer.line()).and_then(|_| out.flush()).is_err() || quit {
             return Ok(());
         }
         h.collect();
@@ -1046,31 +910,18 @@ mod tests {
             "20,200",
         ]))
         .unwrap();
-        assert_eq!(
-            f.server.as_deref(),
-            Some("http://h:1"),
-            "a trailing slash is not a second server"
-        );
+        assert_eq!(f.server.as_deref(), Some("http://h:1"), "a trailing slash is not a second server");
         assert_eq!(f.user.as_deref(), Some("alice"));
         assert_eq!(f.backoff, (20, 200));
-        assert!(
-            flags(&a(&["--server", "http://h:1"])).is_err(),
-            "a directory is required"
-        );
+        assert!(flags(&a(&["--server", "http://h:1"])).is_err(), "a directory is required");
         assert!(flags(&a(&["--dir", "/d", "--alone", "--server", "http://h:1"])).is_err());
         assert!(flags(&a(&["--dir", "/d"])).is_err());
         assert!(flags(&a(&["--dir", "/d", "--alone", "--what"])).is_err());
         assert!(flags(&a(&["--dir", "/d", "--alone"])).unwrap().alone);
         assert_eq!(
-            flags(&a(&[
-                "--dir",
-                "/d",
-                "--alone",
-                "--device",
-                "phone,Ana's phone, with a comma,true"
-            ]))
-            .unwrap()
-            .device,
+            flags(&a(&["--dir", "/d", "--alone", "--device", "phone,Ana's phone, with a comma,true"]))
+                .unwrap()
+                .device,
             Some(DeviceFlag {
                 kind: "phone".into(),
                 name: "Ana's phone, with a comma".into(),
@@ -1079,14 +930,7 @@ mod tests {
             "the name may hold commas; the last field is whether it can play"
         );
         assert!(flags(&a(&["--dir", "/d", "--alone", "--device", "phone,Phone"])).is_err());
-        assert!(flags(&a(&[
-            "--dir",
-            "/d",
-            "--alone",
-            "--device",
-            "phone,Phone,maybe"
-        ]))
-        .is_err());
+        assert!(flags(&a(&["--dir", "/d", "--alone", "--device", "phone,Phone,maybe"])).is_err());
     }
 
     /// Every command reads, an entry's id as its hex; what is not a
@@ -1096,8 +940,7 @@ mod tests {
     fn the_commands_read() {
         let id = "0000000000000000000000000000002a";
         assert_eq!(
-            parse(r#"{"cmd":"mutate","name":"create_playlist","args":{"name":"Road trip"}}"#)
-                .unwrap(),
+            parse(r#"{"cmd":"mutate","name":"create_playlist","args":{"name":"Road trip"}}"#).unwrap(),
             Cmd::Mutate {
                 name: "create_playlist".into(),
                 args: json!({"name": "Road trip"}),
@@ -1110,12 +953,7 @@ mod tests {
                 timeout: Duration::from_millis(250)
             }
         );
-        assert_eq!(
-            parse(r#"{"cmd":"settle"}"#).unwrap(),
-            Cmd::Settle {
-                timeout: DEFAULT_TIMEOUT
-            }
-        );
+        assert_eq!(parse(r#"{"cmd":"settle"}"#).unwrap(), Cmd::Settle { timeout: DEFAULT_TIMEOUT });
         assert_eq!(
             parse(r#"{"cmd":"query","name":"playlists"}"#).unwrap(),
             Cmd::Query {
@@ -1129,15 +967,10 @@ mod tests {
             parse(&format!(r#"{{"cmd":"standing","id":"{id}"}}"#)).unwrap(),
             Cmd::Standing { id: want }
         );
-        assert_eq!(
-            parse(r#"{"cmd":"rejections","all":true}"#).unwrap(),
-            Cmd::Rejections { all: true }
-        );
+        assert_eq!(parse(r#"{"cmd":"rejections","all":true}"#).unwrap(), Cmd::Rejections { all: true });
         assert_eq!(
             parse(r#"{"cmd":"sign_in","user":"alice"}"#).unwrap(),
-            Cmd::SignIn {
-                user: "alice".into()
-            }
+            Cmd::SignIn { user: "alice".into() }
         );
         assert_eq!(
             parse(r#"{"cmd":"join","server":"http://h:1/","user":"alice"}"#).unwrap(),
@@ -1154,8 +987,7 @@ mod tests {
             }
         );
         assert_eq!(
-            parse(r#"{"cmd":"call","live":"listening","transition":"seek","input":{"ms":5000}}"#)
-                .unwrap(),
+            parse(r#"{"cmd":"call","live":"listening","transition":"seek","input":{"ms":5000}}"#).unwrap(),
             Cmd::Call {
                 live: "listening".into(),
                 transition: "seek".into(),
@@ -1164,9 +996,7 @@ mod tests {
         );
         assert_eq!(
             parse(r#"{"cmd":"live","name":"listening"}"#).unwrap(),
-            Cmd::Live {
-                name: "listening".into()
-            }
+            Cmd::Live { name: "listening".into() }
         );
         for (line, simple) in [
             ("live_refusals", Cmd::LiveRefusals),
@@ -1188,10 +1018,7 @@ mod tests {
             (r#"{"cmd":"fly"}"#, "no command"),
             (r#"{"cmd":"wait"}"#, "`cursor` is missing"),
             (r#"{"cmd":"wait","cursor":"7"}"#, "integer"),
-            (
-                r#"{"cmd":"mutate","name":"x","args":[]}"#,
-                "`args` is an object",
-            ),
+            (r#"{"cmd":"mutate","name":"x","args":[]}"#, "`args` is an object"),
             (r#"{"cmd":"standing","id":"x"}"#, "`id` is an entry's id"),
             (r#"{"cmd":"join"}"#, "`server` is missing"),
         ] {
@@ -1215,17 +1042,10 @@ mod tests {
             h.peer.with(|p| p.input_json(name, &text))
         };
         let id = json!("0000000000000000000000000000002a");
-        let b = input(
-            "playlists.add_to_playlist",
-            json!({"playlist_id": id, "media_id": id}),
-        )
-        .unwrap();
+        let b = input("playlists.add_to_playlist", json!({"playlist_id": id, "media_id": id})).unwrap();
         let back = harken_server::domain::AddToPlaylist::from_bytes(&b).unwrap();
         assert_eq!(back.media_id.0[15], 42);
-        assert_eq!(
-            input("playlists.playlists", json!({})).unwrap(),
-            ().to_bytes()
-        );
+        assert_eq!(input("playlists.playlists", json!({})).unwrap(), ().to_bytes());
         let start = json!({"at": 0, "from": "", "position": 0, "queue": [{"album": "", "creator": "", "duration_ms": 1, "file": "a", "id": id, "title": "A"}]});
         assert!(input("listening.start", start).is_ok());
         let why = input("playlists.create_playlist", json!({"name": " "})).unwrap_err();
@@ -1242,42 +1062,20 @@ mod tests {
     #[test]
     fn a_peer_answers_in_json() {
         let dir = tempfile::tempdir().unwrap();
-        let f = flags(&a(&[
-            "--dir",
-            dir.path().to_str().unwrap(),
-            "--alone",
-            "--user",
-            "me",
-        ]))
-        .unwrap();
+        let f = flags(&a(&["--dir", dir.path().to_str().unwrap(), "--alone", "--user", "me"])).unwrap();
         let mut h = Headless::open(&f, harken()).unwrap();
         let before = line(&mut h, r#"{"cmd":"hash"}"#);
-        let made = line(
-            &mut h,
-            r#"{"cmd":"mutate","name":"create_playlist","args":{"name":"Road trip"}}"#,
-        );
+        let made = line(&mut h, r#"{"cmd":"mutate","name":"create_playlist","args":{"name":"Road trip"}}"#);
         assert_eq!(made["ok"], json!(true), "{made}");
         let id = made["id"].clone();
-        let refused = line(
-            &mut h,
-            r#"{"cmd":"mutate","name":"create_playlist","args":{"name":" "}}"#,
-        );
+        let refused = line(&mut h, r#"{"cmd":"mutate","name":"create_playlist","args":{"name":" "}}"#);
         assert_eq!(refused["ok"], json!(false));
-        assert!(
-            refused["why"]
-                .as_str()
-                .unwrap()
-                .contains("a playlist needs a name"),
-            "{refused}"
-        );
+        assert!(refused["why"].as_str().unwrap().contains("a playlist needs a name"), "{refused}");
         let rows = line(&mut h, r#"{"cmd":"query","name":"playlists"}"#);
         assert_eq!(rows["rows"].as_array().unwrap().len(), 1, "{rows}");
         assert_eq!(rows["rows"][0]["name"], json!("Road trip"));
         let after = line(&mut h, r#"{"cmd":"hash"}"#);
-        assert_ne!(
-            before["hash"], after["hash"],
-            "alone, the confirmed store moved"
-        );
+        assert_ne!(before["hash"], after["hash"], "alone, the confirmed store moved");
         assert_eq!(after["cursor"], json!(1));
         assert_eq!(
             line(&mut h, &format!(r#"{{"cmd":"standing","id":{id}}}"#)),
@@ -1291,10 +1089,7 @@ mod tests {
             h.handle(Cmd::SignIn { user: "x".into() }).line(),
             r#"{"ok":false,"why":"a peer alone has no server to sign in to"}"#
         );
-        assert_eq!(
-            h.handle(Cmd::Rejections { all: true }).line(),
-            r#"{"rejections":[]}"#
-        );
+        assert_eq!(h.handle(Cmd::Rejections { all: true }).line(), r#"{"rejections":[]}"#);
         assert_eq!(h.handle(Cmd::Quit).line(), r#"{"ok":true}"#);
     }
 
@@ -1307,11 +1102,7 @@ mod tests {
     #[test]
     fn alone_then_a_server_is_one_directory() {
         let dir = tempfile::tempdir().unwrap();
-        let port = std::net::TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap()
-            .port();
+        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let server = format!("http://127.0.0.1:{port}");
         let d = dir.path().to_str().unwrap();
         let alone = flags(&a(&["--dir", d, "--alone"])).unwrap();
@@ -1319,9 +1110,7 @@ mod tests {
         for name in ["one", "two", "three"] {
             let made = line(
                 &mut h,
-                &format!(
-                    r#"{{"cmd":"mutate","name":"create_playlist","args":{{"name":"{name}"}}}}"#
-                ),
+                &format!(r#"{{"cmd":"mutate","name":"create_playlist","args":{{"name":"{name}"}}}}"#),
             );
             assert_eq!(made["ok"], json!(true), "{made}");
         }
@@ -1356,33 +1145,14 @@ mod tests {
     #[test]
     fn a_peer_offline_keeps_what_it_made() {
         let dir = tempfile::tempdir().unwrap();
-        let port = std::net::TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap()
-            .port();
+        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let server = format!("http://127.0.0.1:{port}");
-        let f = flags(&a(&[
-            "--dir",
-            dir.path().to_str().unwrap(),
-            "--server",
-            &server,
-        ]))
-        .unwrap();
+        let f = flags(&a(&["--dir", dir.path().to_str().unwrap(), "--server", &server])).unwrap();
         let mut h = Headless::open(&f, harken()).unwrap();
-        let made = line(
-            &mut h,
-            r#"{"cmd":"mutate","name":"create_playlist","args":{"name":"Offline"}}"#,
-        );
-        assert!(
-            made["ok"] == json!(true) && made["id"].is_string(),
-            "{made}"
-        );
+        let made = line(&mut h, r#"{"cmd":"mutate","name":"create_playlist","args":{"name":"Offline"}}"#);
+        assert!(made["ok"] == json!(true) && made["id"].is_string(), "{made}");
         let hash = line(&mut h, r#"{"cmd":"hash"}"#);
-        assert_ne!(
-            hash["hash"], hash["view"],
-            "confirmed is empty, the view is not"
-        );
+        assert_ne!(hash["hash"], hash["view"], "confirmed is empty, the view is not");
         let waited = h.handle(Cmd::Wait {
             cursor: 1,
             timeout: Duration::from_millis(120),

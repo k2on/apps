@@ -1,0 +1,3 @@
+# Every Rust crate in the repository is formatted by this one file: rustfmt
+# reads the rustfmt.toml nearest a file, and there is no other.
+max_width = 150

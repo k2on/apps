@@ -41,26 +41,17 @@ fn a_login_from_the_routes_is_who_the_socket_says_you_are() {
     let data = tempfile::tempdir().unwrap();
     let server = serve(&rt, data.path(), |_| {});
     let url = server.url();
-    let login = ark_auth::client::login(&url, Some("alice"), |u| {
-        panic!("dev auth opens no browser: {u}")
-    })
-    .unwrap();
+    let login = ark_auth::client::login(&url, Some("alice"), |u| panic!("dev auth opens no browser: {u}")).unwrap();
     let mut laptop = open(ark_peer::who(&login), None);
     laptop.connect(&url, &login.token);
     laptop.mutate("playlists.create_playlist", &named("Road trip"));
     pump_until(&mut [&mut laptop], 10, |ps| ps[0].pending() == 0);
-    assert_eq!(
-        playlists(&server),
-        [("Road trip".to_string(), "alice".to_string())]
-    );
+    assert_eq!(playlists(&server), [("Road trip".to_string(), "alice".to_string())]);
 
     let mut phone = signed_in(&server, "alice");
     pump_until(&mut [&mut phone], 10, |ps| ps[0].cursor() == head(&server));
     let mine: Vec<Playlist> = phone.query("playlists.playlists", &()).unwrap();
-    assert_eq!(
-        mine.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
-        ["Favorites", "Road trip"]
-    );
+    assert_eq!(mine.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Favorites", "Road trip"]);
 
     // A token nobody issued is turned away, and keeps what it authored.
     let mut mallory = open(
@@ -99,19 +90,13 @@ fn work_done_signed_out_or_under_an_older_login_arrives_as_its_owners() {
     let mut p = open(nobody(), None);
     p.mutate("playlists.create_playlist", &named("Before"));
     pump_until(&mut [&mut p], 1, |_| true);
-    assert!(
-        playlists(&server).is_empty(),
-        "nothing is dialled signed out"
-    );
+    assert!(playlists(&server).is_empty(), "nothing is dialled signed out");
 
     let first = ark_auth::client::login(&url, Some("dana"), |_| {}).unwrap();
     p.sign_in(&url, &first);
     pump_until(&mut [&mut p], 10, |ps| ps[0].pending() == 0);
     assert!(p.refused.is_empty(), "{:?}", p.refused);
-    assert_eq!(
-        playlists(&server),
-        [("Before".to_string(), "dana".to_string())]
-    );
+    assert_eq!(playlists(&server), [("Before".to_string(), "dana".to_string())]);
 
     // Offline, then signed out of that login everywhere, then in again.
     p.disconnect();
@@ -121,9 +106,7 @@ fn work_done_signed_out_or_under_an_older_login_arrives_as_its_owners() {
     let mut other = open(ark_peer::who(&second), None);
     other.connect(&url, &second.token);
     pump_until(&mut [&mut other], 10, |ps| ps[0].client.current().is_some());
-    let revoke = ark_auth::Revoke {
-        id: first.session.clone(),
-    };
+    let revoke = ark_auth::Revoke { id: first.session.clone() };
     other.mutate("session.revoke", &revoke);
     pump_until(&mut [&mut other], 10, |ps| ps[0].pending() == 0);
     assert!(other.refused.is_empty(), "{:?}", other.refused);
@@ -153,10 +136,7 @@ fn the_log_and_the_logins_survive_a_restart() {
     rt.block_on(server.stop());
 
     let server = serve(&rt, data.path(), |_| {});
-    assert_eq!(
-        playlists(&server),
-        [("Kept".to_string(), "erin".to_string())]
-    );
+    assert_eq!(playlists(&server), [("Kept".to_string(), "erin".to_string())]);
     let mut again = open(ark_peer::who(&login), None);
     again.connect(&server.url(), &login.token);
     pump_until(&mut [&mut again], 10, |ps| ps[0].cursor() == head(&server));
@@ -182,18 +162,10 @@ fn a_server_that_cannot_sign_anybody_in_does_not_start() {
         };
         c
     };
-    let e = rt
-        .block_on(start(oidc(&secret)))
-        .err()
-        .expect("no secret, no server")
-        .to_string();
+    let e = rt.block_on(start(oidc(&secret))).err().expect("no secret, no server").to_string();
     assert!(e.contains("oidc-secret"), "names the file: {e}");
     std::fs::write(&secret, "s3cret\n").unwrap();
-    let e = rt
-        .block_on(start(oidc(&secret)))
-        .err()
-        .expect("no provider, no server")
-        .to_string();
+    let e = rt.block_on(start(oidc(&secret))).err().expect("no provider, no server").to_string();
     assert!(e.contains("127.0.0.1:9"), "names the provider: {e}");
     assert!(!e.contains("s3cret"), "and never the secret: {e}");
 }
@@ -210,24 +182,15 @@ fn the_health_says_the_head_and_who_is_connected() {
     let mut a = signed_in(&server, "alice");
     let mut b = signed_in(&server, "alice");
     a.mutate("playlists.create_playlist", &named("One"));
-    pump_until(&mut [&mut a, &mut b], 10, |ps| {
-        ps[0].pending() == 0 && ps[1].cursor() == head(&server)
-    });
-    let h = ureq::get(&format!("{}/healthz", server.url()))
-        .call()
-        .unwrap()
-        .into_string()
-        .unwrap();
+    pump_until(&mut [&mut a, &mut b], 10, |ps| ps[0].pending() == 0 && ps[1].cursor() == head(&server));
+    let h = ureq::get(&format!("{}/healthz", server.url())).call().unwrap().into_string().unwrap();
     let lines: Vec<&str> = h.lines().collect();
     assert_eq!(lines[0], "ok", "{h}");
     // Two sign-ins, the first one's welcome, and the playlist.
     assert!(lines.contains(&"head 4"), "{h}");
     assert!(lines.contains(&"horizon 0"), "{h}");
     assert!(lines.contains(&"room alice peers 2"), "{h}");
-    assert!(
-        lines.contains(&format!("domain {} current", hosted().version()).as_str()),
-        "{h}"
-    );
+    assert!(lines.contains(&format!("domain {} current", hosted().version()).as_str()), "{h}");
     rt.block_on(server.stop());
 }
 
@@ -262,12 +225,7 @@ fn a_clients_raw_write_is_refused() {
     // The authority's raw write before S3a, a function of no input.
     struct Raw(Change);
     impl ark::peer::Procedure for Raw {
-        fn apply(
-            &self,
-            store: &mut ark::store::Store,
-            _: &ark::peer::Ctx,
-            _: &[u8],
-        ) -> Result<Vec<Change>, ark::Refusal> {
+        fn apply(&self, store: &mut ark::store::Store, _: &ark::peer::Ctx, _: &[u8]) -> Result<Vec<Change>, ark::Refusal> {
             store.apply(&self.0)?;
             Ok(vec![self.0.clone()])
         }
@@ -276,22 +234,13 @@ fn a_clients_raw_write_is_refused() {
     let mut bob = signed_in(&server, "bob");
     pump_until(&mut [&mut bob], 10, |ps| ps[0].cursor() == head(&server));
     bob.client.log.functions.insert(h.clone(), raw);
-    let _ = bob
-        .client
-        .author(ark::schema::Space::Durable, &h, vec![], ark_peer::now_ms());
+    let _ = bob.client.author(ark::schema::Space::Durable, &h, vec![], ark_peer::now_ms());
     for _ in 0..100 {
         bob.pump();
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert_eq!(
-        playlists(&server),
-        [("Mine".to_string(), "alice".to_string())]
-    );
-    assert_eq!(
-        (bob.pending(), bob.refused.len()),
-        (1, 0),
-        "held, not refused"
-    );
+    assert_eq!(playlists(&server), [("Mine".to_string(), "alice".to_string())]);
+    assert_eq!((bob.pending(), bob.refused.len()), (1, 0), "held, not refused");
     rt.block_on(server.stop());
 }
 
@@ -323,8 +272,5 @@ fn a_first_sign_in_makes_favorites_once() {
         ]
     );
     let mine: Vec<Playlist> = phone.query("playlists.playlists", &()).unwrap();
-    assert_eq!(
-        mine.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
-        ["Favorites"]
-    );
+    assert_eq!(mine.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Favorites"]);
 }

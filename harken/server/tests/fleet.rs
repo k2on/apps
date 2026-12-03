@@ -46,10 +46,7 @@ const NO_PLAYLIST: Id = [0; 16];
 
 /// What a peer's library holds, as media ids in library order.
 fn media(p: &mut PeerProc) -> Vec<Id> {
-    ids_of(
-        &p.query("library", vec![("playlist_id", id(NO_PLAYLIST))]),
-        "id",
-    )
+    ids_of(&p.query("library", vec![("playlist_id", id(NO_PLAYLIST))]), "id")
 }
 
 /// The files a peer's library holds.
@@ -77,10 +74,7 @@ fn playlist(p: &mut PeerProc, name: &str) -> Id {
 }
 
 fn add(p: &mut PeerProc, list: Id, m: Id) -> Id {
-    p.author(
-        "add_to_playlist",
-        vec![("playlist_id", id(list)), ("media_id", id(m))],
-    )
+    p.author("add_to_playlist", vec![("playlist_id", id(list)), ("media_id", id(m))])
 }
 
 fn named(name: &str) -> Vec<(&'static str, Value)> {
@@ -142,17 +136,11 @@ fn three_peers_online_agree_and_a_playlist_is_in_log_order() {
         add(&mut b, shared, m[7 - round]);
         add(&mut c, bobs, m[(round * 3) % 8]);
         if round == 3 {
-            b.author(
-                "remove_from_playlist",
-                vec![("playlist_id", id(shared)), ("media_id", id(m[0]))],
-            );
+            b.author("remove_from_playlist", vec![("playlist_id", id(shared)), ("media_id", id(m[0]))]);
             c.author("add_all_to_playlist", vec![("playlist_id", id(bobs))]);
         }
         if round == 5 {
-            a.author(
-                "remove_from_playlist",
-                vec![("playlist_id", id(shared)), ("media_id", id(m[6]))],
-            );
+            a.author("remove_from_playlist", vec![("playlist_id", id(shared)), ("media_id", id(m[6]))]);
         }
     }
     let t = Instant::now();
@@ -235,11 +223,7 @@ fn a_black_holed_peer_lands_after_everyone_else() {
         }
     }
     assert!(a.settle(PATIENCE) && b.settle(PATIENCE));
-    assert_eq!(
-        c.status().pending,
-        20,
-        "the twenty are pending behind the black hole"
-    );
+    assert_eq!(c.status().pending, 20, "the twenty are pending behind the black hole");
 
     let t = Instant::now();
     c.proxy.pass();
@@ -290,20 +274,14 @@ fn a_server_stopped_mid_stream_loses_nothing() {
     f.converged(&mut [&mut a, &mut b, &mut c]);
     burst(&mut [&mut a, &mut b, &mut c], 0, 10);
     f.server.stop();
-    assert!(
-        f.server.log_on_disk().is_some(),
-        "the log after a stop is whole"
-    );
+    assert!(f.server.log_on_disk().is_some(), "the log after a stop is whole");
     let beside: Vec<String> = std::fs::read_dir(f.server.log_dir())
         .unwrap()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().to_string())
         .filter(|n| n.contains("tmp") || n.contains("partial"))
         .collect();
-    assert!(
-        beside.is_empty(),
-        "and nothing is left beside it: {beside:?}"
-    );
+    assert!(beside.is_empty(), "and nothing is left beside it: {beside:?}");
     burst(&mut [&mut a, &mut b, &mut c], 1, 5);
     let before = pending(&mut [&mut a, &mut b, &mut c]);
     assert!(before > 0, "the burst after the stop is pending");
@@ -330,8 +308,7 @@ fn a_server_stopped_mid_stream_loses_nothing() {
 /// The server's log, deleted where it lies: a lost log, not a lost server
 /// (the sign-ins are kept).
 fn lose_the_log(f: &Fleet) {
-    std::fs::remove_dir_all(f.server.log_dir())
-        .unwrap_or_else(|e| panic!("{}: {e}", f.server.log_dir().display()));
+    std::fs::remove_dir_all(f.server.log_dir()).unwrap_or_else(|e| panic!("{}: {e}", f.server.log_dir().display()));
 }
 
 /// **3c. A server that lost its log re-bases everyone onto what it has.**
@@ -376,14 +353,8 @@ fn a_server_that_lost_its_log_re_bases_everyone_onto_what_it_has() {
     f.server.start();
     f.lost(before.entries.iter().map(|(_, e)| e.entry.id.0));
     let done = f.converged(&mut [&mut a, &mut b, &mut c]);
-    measured(
-        "a server that lost its log: restart to converged",
-        t.elapsed(),
-    );
-    assert_eq!(
-        done.head, 9,
-        "the nine pending, and nothing the lost log held"
-    );
+    measured("a server that lost its log: restart to converged", t.elapsed());
+    assert_eq!(done.head, 9, "the nine pending, and nothing the lost log held");
     assert!(media(&mut a).is_empty(), "the song went with the log");
     for p in [&mut a, &mut b, &mut c] {
         let names: Vec<String> = playlists(p).into_iter().map(|(n, _)| n).collect();
@@ -418,35 +389,18 @@ fn a_server_that_lost_its_log_re_bases_everyone_onto_what_it_has() {
     );
     for p in [&mut a, &mut b, &mut c] {
         p.start();
-        assert!(
-            p.status().cursor == 9,
-            "{} comes back at 9 of the old log",
-            p.name
-        );
+        assert!(p.status().cursor == 9, "{} comes back at 9 of the old log", p.name);
     }
     let again = f.converged(&mut [&mut a, &mut b, &mut c, &mut d]);
-    measured(
-        "a lost log sequenced on before its peers returned: restart to converged",
-        t.elapsed(),
-    );
-    assert_eq!(
-        again.head, 18,
-        "d's twelve and the six, and nothing either lost log held"
-    );
+    measured("a lost log sequenced on before its peers returned: restart to converged", t.elapsed());
+    assert_eq!(again.head, 18, "d's twelve and the six, and nothing either lost log held");
     for p in [&mut a, &mut b, &mut c, &mut d] {
         let names: Vec<String> = playlists(p).into_iter().map(|(n, _)| n).collect();
         // Bob's are his two; alice's are her three devices' — a's and b's
         // two each, and d's twelve.
-        let (count, rounds) = if p.name == "c" {
-            (2, &["2"][..])
-        } else {
-            (16, &["2", "3"][..])
-        };
+        let (count, rounds) = if p.name == "c" { (2, &["2"][..]) } else { (16, &["2", "3"][..]) };
         assert!(
-            names.len() == count
-                && names
-                    .iter()
-                    .all(|n| n.split('-').nth(1).is_some_and(|r| rounds.contains(&r))),
+            names.len() == count && names.iter().all(|n| n.split('-').nth(1).is_some_and(|r| rounds.contains(&r))),
             "{}: only what was authored since the second loss: {names:?}",
             p.name
         );
@@ -472,11 +426,7 @@ fn a_server_that_lost_its_log_re_bases_everyone_onto_what_it_has() {
 fn a_server_killed_mid_stream_loses_nothing() {
     let mut f = Fleet::seeded("server-kill", |s| {
         for i in 0..1500 {
-            s.author(
-                "carol",
-                "library.add_song",
-                &song_input(&format!("seed-{i:04}")),
-            );
+            s.author("carol", "library.add_song", &song_input(&format!("seed-{i:04}")));
         }
     });
     let mut a = f.peer("a", Some("alice"));
@@ -486,15 +436,9 @@ fn a_server_killed_mid_stream_loses_nothing() {
     for round in 0..8 {
         burst(&mut [&mut a, &mut b, &mut c], round, 6);
         f.server.kill9();
-        let on_disk = f
-            .server
-            .log_on_disk()
-            .expect("the log after a kill is whole")
-            .head_seq();
+        let on_disk = f.server.log_on_disk().expect("the log after a kill is whole").head_seq();
         // Whatever was on its way has arrived once every link is down.
-        assert!(eventually(PATIENCE, || [&mut a, &mut b, &mut c]
-            .into_iter()
-            .all(|p| !p.status().linked)));
+        assert!(eventually(PATIENCE, || [&mut a, &mut b, &mut c].into_iter().all(|p| !p.status().linked)));
         for p in [&mut a, &mut b, &mut c] {
             let st = p.status();
             assert!(
@@ -560,16 +504,10 @@ fn a_peer_killed_after_mutate_or_after_the_ack_converges() {
     p.proxy.blackhole();
     p.start();
     let st = p.status();
-    assert!(
-        st.pending == 1 && st.cursor < head,
-        "the peer is back before the ack: {st:?}"
-    );
+    assert!(st.pending == 1 && st.cursor < head, "the peer is back before the ack: {st:?}");
     p.proxy.pass();
     let done = f.converged(&mut [&mut p, &mut q]);
-    assert_eq!(
-        done.head, head,
-        "the re-push was a duplicate, not a new entry"
-    );
+    assert_eq!(done.head, head, "the re-push was a duplicate, not a new entry");
 }
 
 fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
@@ -603,22 +541,12 @@ fn a_first_sync_cut_mid_page_resumes_at_its_cursor() {
     let seed = |s: &mut Seeder| {
         let mut media = vec![];
         for i in 0..500 {
-            let facts = s.author(
-                "alice",
-                "library.add_song",
-                &song_input(&format!("page-{i:04}")),
-            );
+            let facts = s.author("alice", "library.add_song", &song_input(&format!("page-{i:04}")));
             media.push(facts.iter().find_map(media_of).expect("a media row"));
         }
         let lists: Vec<[u8; 16]> = (0..10)
             .map(|i| {
-                let facts = s.author(
-                    "alice",
-                    "playlists.create_playlist",
-                    &CreatePlaylist {
-                        name: format!("List {i}"),
-                    },
-                );
+                let facts = s.author("alice", "playlists.create_playlist", &CreatePlaylist { name: format!("List {i}") });
                 facts.iter().find_map(playlist_of).expect("a playlist row")
             })
             .collect();
@@ -633,11 +561,7 @@ fn a_first_sync_cut_mid_page_resumes_at_its_cursor() {
             );
         }
     };
-    let f = if long {
-        Fleet::new("mid-page")
-    } else {
-        Fleet::seeded("mid-page", seed)
-    };
+    let f = if long { Fleet::new("mid-page") } else { Fleet::seeded("mid-page", seed) };
     let mut s = f.peer("seeder", Some("alice"));
     if long {
         let t = Instant::now();
@@ -668,10 +592,7 @@ fn a_first_sync_cut_mid_page_resumes_at_its_cursor() {
     let t = Instant::now();
     g.start();
     assert!(g.wait(head, PATIENCE), "a fresh peer reaches the head");
-    measured(
-        "a fresh peer syncs 1,500 entries over a real socket",
-        t.elapsed(),
-    );
+    measured("a fresh peer syncs 1,500 entries over a real socket", t.elapsed());
     let whole = g.proxy.down_bytes();
     println!("fleet: a whole first sync of {head} entries is {whole} bytes from the server");
 
@@ -682,9 +603,7 @@ fn a_first_sync_cut_mid_page_resumes_at_its_cursor() {
     h.proxy.cut_after(whole / 6);
     let t = Instant::now();
     h.start();
-    let cut = eventually(PATIENCE * 3, || {
-        h.proxy.cuts() == 2 || h.status().cursor >= head
-    });
+    let cut = eventually(PATIENCE * 3, || h.proxy.cuts() == 2 || h.status().cursor >= head);
     assert!(
         cut && h.proxy.cuts() == 2,
         "both cuts, each before the sync was done: {} of 2 fired, {} of {whole} bytes down, cursor {}",
@@ -693,10 +612,7 @@ fn a_first_sync_cut_mid_page_resumes_at_its_cursor() {
         h.status().cursor
     );
     assert!(h.wait(head, PATIENCE), "the cut peer reaches the head");
-    measured(
-        "a fresh peer syncs 1,500 entries, cut twice mid-page",
-        t.elapsed(),
-    );
+    measured("a fresh peer syncs 1,500 entries, cut twice mid-page", t.elapsed());
     assert!(h.proxy.accepted() >= 3, "it dialled again after each cut");
     f.converged(&mut [&mut s, &mut g, &mut h]);
 }
@@ -704,9 +620,7 @@ fn a_first_sync_cut_mid_page_resumes_at_its_cursor() {
 /// The id of a media row a change adds.
 fn media_of(c: &ark::store::Change) -> Option<[u8; 16]> {
     match c {
-        ark::store::Change::Add { table, row } if table == "media" => {
-            Some(Media::from_bytes(row).unwrap().id.0)
-        }
+        ark::store::Change::Add { table, row } if table == "media" => Some(Media::from_bytes(row).unwrap().id.0),
         _ => None,
     }
 }
@@ -714,9 +628,7 @@ fn media_of(c: &ark::store::Change) -> Option<[u8; 16]> {
 /// The id of a playlist row a change adds.
 fn playlist_of(c: &ark::store::Change) -> Option<[u8; 16]> {
     match c {
-        ark::store::Change::Add { table, row } if table == "playlist" => {
-            Some(Playlist::from_bytes(row).unwrap().id.0)
-        }
+        ark::store::Change::Add { table, row } if table == "playlist" => Some(Playlist::from_bytes(row).unwrap().id.0),
         _ => None,
     }
 }
@@ -770,11 +682,7 @@ fn work_done_signed_out_is_the_signers_everywhere() {
         );
     }
     let list = playlist(&mut s, "Made before signing in");
-    assert_eq!(
-        playlist(&mut a, "Made before signing in"),
-        list,
-        "alice's other device has it"
-    );
+    assert_eq!(playlist(&mut a, "Made before signing in"), list, "alice's other device has it");
     for p in done.log.rows::<Playlist>("playlist") {
         assert_eq!(p.user_id, "alice", "{p:?}");
     }
@@ -804,21 +712,11 @@ fn the_same_name_twice_is_numbered_in_log_order() {
     b.proxy.blackhole();
     let ia = a.author("create_playlist", named("Road trip"));
     let ib = b.author("create_playlist", named("Road trip"));
-    assert_eq!(
-        playlists(&mut a).len(),
-        2,
-        "each sees only its own, and Favorites"
-    );
+    assert_eq!(playlists(&mut a).len(), 2, "each sees only its own, and Favorites");
     b.proxy.pass();
     a.proxy.pass();
     let done = f.converged(&mut [&mut a, &mut b]);
-    let seq = |i: Id| {
-        done.entries
-            .iter()
-            .find(|(_, e)| e.entry.id.0 == i)
-            .map(|(n, e)| (*n, made(e)))
-            .unwrap()
-    };
+    let seq = |i: Id| done.entries.iter().find(|(_, e)| e.entry.id.0 == i).map(|(n, e)| (*n, made(e))).unwrap();
     let (first, second) = {
         let (sa, sb) = (seq(ia), seq(ib));
         if sa.0 < sb.0 {
@@ -873,18 +771,12 @@ fn a_peer_turned_away_keeps_its_work_until_signed_in_again() {
         "the peer is told at once: {:?}",
         p.status()
     );
-    measured(
-        "a revoked session's socket closed, to the peer denied",
-        t.elapsed(),
-    );
+    measured("a revoked session's socket closed, to the peer denied", t.elapsed());
     let st = p.status();
     assert!(!st.linked, "closed by the server: {st:?}");
     let dials = p.proxy.accepted();
     let other = q.status();
-    assert!(
-        other.linked && other.denied.is_none(),
-        "the other login is not touched: {other:?}"
-    );
+    assert!(other.linked && other.denied.is_none(), "the other login is not touched: {other:?}");
 
     p.author("create_playlist", named("Kept through a revocation"));
     let list = playlist(&mut p, "Kept through a revocation");
@@ -905,11 +797,7 @@ fn a_peer_turned_away_keeps_its_work_until_signed_in_again() {
     let (_, new) = p.sign_in("alice");
     assert_ne!(new, old);
     let done = f.converged(&mut [&mut p, &mut q]);
-    let taken: Vec<_> = done
-        .entries
-        .iter()
-        .filter(|(_, e)| e.entry.session == new)
-        .collect();
+    let taken: Vec<_> = done.entries.iter().filter(|(_, e)| e.entry.session == new).collect();
     assert_eq!(taken.len(), 3, "all three were taken");
 
     // A sign-in into a black hole is answered, within the patience.
@@ -917,17 +805,13 @@ fn a_peer_turned_away_keeps_its_work_until_signed_in_again() {
     p.ask("sign_out", vec![]);
     p.proxy.blackhole();
     let t = Instant::now();
-    let refused = p
-        .try_sign_in("alice")
-        .expect_err("a black hole signs nobody in");
+    let refused = p.try_sign_in("alice").expect_err("a black hole signs nobody in");
     assert!(t.elapsed() < bound, "{:?}: {refused}", t.elapsed());
     measured("a sign-in into a black hole, refused", t.elapsed());
     let mut r = f.peer_stopped("r", Some("alice"));
     r.proxy.blackhole();
     let t = Instant::now();
-    let why = r
-        .try_start()
-        .expect_err("a first sign-in into a black hole ends the start");
+    let why = r.try_start().expect_err("a first sign-in into a black hole ends the start");
     assert!(t.elapsed() < bound, "{:?}: {why}", t.elapsed());
     assert!(!r.running());
     measured("a first sign-in into a black hole, given up", t.elapsed());
@@ -952,19 +836,11 @@ fn the_scanner_authors_while_a_peer_is_away() {
     for name in ["one", "two", "three"] {
         common::wav(&music.join(format!("Fleet/{name}.wav")), 300);
     }
-    let want: BTreeSet<String> = ["one", "two", "three"]
-        .iter()
-        .map(|n| format!("music/Fleet/{n}.wav"))
-        .collect();
+    let want: BTreeSet<String> = ["one", "two", "three"].iter().map(|n| format!("music/Fleet/{n}.wav")).collect();
     let songs = |f: &Fleet| -> BTreeSet<String> {
         f.server
             .log_on_disk()
-            .map(|l| {
-                l.rows::<Media>("media")
-                    .into_iter()
-                    .map(|m| m.file)
-                    .collect()
-            })
+            .map(|l| l.rows::<Media>("media").into_iter().map(|m| m.file).collect())
             .unwrap_or_default()
     };
     assert!(
@@ -990,18 +866,11 @@ fn the_scanner_authors_while_a_peer_is_away() {
     }
     let work = done.work();
     let moved = || f.server.log_on_disk().map_or(0, |l| l.work()) != work;
-    assert!(
-        !eventually(Duration::from_secs(2), moved),
-        "rewriting a file is not a new song"
-    );
+    assert!(!eventually(Duration::from_secs(2), moved), "rewriting a file is not a new song");
     f.server.stop();
     f.server.start();
     assert!(
-        !eventually(Duration::from_secs(2), || f
-            .server
-            .log_on_disk()
-            .map_or(0, |l| l.work())
-            != work),
+        !eventually(Duration::from_secs(2), || f.server.log_on_disk().map_or(0, |l| l.work()) != work),
         "a rescan authors nothing"
     );
     let done = f.converged(&mut [&mut p]);
@@ -1032,29 +901,17 @@ fn a_black_holed_socket_is_closed_by_the_keepalive() {
     let mut p = f.peer("p", Some("alice"));
     let mut q = f.peer("q", Some("alice"));
     f.converged(&mut [&mut p, &mut q]);
-    assert!(
-        eventually(PATIENCE, || f.server.room("alice") == 2),
-        "two of alice's connections"
-    );
+    assert!(eventually(PATIENCE, || f.server.room("alice") == 2), "two of alice's connections");
     let t = Instant::now();
     p.proxy.blackhole();
     p.author("create_playlist", named("Said into the void"));
-    assert!(
-        eventually(PATIENCE, || f.server.room("alice") == 1),
-        "the server closes the socket"
-    );
+    assert!(eventually(PATIENCE, || f.server.room("alice") == 1), "the server closes the socket");
     measured("the server closes a black-holed socket", t.elapsed());
     let t = Instant::now();
     p.proxy.pass();
     f.converged(&mut [&mut p, &mut q]);
-    measured(
-        "converge after the keepalive closed a black hole",
-        t.elapsed(),
-    );
-    assert!(
-        eventually(PATIENCE, || f.server.room("alice") == 2),
-        "and it is back"
-    );
+    measured("converge after the keepalive closed a black hole", t.elapsed());
+    assert!(eventually(PATIENCE, || f.server.room("alice") == 2), "and it is back");
 }
 
 /// Whether a payload the peer sent is a frame of this kind (its first
@@ -1091,36 +948,19 @@ fn a_replayed_push_or_hello_changes_nothing() {
     // The work in the log, the scanner's looks apart (they land when
     // they land).
     let work = f.server.log_on_disk().map_or(0, |l| l.work());
-    let frame = p
-        .proxy
-        .last_payload_where(is_push)
-        .expect("a push was sent");
+    let frame = p.proxy.last_payload_where(is_push).expect("a push was sent");
     let msg = Frame::dec(&frame).unwrap();
-    assert!(
-        matches!(&msg, Frame::Page { logged, .. } if logged[0].entry.id.0 == once),
-        "{msg:?}"
-    );
+    assert!(matches!(&msg, Frame::Page { logged, .. } if logged[0].entry.id.0 == once), "{msg:?}");
     assert!(p.proxy.replay_where(is_push));
     // Whatever the peer says next travels behind the replay on the same
     // connection, so once it is answered the replay has been.
     p.author("create_playlist", named("After the replay"));
     let done = f.converged(&mut [&mut p, &mut q]);
-    assert_eq!(
-        done.work(),
-        work + 1,
-        "the replayed push is not a second entry"
-    );
-    let names: BTreeSet<String> = done
-        .log
-        .rows::<Playlist>("playlist")
-        .into_iter()
-        .map(|p| p.name)
-        .collect();
+    assert_eq!(done.work(), work + 1, "the replayed push is not a second entry");
+    let names: BTreeSet<String> = done.log.rows::<Playlist>("playlist").into_iter().map(|p| p.name).collect();
     assert_eq!(
         names,
-        ["After the replay", "Favorites", "Once"]
-            .map(String::from)
-            .into(),
+        ["After the replay", "Favorites", "Once"].map(String::from).into(),
         "and what came after it is the next entry"
     );
 
@@ -1131,25 +971,15 @@ fn a_replayed_push_or_hello_changes_nothing() {
         s.linked && s.epoch == epoch + 1
     }));
     assert!(p.settle(PATIENCE));
-    let frame = p
-        .proxy
-        .last_payload_where(is_hello)
-        .expect("a hello was sent");
+    let frame = p.proxy.last_payload_where(is_hello).expect("a hello was sent");
     assert!(matches!(Frame::dec(&frame), Ok(Frame::Hello { .. })));
     assert!(eventually(PATIENCE, || f.server.room("alice") == 2));
     assert!(p.proxy.replay_where(is_hello));
     p.author("create_playlist", named("After the second hello"));
     f.converged(&mut [&mut p, &mut q]);
     let s = p.status();
-    assert!(
-        s.linked && s.epoch == epoch + 1,
-        "the same connection: {s:?}"
-    );
-    assert_eq!(
-        f.server.room("alice"),
-        2,
-        "a repeated hello is not a second connection"
-    );
+    assert!(s.linked && s.epoch == epoch + 1, "the same connection: {s:?}");
+    assert_eq!(f.server.room("alice"), 2, "a repeated hello is not a second connection");
 }
 
 // -- 12. the seeded fuzz ---------------------------------------------------------
@@ -1182,11 +1012,7 @@ struct Schedule {
 impl Drop for Schedule {
     fn drop(&mut self) {
         if std::thread::panicking() {
-            eprintln!(
-                "fleet fuzz: FLEET_SEED={} failed after {} steps:",
-                self.seed,
-                self.steps.len()
-            );
+            eprintln!("fleet fuzz: FLEET_SEED={} failed after {} steps:", self.seed, self.steps.len());
             for (i, s) in self.steps.iter().enumerate() {
                 eprintln!("  {i:4} {s}");
             }
@@ -1213,18 +1039,11 @@ impl Drop for Schedule {
 fn the_seeded_fuzz_converges() {
     let long = std::env::var("FLEET_LONG").is_ok_and(|v| v == "1");
     let steps = if long { 2_000 } else { 20 };
-    let seed: u64 = std::env::var("FLEET_SEED")
-        .ok()
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(if long {
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos() as u64
-                | 1
-        } else {
-            0x5eed_f1ee7
-        });
+    let seed: u64 = std::env::var("FLEET_SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(if long {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos() as u64 | 1
+    } else {
+        0x5eed_f1ee7
+    });
     fuzz(seed, steps);
 }
 
@@ -1237,10 +1056,7 @@ fn sign_in_late(_f: &Fleet, p: &mut PeerProc) -> Result<(), String> {
 
 fn fuzz(seed: u64, steps: usize) {
     let mut rng = Rng(seed);
-    let mut log = Schedule {
-        seed,
-        steps: vec![],
-    };
+    let mut log = Schedule { seed, steps: vec![] };
     println!("fleet fuzz: FLEET_SEED={seed}, {steps} steps");
     let mut f = Fleet::new("fuzz");
     let music = f.server.media.join("music");
@@ -1270,25 +1086,14 @@ fn fuzz(seed: u64, steps: usize) {
                     let k = rng.below(100);
                     if k < 60 {
                         let x = m[rng.below(m.len())];
-                        let r = p.mutate(
-                            "add_to_playlist",
-                            vec![("playlist_id", id(list)), ("media_id", id(x))],
-                        );
+                        let r = p.mutate("add_to_playlist", vec![("playlist_id", id(list)), ("media_id", id(x))]);
                         format!("{} add_to_playlist {list_name}: {}", p.name, r.is_ok())
                     } else if k < 85 {
-                        let items =
-                            ids_of(&p.query("playlist", vec![("playlist_id", id(list))]), "id");
+                        let items = ids_of(&p.query("playlist", vec![("playlist_id", id(list))]), "id");
                         match items.first() {
                             Some(x) => {
-                                let r = p.mutate(
-                                    "remove_from_playlist",
-                                    vec![("playlist_id", id(list)), ("media_id", id(*x))],
-                                );
-                                format!(
-                                    "{} remove_from_playlist {list_name}: {}",
-                                    p.name,
-                                    r.is_ok()
-                                )
+                                let r = p.mutate("remove_from_playlist", vec![("playlist_id", id(list)), ("media_id", id(*x))]);
+                                format!("{} remove_from_playlist {list_name}: {}", p.name, r.is_ok())
                             }
                             None => format!("{} nothing to remove from {list_name}", p.name),
                         }
@@ -1363,14 +1168,8 @@ fn fuzz(seed: u64, steps: usize) {
     let t = Instant::now();
     let mut refs: Vec<&mut PeerProc> = peers.iter_mut().collect();
     let done = f.converged_allowing_refusals(&mut refs);
-    measured(
-        &format!("fuzz of {steps} steps, {n} peers, converge at the end"),
-        t.elapsed(),
-    );
-    measured(
-        &format!("fuzz of {steps} steps, whole run"),
-        started.elapsed(),
-    );
+    measured(&format!("fuzz of {steps} steps, {n} peers, converge at the end"), t.elapsed());
+    measured(&format!("fuzz of {steps} steps, whole run"), started.elapsed());
     println!(
         "fleet fuzz: FLEET_SEED={seed}: {} entries, {} accepted, head {} hash {}",
         done.entries.len(),
@@ -1392,10 +1191,7 @@ fn fuzz(seed: u64, steps: usize) {
 /// the horizon assertion names 0.
 #[test]
 fn a_peer_away_past_the_horizon_is_served_the_snapshot() {
-    let f = Fleet::with_env(
-        "retention",
-        vec![("HARKEN_RETAIN_ENTRIES", "50"), ("HARKEN_RETAIN_DAYS", "0")],
-    );
+    let f = Fleet::with_env("retention", vec![("HARKEN_RETAIN_ENTRIES", "50"), ("HARKEN_RETAIN_DAYS", "0")]);
     let mut a = f.peer("a", Some("alice"));
     let mut b = f.peer("b", Some("alice"));
     let mut c = f.peer("c", Some("alice"));
@@ -1408,25 +1204,15 @@ fn a_peer_away_past_the_horizon_is_served_the_snapshot() {
     for i in 0..10 {
         away.push(c.author("create_playlist", named(&format!("away-{i}"))));
     }
-    assert!(
-        eventually(PATIENCE, || f.server.room("alice") == 2),
-        "the server closes the black hole"
-    );
+    assert!(eventually(PATIENCE, || f.server.room("alice") == 2), "the server closes the black hole");
     let t = Instant::now();
     for i in 0..100 {
         a.author("create_playlist", named(&format!("a-{i}")));
         b.author("create_playlist", named(&format!("b-{i}")));
     }
     assert!(a.settle(PATIENCE) && b.settle(PATIENCE));
-    measured(
-        "two peers author 200 entries on a retaining server",
-        t.elapsed(),
-    );
-    assert_eq!(
-        c.status().pending,
-        10,
-        "the ten are pending behind the black hole"
-    );
+    measured("two peers author 200 entries on a retaining server", t.elapsed());
+    assert_eq!(c.status().pending, 10, "the ten are pending behind the black hole");
     let before = f.server.log_on_disk().expect("a log");
     assert!(
         before.horizon() > left_at,
@@ -1443,10 +1229,7 @@ fn a_peer_away_past_the_horizon_is_served_the_snapshot() {
     let t = Instant::now();
     c.proxy.pass();
     assert!(c.settle(PATIENCE), "the returning peer settles");
-    measured(
-        "a peer below the horizon: snapshot, rebase, push, confirm",
-        t.elapsed(),
-    );
+    measured("a peer below the horizon: snapshot, rebase, push, confirm", t.elapsed());
     let log = f.server.log_on_disk().expect("a log");
     for i in &away {
         let n = log.seq_of(i).expect("sequenced");
@@ -1478,9 +1261,7 @@ fn alone_peer(f: &Fleet, name: &str, user: &str) -> PeerProc {
 
 /// `n` songs authored, each with a title of its own.
 fn songs(p: &mut PeerProc, tag: &str, n: usize) -> Vec<Id> {
-    (0..n)
-        .map(|i| p.author("add_song", song(&format!("{tag}-{i:04}"))))
-        .collect()
+    (0..n).map(|i| p.author("add_song", song(&format!("{tag}-{i:04}")))).collect()
 }
 
 /// The media on a playlist, in `pos` order.
@@ -1537,9 +1318,7 @@ fn alone_then_a_fresh_server() {
         .map(|(_, e)| function(e))
         .collect();
     assert!(
-        fns[..50].iter().all(|f| f == "add_song")
-            && fns[50] == "create_playlist"
-            && fns[51..].iter().all(|f| f == "add_to_playlist"),
+        fns[..50].iter().all(|f| f == "add_song") && fns[50] == "create_playlist" && fns[51..].iter().all(|f| f == "add_to_playlist"),
         "in the order they were sequenced alone: {fns:?}"
     );
     assert!(done
@@ -1573,10 +1352,7 @@ fn alone_beside_two_server_users_lands_after_theirs() {
     let (head_before, work_before) = (before.head_seq(), before.work());
     joining(&f, &m);
     let url = m.proxy.url();
-    let joined = m.ask(
-        "join",
-        vec![("server", json!(url)), ("user", json!("alice"))],
-    );
+    let joined = m.ask("join", vec![("server", json!(url)), ("user", json!("alice"))]);
     assert_eq!(joined, json!({"ok": true, "pending": 30, "cursor": 0}));
     self::joined(&mut m, 30);
     let done = f.converged(&mut [&mut a, &mut b, &mut m]);
@@ -1630,24 +1406,14 @@ fn leave_more_intents_and_join_again() {
     assert!(a.settle(PATIENCE));
     // The directory's own login, kept: its session's chain, as it is.
     let url = m.proxy.url();
-    m.ask(
-        "join",
-        vec![("server", json!(url)), ("user", json!("alice"))],
-    );
+    m.ask("join", vec![("server", json!(url)), ("user", json!("alice"))]);
     f.converged(&mut [&mut a, &mut m]);
     let want: Vec<Id> = [&ms[0..1], &ms[4..7], &ms[1..4]].concat();
-    assert_eq!(
-        on_playlist(&f, list),
-        want,
-        "the away three after the other's"
-    );
+    assert_eq!(on_playlist(&f, list), want, "the away three after the other's");
 
     m.ask("leave", vec![]);
     add(&mut m, list, ms[7]);
-    m.ask(
-        "join",
-        vec![("server", json!(url)), ("user", json!("alice"))],
-    );
+    m.ask("join", vec![("server", json!(url)), ("user", json!("alice"))]);
     let done = f.converged(&mut [&mut a, &mut m]);
     assert_eq!(on_playlist(&f, list).len(), 8);
     assert_eq!(done.work(), 12 + 1 + 1 + 3 + 3 + 1);
@@ -1669,10 +1435,7 @@ fn a_join_killed_with_kill9_finishes_on_restart() {
     let f = Fleet::new("alone-kill-join");
     let join = |p: &mut PeerProc| {
         let url = p.proxy.url();
-        p.say(
-            "join",
-            vec![("server", json!(url)), ("user", json!("alice"))],
-        );
+        p.say("join", vec![("server", json!(url)), ("user", json!("alice"))]);
     };
     let mut cal = alone_peer(&f, "cal", "alice");
     songs(&mut cal, "cal", 400);
@@ -1730,18 +1493,11 @@ fn a_peer_alone_killed_mid_append_reopens_whole() {
     for i in 0..300 {
         p.say(
             "mutate",
-            vec![
-                ("name", json!("add_song")),
-                ("args", args(song(&format!("burst-{i:04}")))),
-            ],
+            vec![("name", json!("add_song")), ("args", args(song(&format!("burst-{i:04}"))))],
         );
     }
     std::thread::sleep(Duration::from_millis(120));
-    let answered = p
-        .answers()
-        .iter()
-        .filter(|a| a["ok"] == json!(true))
-        .count() as i64;
+    let answered = p.answers().iter().filter(|a| a["ok"] == json!(true)).count() as i64;
     p.kill9();
     p.start();
     let (cursor, hash, view) = p.hash();
@@ -1753,10 +1509,7 @@ fn a_peer_alone_killed_mid_append_reopens_whole() {
     println!("fleet: killed mid-append: {answered} answered, {cursor} kept of 300");
     joining(&f, &p);
     let url = p.proxy.url();
-    p.ask(
-        "join",
-        vec![("server", json!(url)), ("user", json!("alice"))],
-    );
+    p.ask("join", vec![("server", json!(url)), ("user", json!("alice"))]);
     assert!(p.settle(PATIENCE));
     let log = f.server.log_on_disk().expect("a log");
     assert_eq!(log.work(), cursor, "the server has what it kept");
@@ -1791,10 +1544,7 @@ fn two_thousand_local_intents_join_timed() {
     joined(&mut p, 2_000);
     let patience = PATIENCE * if cfg!(debug_assertions) { 10 } else { 1 };
     let done = f.converged_within(&mut [&mut p], patience);
-    measured(
-        "2,000 local intents: start with --server to converged",
-        t.elapsed(),
-    );
+    measured("2,000 local intents: start with --server to converged", t.elapsed());
     assert_eq!(done.work(), 2_000);
 }
 
@@ -1834,36 +1584,25 @@ fn a_role_granted_by_a_restart_and_revoked_by_another() {
     alice.sign_in("alice");
     let kept = alice.author("add_song", song("alice's"));
     let done = f.converged(&mut [&mut alice, &mut bob]);
-    assert_eq!(
-        done.log.rows::<Media>("media").len(),
-        1,
-        "alice's song is in the log, bob's nowhere"
-    );
+    assert_eq!(done.log.rows::<Media>("media").len(), 1, "alice's song is in the log, bob's nowhere");
     let at = done.log.seq_of(&kept).expect("sequenced");
     let e = &done.log.entries.iter().find(|l| l.seq == at).unwrap().entry;
-    assert_eq!(
-        e.roles,
-        ["library".to_string()],
-        "logged with the role the server stamped"
-    );
+    assert_eq!(e.roles, ["library".to_string()], "logged with the role the server stamped");
 
     // Revoked at another restart, while her device believes it still
     // holds it: the device takes the song, the authority does not.
     f.server.upgrade(vec![("HARKEN_ROLES", "")]);
     let late = alice.author("add_song", song("too late"));
     assert!(
-        eventually(PATIENCE, || alice.rejections().iter().any(|(i, why)| *i
-            == late
-            && why.contains("only the library writes the library"))),
+        eventually(PATIENCE, || alice
+            .rejections()
+            .iter()
+            .any(|(i, why)| *i == late && why.contains("only the library writes the library"))),
         "the server refused the song with the guard's words: {:?}",
         alice.rejections()
     );
     let done = f.converged_allowing_refusals(&mut [&mut alice, &mut bob]);
-    assert_eq!(
-        done.log.rows::<Media>("media").len(),
-        1,
-        "and it landed nowhere"
-    );
+    assert_eq!(done.log.rows::<Media>("media").len(), 1, "and it landed nowhere");
     assert!(done.log.seq_of(&kept).is_some());
     assert!(done.log.seq_of(&late).is_none());
     for l in &done.log.entries {

@@ -115,10 +115,7 @@ impl Log {
         }
         let disk = Box::new(Files::new(copy.path()).unwrap());
         let mut p = Peer::serve(harken_server::hub_config(hosted(), 10_000), disk, 0);
-        let state = std::mem::replace(
-            &mut p.log.store,
-            Store::new(hosted().module.schema.clone(), ark::schema::Space::Durable),
-        );
+        let state = std::mem::replace(&mut p.log.store, Store::new(hosted().module.schema.clone(), ark::schema::Space::Durable));
         Some(Log {
             base: state.log().base_seq(),
             entries: state.log().entries(),
@@ -140,18 +137,12 @@ impl Log {
     }
 
     pub fn seq_of(&self, i: &Id) -> Option<i64> {
-        self.entries
-            .iter()
-            .find(|l| l.entry.id.0 == *i)
-            .map(|l| l.seq)
+        self.entries.iter().find(|l| l.entry.id.0 == *i).map(|l| l.seq)
     }
 
     /// A table's rows at the head.
     pub fn rows<T: Encode>(&self, table: &str) -> Vec<T> {
-        self.state
-            .rows(table)
-            .map(|r| T::from_bytes(r).unwrap())
-            .collect()
+        self.state.rows(table).map(|r| T::from_bytes(r).unwrap()).collect()
     }
 }
 
@@ -182,10 +173,7 @@ impl Log {
     /// How many of its entries are neither sign-ins nor looks: the work in
     /// it.
     pub fn work(&self) -> i64 {
-        self.entries
-            .iter()
-            .filter(|e| !is_sign_in(e) && !is_look(e))
-            .count() as i64
+        self.entries.iter().filter(|e| !is_sign_in(e) && !is_look(e)).count() as i64
     }
 }
 
@@ -226,12 +214,7 @@ pub struct Server {
 }
 
 impl Server {
-    fn spawn(
-        root: &Path,
-        upstream: Upstream,
-        env: Vec<(String, String)>,
-        bin: Option<PathBuf>,
-    ) -> Server {
+    fn spawn(root: &Path, upstream: Upstream, env: Vec<(String, String)>, bin: Option<PathBuf>) -> Server {
         let mut s = Server {
             bin,
             child: None,
@@ -251,11 +234,7 @@ impl Server {
     /// Start (again) over the same data directory, and wait for `/healthz`.
     pub fn start(&mut self) {
         assert!(self.child.is_none(), "the server is already running");
-        let mut cmd = Command::new(
-            self.bin
-                .clone()
-                .unwrap_or_else(|| env!("CARGO_BIN_EXE_harken-server").into()),
-        );
+        let mut cmd = Command::new(self.bin.clone().unwrap_or_else(|| env!("CARGO_BIN_EXE_harken-server").into()));
         cmd.arg("127.0.0.1:0")
             .env("HARKEN_DEV_AUTH", "1")
             .env("HARKEN_DATA", &self.data)
@@ -275,28 +254,17 @@ impl Server {
         let mut child = cmd.spawn().expect("harken-server starts");
         let (port_tx, port_rx) = channel::<u16>();
         for (tag, out) in [
-            (
-                "out",
-                Box::new(child.stdout.take().unwrap()) as Box<dyn std::io::Read + Send>,
-            ),
+            ("out", Box::new(child.stdout.take().unwrap()) as Box<dyn std::io::Read + Send>),
             ("err", Box::new(child.stderr.take().unwrap())),
         ] {
             let (log, port_tx) = (self.log.clone(), port_tx.clone());
             std::thread::spawn(move || {
-                let mut file = std::fs::OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open(&log)
-                    .unwrap();
+                let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&log).unwrap();
                 for line in BufReader::new(out).lines() {
                     let Ok(line) = line else { break };
                     let _ = writeln!(file, "{tag}: {line}");
                     if let Some(rest) = line.split("listening on http://127.0.0.1:").nth(1) {
-                        if let Some(port) = rest
-                            .split(|c: char| !c.is_ascii_digit())
-                            .next()
-                            .and_then(|p| p.parse::<u16>().ok())
-                        {
+                        if let Some(port) = rest.split(|c: char| !c.is_ascii_digit()).next().and_then(|p| p.parse::<u16>().ok()) {
                             let _ = port_tx.send(port);
                         }
                     }
@@ -338,10 +306,7 @@ impl Server {
     pub fn room(&self, user: &str) -> usize {
         let h = self.health().unwrap_or_default();
         h.lines()
-            .find_map(|l| {
-                l.strip_prefix(&format!("room {user} peers "))
-                    .and_then(|n| n.trim().parse().ok())
-            })
+            .find_map(|l| l.strip_prefix(&format!("room {user} peers ")).and_then(|n| n.trim().parse().ok()))
             .unwrap_or(0)
     }
 
@@ -363,15 +328,10 @@ impl Server {
             unsafe {
                 libc::kill(c.id() as i32, libc::SIGTERM);
             }
-            let stopped = eventually(Duration::from_secs(20), || {
-                matches!(c.try_wait(), Ok(Some(_)))
-            });
+            let stopped = eventually(Duration::from_secs(20), || matches!(c.try_wait(), Ok(Some(_))));
             if !stopped {
                 let _ = c.kill();
-                panic!(
-                    "the server did not stop on SIGTERM:\n{}",
-                    tail(&self.log, 20)
-                );
+                panic!("the server did not stop on SIGTERM:\n{}", tail(&self.log, 20));
             }
         }
     }
@@ -489,9 +449,7 @@ fn int(v: &Value) -> i64 {
 }
 
 fn text(v: &Value) -> String {
-    v.as_str()
-        .unwrap_or_else(|| panic!("not text: {v}"))
-        .to_string()
+    v.as_str().unwrap_or_else(|| panic!("not text: {v}")).to_string()
 }
 
 /// A command line: `cmd` and its fields.
@@ -506,12 +464,7 @@ pub fn command(cmd: &str, fields: Vec<(&str, Value)>) -> String {
 
 /// Arguments, by name.
 pub fn args(fields: Vec<(&str, Value)>) -> Value {
-    Value::Object(
-        fields
-            .into_iter()
-            .map(|(k, v)| (k.to_string(), v))
-            .collect(),
-    )
+    Value::Object(fields.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
 impl PeerProc {
@@ -532,16 +485,8 @@ impl PeerProc {
     /// than a panic. `Err` with the tail of its stderr, and not running.
     pub fn try_start(&mut self) -> Result<(), String> {
         assert!(self.child.is_none(), "{} is already running", self.name);
-        let err = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&self.stderr)
-            .unwrap();
-        let mut cmd = Command::new(
-            self.bin
-                .clone()
-                .unwrap_or_else(|| env!("CARGO_BIN_EXE_harken-peer").into()),
-        );
+        let err = std::fs::OpenOptions::new().create(true).append(true).open(&self.stderr).unwrap();
+        let mut cmd = Command::new(self.bin.clone().unwrap_or_else(|| env!("CARGO_BIN_EXE_harken-peer").into()));
         cmd.args(["--dir", self.dir.to_str().unwrap()]);
         cmd.args(&self.args);
         if !self.roles.is_empty() {
@@ -579,12 +524,8 @@ impl PeerProc {
         // Answered once it is open and, with a login to make, signed in —
         // so a scenario that kills it next kills a peer, not a start-up.
         let line = command("status", vec![]);
-        let asked = self
-            .stdin
-            .as_mut()
-            .map(|i| writeln!(i, "{line}").and_then(|_| i.flush()));
-        let answered = asked.is_some_and(|w| w.is_ok())
-            && self.lines.as_ref().unwrap().recv_timeout(PATIENCE).is_ok();
+        let asked = self.stdin.as_mut().map(|i| writeln!(i, "{line}").and_then(|_| i.flush()));
+        let answered = asked.is_some_and(|w| w.is_ok()) && self.lines.as_ref().unwrap().recv_timeout(PATIENCE).is_ok();
         if answered {
             return Ok(());
         }
@@ -594,29 +535,14 @@ impl PeerProc {
 
     /// Send one line, read its one answer.
     pub fn ask_line(&mut self, line: &str, within: Duration) -> Value {
-        let stdin = self
-            .stdin
-            .as_mut()
-            .unwrap_or_else(|| panic!("{} is not running", self.name));
-        if writeln!(stdin, "{line}")
-            .and_then(|_| stdin.flush())
-            .is_err()
-        {
+        let stdin = self.stdin.as_mut().unwrap_or_else(|| panic!("{} is not running", self.name));
+        if writeln!(stdin, "{line}").and_then(|_| stdin.flush()).is_err() {
             panic!("{} has gone:\n{}", self.name, tail(&self.stderr, 30));
         }
         match self.lines.as_ref().unwrap().recv_timeout(within) {
-            Ok(answer) => serde_json::from_str(&answer)
-                .unwrap_or_else(|e| panic!("{}: {answer}: {e}", self.name)),
-            Err(RecvTimeoutError::Timeout) => panic!(
-                "{} did not answer {line} in {within:?}:\n{}",
-                self.name,
-                tail(&self.stderr, 30)
-            ),
-            Err(RecvTimeoutError::Disconnected) => panic!(
-                "{} ended answering {line}:\n{}",
-                self.name,
-                tail(&self.stderr, 30)
-            ),
+            Ok(answer) => serde_json::from_str(&answer).unwrap_or_else(|e| panic!("{}: {answer}: {e}", self.name)),
+            Err(RecvTimeoutError::Timeout) => panic!("{} did not answer {line} in {within:?}:\n{}", self.name, tail(&self.stderr, 30)),
+            Err(RecvTimeoutError::Disconnected) => panic!("{} ended answering {line}:\n{}", self.name, tail(&self.stderr, 30)),
         }
     }
 
@@ -624,10 +550,7 @@ impl PeerProc {
     /// kills a peer in the middle of a command does. [`PeerProc::answers`]
     /// reads what came back.
     pub fn say(&mut self, cmd: &str, fields: Vec<(&str, Value)>) {
-        let stdin = self
-            .stdin
-            .as_mut()
-            .unwrap_or_else(|| panic!("{} is not running", self.name));
+        let stdin = self.stdin.as_mut().unwrap_or_else(|| panic!("{} is not running", self.name));
         writeln!(stdin, "{}", command(cmd, fields))
             .and_then(|_| stdin.flush())
             .unwrap_or_else(|e| panic!("{} has gone: {e}", self.name));
@@ -647,10 +570,7 @@ impl PeerProc {
     /// Record an intent as owed by the log: one this peer made whose
     /// answer a kill took, and that the directory kept.
     pub fn owe(&self, i: Id, what: &str) {
-        self.accepted
-            .lock()
-            .unwrap()
-            .insert(i, format!("{} {what}", self.name));
+        self.accepted.lock().unwrap().insert(i, format!("{} {what}", self.name));
     }
 
     pub fn ask(&mut self, cmd: &str, fields: Vec<(&str, Value)>) -> Value {
@@ -663,10 +583,7 @@ impl PeerProc {
         let r = self.ask("mutate", vec![("name", json!(name)), ("args", args(a))]);
         if field(&r, "ok") == &json!(true) {
             let i = id_of(field(&r, "id"));
-            self.accepted
-                .lock()
-                .unwrap()
-                .insert(i, format!("{} {name}", self.name));
+            self.accepted.lock().unwrap().insert(i, format!("{} {name}", self.name));
             Ok(i)
         } else {
             Err(text(field(&r, "why")))
@@ -675,8 +592,7 @@ impl PeerProc {
 
     /// [`PeerProc::mutate`], which must be accepted here.
     pub fn author(&mut self, name: &str, a: Vec<(&str, Value)>) -> Id {
-        self.mutate(name, a)
-            .unwrap_or_else(|why| panic!("{} refused {name}: {why}", self.name))
+        self.mutate(name, a).unwrap_or_else(|why| panic!("{} refused {name}: {why}", self.name))
     }
 
     pub fn status(&mut self) -> Status {
@@ -697,19 +613,12 @@ impl PeerProc {
     /// `(cursor, confirmed hash, view hash)`.
     pub fn hash(&mut self) -> (i64, String, String) {
         let a = self.ask("hash", vec![]);
-        (
-            int(field(&a, "cursor")),
-            text(field(&a, "hash")),
-            text(field(&a, "view")),
-        )
+        (int(field(&a, "cursor")), text(field(&a, "hash")), text(field(&a, "view")))
     }
 
     pub fn settle(&mut self, within: Duration) -> bool {
         let a = self.ask_line(
-            &command(
-                "settle",
-                vec![("timeout_ms", json!(within.as_millis() as i64))],
-            ),
+            &command("settle", vec![("timeout_ms", json!(within.as_millis() as i64))]),
             within + PATIENCE,
         );
         field(&a, "ok") == &json!(true)
@@ -717,13 +626,7 @@ impl PeerProc {
 
     pub fn wait(&mut self, cursor: i64, within: Duration) -> bool {
         let a = self.ask_line(
-            &command(
-                "wait",
-                vec![
-                    ("cursor", json!(cursor)),
-                    ("timeout_ms", json!(within.as_millis() as i64)),
-                ],
-            ),
+            &command("wait", vec![("cursor", json!(cursor)), ("timeout_ms", json!(within.as_millis() as i64))]),
             within + PATIENCE,
         );
         field(&a, "ok") == &json!(true)
@@ -743,11 +646,7 @@ impl PeerProc {
     pub fn call(&mut self, transition: &str, input: Vec<(&str, Value)>) -> Result<(), String> {
         let a = self.ask(
             "call",
-            vec![
-                ("live", json!("listening")),
-                ("transition", json!(transition)),
-                ("input", args(input)),
-            ],
+            vec![("live", json!("listening")), ("transition", json!(transition)), ("input", args(input))],
         );
         if field(&a, "ok") == &json!(true) {
             Ok(())
@@ -771,12 +670,7 @@ impl PeerProc {
     /// What the server refused of this peer's live calls since last asked.
     pub fn live_refusals(&mut self) -> Vec<String> {
         let a = self.ask("live_refusals", vec![]);
-        field(&a, "refusals")
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(text)
-            .collect()
+        field(&a, "refusals").as_array().unwrap().iter().map(text).collect()
     }
 
     /// Every verdict this directory has had, `(id, reason)`.
@@ -804,15 +698,12 @@ impl PeerProc {
 
     pub fn sign_in(&mut self, user: &str) -> (String, String) {
         let name = self.name.clone();
-        self.try_sign_in(user)
-            .unwrap_or_else(|e| panic!("{name}: {e}"))
+        self.try_sign_in(user).unwrap_or_else(|e| panic!("{name}: {e}"))
     }
 
     /// The token the remembered login proves, from `DIR/logins`.
     pub fn token(&self) -> String {
-        let logins = ark_peer::Instance::open::<ark_auth::remember::Remembered>(Box::new(
-            ark_peer::Files::new(self.dir.join("logins")).unwrap(),
-        ));
+        let logins = ark_peer::Instance::open::<ark_auth::remember::Remembered>(Box::new(ark_peer::Files::new(self.dir.join("logins")).unwrap()));
         logins
             .read::<ark_auth::remember::Remembered, _>(|db| db.login.scan())
             .pop()
@@ -841,16 +732,11 @@ impl PeerProc {
                 loop {
                     match c.try_wait() {
                         Ok(Some(_)) => break,
-                        Ok(None) if Instant::now() < deadline => {
-                            std::thread::sleep(Duration::from_millis(20))
-                        }
+                        Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)),
                         _ => {
                             let _ = c.kill();
                             let _ = c.wait();
-                            panic!(
-                                "{}: answered quit and did not exit within five seconds",
-                                self.name
-                            );
+                            panic!("{}: answered quit and did not exit within five seconds", self.name);
                         }
                     }
                 }
@@ -912,8 +798,7 @@ impl Seeder {
                 *self.users.entry(user.into()).or_insert(i)
             }
         };
-        self.net
-            .run(&Op::Mutate(i, hosted().func(name), input.to_bytes()));
+        self.net.run(&Op::Mutate(i, hosted().func(name), input.to_bytes()));
         self.net.deliver();
         let c = &self.net.clients[&i];
         assert!(c.log.pending.is_empty(), "seeding {name}: still pending");
@@ -981,16 +866,8 @@ impl Fleet {
         Fleet::build(name, vec![], |_| {}, Some(server.into()))
     }
 
-    fn build(
-        name: &str,
-        env: Vec<(&str, &str)>,
-        seed: impl FnOnce(&mut Seeder),
-        bin: Option<PathBuf>,
-    ) -> Fleet {
-        let root = tempfile::Builder::new()
-            .prefix(&format!("fleet-{name}-"))
-            .tempdir()
-            .unwrap();
+    fn build(name: &str, env: Vec<(&str, &str)>, seed: impl FnOnce(&mut Seeder), bin: Option<PathBuf>) -> Fleet {
+        let root = tempfile::Builder::new().prefix(&format!("fleet-{name}-")).tempdir().unwrap();
         let ids = {
             let mut seeder = Seeder::new(&root.path().join("server-data"));
             seed(&mut seeder);
@@ -998,10 +875,7 @@ impl Fleet {
             seeder.ids
         };
         let upstream: Upstream = Arc::new(Mutex::new("127.0.0.1:1".parse().unwrap()));
-        let env = env
-            .into_iter()
-            .map(|(k, v)| (k.to_string(), v.to_string()))
-            .collect();
+        let env = env.into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
         let server = Server::spawn(root.path(), upstream.clone(), env, bin);
         Fleet {
             root,
@@ -1086,12 +960,7 @@ impl Fleet {
         self.converge(peers, true, PATIENCE)
     }
 
-    fn converge(
-        &self,
-        peers: &mut [&mut PeerProc],
-        refusals: bool,
-        patience: Duration,
-    ) -> Converged {
+    fn converge(&self, peers: &mut [&mut PeerProc], refusals: bool, patience: Duration) -> Converged {
         let started = Instant::now();
         let deadline = started + patience;
         let mut last = String::new();
@@ -1128,10 +997,7 @@ impl Fleet {
             }
             last = format!("log head {head} hash {}\n{}", &hash[..12], seen.join("\n"));
             if Instant::now() >= deadline {
-                let tails: Vec<String> = peers
-                    .iter()
-                    .map(|p| format!("--- {} ---\n{}", p.name, tail(&p.stderr, 15)))
-                    .collect();
+                let tails: Vec<String> = peers.iter().map(|p| format!("--- {} ---\n{}", p.name, tail(&p.stderr, 15))).collect();
                 panic!(
                     "{}: not converged after {patience:?}:\n{last}\n--- server ---\n{}\n{}",
                     self.name,
@@ -1164,11 +1030,7 @@ impl Fleet {
             refused.extend(p.rejections());
         }
         if !refusals {
-            assert!(
-                refused.is_empty(),
-                "{}: the authority refused {refused:?}",
-                self.name
-            );
+            assert!(refused.is_empty(), "{}: the authority refused {refused:?}", self.name);
         }
         let accepted = self.accepted();
         let mut below = 0;
@@ -1176,11 +1038,7 @@ impl Fleet {
             match (ids.contains_key(i), refused.get(i)) {
                 (true, None) => {}
                 (false, Some(_)) => {}
-                (true, Some(why)) => panic!(
-                    "{}: {who} {} is in the log and was refused: {why}",
-                    self.name,
-                    hex(i)
-                ),
+                (true, Some(why)) => panic!("{}: {who} {} is in the log and was refused: {why}", self.name, hex(i)),
                 (false, None) if log.base > 0 => below += 1,
                 (false, None) => panic!(
                     "{}: {who} {} was accepted and is not in the log (head {head}):\n{last}",
@@ -1268,14 +1126,10 @@ pub fn ids_of(rows: &[Value], key: &str) -> Vec<Id> {
 }
 
 /// Every playlist item, as each playlist's media in `pos` order.
-pub fn playlists_in_pos_order(
-    rows: &[harken_server::domain::PlaylistItem],
-) -> BTreeMap<Id, Vec<Id>> {
+pub fn playlists_in_pos_order(rows: &[harken_server::domain::PlaylistItem]) -> BTreeMap<Id, Vec<Id>> {
     let mut by: BTreeMap<Id, Vec<(i64, Id)>> = BTreeMap::new();
     for r in rows {
-        by.entry(r.playlist_id.0)
-            .or_default()
-            .push((r.pos, r.media_id.0));
+        by.entry(r.playlist_id.0).or_default().push((r.pos, r.media_id.0));
     }
     by.into_iter()
         .map(|(p, mut xs)| {

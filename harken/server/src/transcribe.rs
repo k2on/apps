@@ -80,11 +80,10 @@ fn run(program: &Path, wanted: &Mutex<Vec<Job>>, woken: &Receiver<()>) {
     // start.
     let mut tried: HashSet<PathBuf> = HashSet::new();
     loop {
-        let next = wanted.lock().ok().and_then(|w| {
-            w.iter()
-                .find(|j| !tried.contains(&j.path) && !captions_of(&j.path).exists())
-                .cloned()
-        });
+        let next = wanted
+            .lock()
+            .ok()
+            .and_then(|w| w.iter().find(|j| !tried.contains(&j.path) && !captions_of(&j.path).exists()).cloned());
         let Some(job) = next else {
             if woken.recv().is_err() {
                 return;

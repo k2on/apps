@@ -40,8 +40,7 @@ impl Source for Import {
     /// the one it will be.
     fn read(&mut self) -> (Vec<Plan>, usize) {
         let agent = sync::agent();
-        let catalogue = match sync::text(&agent, &self.url).and_then(|json| Catalogue::parse(&json))
-        {
+        let catalogue = match sync::text(&agent, &self.url).and_then(|json| Catalogue::parse(&json)) {
             Ok(c) => c,
             Err(e) => {
                 eprintln!("harken-server: catalogue: {e}");
@@ -55,11 +54,7 @@ impl Source for Import {
             .filter(|u| !u.is_empty())
             .collect();
         let mut failed = 0;
-        let pictures: Vec<&str> = catalogue
-            .urls()
-            .into_iter()
-            .filter(|u| !tracks.contains(u))
-            .collect();
+        let pictures: Vec<&str> = catalogue.urls().into_iter().filter(|u| !tracks.contains(u)).collect();
         let mut here = std::collections::BTreeMap::new();
         for u in pictures {
             if let Some(file) = sync::picture(&agent, u, DIR, &self.dir, &mut failed) {

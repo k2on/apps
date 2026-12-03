@@ -40,9 +40,7 @@ use axum::{Json, Router};
 use common::*;
 use harken_server::assistant::{ha, input};
 use harken_server::domain::host::{Kind, Listening};
-use harken_server::domain::{
-    Clock, Member, NudgeVolume, Output, SetMute, SetVolume, Track, Transfer,
-};
+use harken_server::domain::{Clock, Member, NudgeVolume, Output, SetMute, SetVolume, Track, Transfer};
 use harken_server::Server;
 use serde_json::{json, Value as Json_};
 
@@ -103,20 +101,14 @@ const STEP: Duration = Duration::from_millis(90);
 const TOKEN: &str = "a-long-lived-token";
 
 fn authorised(fake: &Fake, headers: &HeaderMap) -> bool {
-    let ok = headers.get("authorization").and_then(|v| v.to_str().ok())
-        == Some(&format!("Bearer {TOKEN}"));
+    let ok = headers.get("authorization").and_then(|v| v.to_str().ok()) == Some(&format!("Bearer {TOKEN}"));
     if !ok {
         *fake.unauthorised.lock().unwrap() += 1;
     }
     ok
 }
 
-async fn service(
-    State(fake): State<Fake>,
-    Path(service): Path<String>,
-    headers: HeaderMap,
-    Json(body): Json<Json_>,
-) -> StatusCode {
+async fn service(State(fake): State<Fake>, Path(service): Path<String>, headers: HeaderMap, Json(body): Json<Json_>) -> StatusCode {
     if !authorised(&fake, &headers) {
         return StatusCode::UNAUTHORIZED;
     }
@@ -197,11 +189,7 @@ async fn service(
 
 /// The template API, for the one template the bridge renders: which
 /// integration a player is. Every player here is a Sonos.
-async fn template(
-    State(fake): State<Fake>,
-    headers: HeaderMap,
-    Json(body): Json<Json_>,
-) -> Result<String, StatusCode> {
+async fn template(State(fake): State<Fake>, headers: HeaderMap, Json(body): Json<Json_>) -> Result<String, StatusCode> {
     if !authorised(&fake, &headers) {
         return Err(StatusCode::UNAUTHORIZED);
     }
@@ -259,28 +247,13 @@ fn date_position(st: &mut Json_, at_s: f64) {
     st["attributes"]["media_position_updated_at"] = json!(stamp(wall_ms()));
 }
 
-async fn state(
-    State(fake): State<Fake>,
-    Path(entity): Path<String>,
-    headers: HeaderMap,
-) -> Result<Json<Json_>, StatusCode> {
+async fn state(State(fake): State<Fake>, Path(entity): Path<String>, headers: HeaderMap) -> Result<Json<Json_>, StatusCode> {
     if !authorised(&fake, &headers) {
         return Err(StatusCode::UNAUTHORIZED);
     }
-    *fake
-        .reads
-        .lock()
-        .unwrap()
-        .entry(entity.clone())
-        .or_default() += 1;
+    *fake.reads.lock().unwrap().entry(entity.clone()).or_default() += 1;
     fake.arrive(&entity);
-    fake.states
-        .lock()
-        .unwrap()
-        .get(&entity)
-        .cloned()
-        .map(Json)
-        .ok_or(StatusCode::NOT_FOUND)
+    fake.states.lock().unwrap().get(&entity).cloned().map(Json).ok_or(StatusCode::NOT_FOUND)
 }
 
 impl Fake {
@@ -383,10 +356,7 @@ impl Fake {
                 self.on_item(entity, None);
             }
             "play_media" => {
-                let url = body["media_content_id"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_string();
+                let url = body["media_content_id"].as_str().unwrap_or_default().to_string();
                 match body["enqueue"].as_str() {
                     Some("add") => q.urls.push(url),
                     Some("next") => {
@@ -506,9 +476,7 @@ impl Fake {
             .route("/api/states/:entity", get(state))
             .route("/api/template", post(template))
             .with_state(self.clone());
-        let listener = rt
-            .block_on(tokio::net::TcpListener::bind("127.0.0.1:0"))
-            .unwrap();
+        let listener = rt.block_on(tokio::net::TcpListener::bind("127.0.0.1:0")).unwrap();
         let addr = listener.local_addr().unwrap();
         rt.spawn(async move { axum::serve(listener, router).await });
         format!("http://{addr}")
@@ -595,10 +563,7 @@ const STUDY: &str = "media_player.study";
 /// The house with two Sonos in it.
 fn two_sonos(url: String) -> ha::Config {
     ha::Config {
-        players: vec![
-            (KITCHEN.into(), "Kitchen".into()),
-            (STUDY.into(), "Study".into()),
-        ],
+        players: vec![(KITCHEN.into(), "Kitchen".into()), (STUDY.into(), "Study".into())],
         ..house(url)
     }
 }
@@ -621,12 +586,7 @@ fn told(p: &mut Peer, what: &str, want: impl FnMut(&Listening) -> bool) -> Liste
 }
 
 /// [`told`] of `peers[who]`, every one of them pumped meanwhile.
-fn told_among(
-    peers: &mut [&mut Peer],
-    who: usize,
-    what: &str,
-    mut want: impl FnMut(&Listening) -> bool,
-) -> Listening {
+fn told_among(peers: &mut [&mut Peer], who: usize, what: &str, mut want: impl FnMut(&Listening) -> bool) -> Listening {
     let deadline = std::time::Instant::now() + Duration::from_secs(10);
     let mut last = None;
     loop {
@@ -656,12 +616,7 @@ fn told_among(
 fn call(p: &mut Peer, transition: &str, i: Vec<u8>) {
     let user = p.user();
     let i = match transition {
-        "transfer" => Transfer::from_bytes(&i).map_or(i, |t| {
-            Transfer {
-                to: id_of(&user, &t.to),
-            }
-            .to_bytes()
-        }),
+        "transfer" => Transfer::from_bytes(&i).map_or(i, |t| Transfer { to: id_of(&user, &t.to) }.to_bytes()),
         "join" | "unjoin" => Member::from_bytes(&i).map_or(i, |m| {
             Member {
                 device: id_of(&user, &m.device),
@@ -712,11 +667,7 @@ fn track(t: &str, n: u8) -> Track {
 }
 
 fn queue(names: &[&str]) -> Vec<Track> {
-    names
-        .iter()
-        .enumerate()
-        .map(|(i, n)| track(n, i as u8))
-        .collect()
+    names.iter().enumerate().map(|(i, n)| track(n, i as u8)).collect()
 }
 
 fn media_url(file: &str) -> String {
@@ -769,28 +720,14 @@ fn a_speaker_is_a_device_the_whole_way_round() {
 
     let mut phone = device(&server, "max", Kind::Phone, "Pixel", true);
     let me = phone.me();
-    let session = told(&mut phone, "the kitchen standing beside the phone", |s| {
-        s.devices.len() == 2
-    });
-    let kitchen = session
-        .device(KITCHEN)
-        .expect("the speaker is in the picker");
+    let session = told(&mut phone, "the kitchen standing beside the phone", |s| s.devices.len() == 2);
+    let kitchen = session.device(KITCHEN).expect("the speaker is in the picker");
     assert_eq!(
-        (
-            kitchen.name.as_str(),
-            Kind::parse(&kitchen.kind),
-            kitchen.can_play
-        ),
+        (kitchen.name.as_str(), Kind::parse(&kitchen.kind), kitchen.can_play),
         ("Kitchen", Kind::Speaker, true)
     );
-    assert!(
-        session.device(&me).is_some(),
-        "and so is the phone, as its login"
-    );
-    assert!(
-        fake.take().is_empty(),
-        "offering a speaker asks the house nothing"
-    );
+    assert!(session.device(&me).is_some(), "and so is the phone, as its login");
+    assert!(fake.take().is_empty(), "offering a speaker asks the house nothing");
 
     // Playing on the phone, then handed to the kitchen halfway through.
     call(
@@ -800,18 +737,12 @@ fn a_speaker_is_a_device_the_whole_way_round() {
     );
     told(&mut phone, "the phone as the output", |s| s.outputs(&me));
     call(&mut phone, "transfer", input::transfer(KITCHEN));
-    let session = told(&mut phone, "the kitchen, connecting", |s| {
-        s.moving_to(KITCHEN)
-    });
+    let session = told(&mut phone, "the kitchen, connecting", |s| s.moving_to(KITCHEN));
     assert_eq!(session.session.as_ref().unwrap().at, 1);
 
     let calls = fake.calls(4);
     let names: Vec<&str> = calls.iter().map(|(s, _)| s.as_str()).collect();
-    assert_eq!(
-        names,
-        ["clear_playlist", "play_media", "media_seek", "play_media"],
-        "{calls:#?}"
-    );
+    assert_eq!(names, ["clear_playlist", "play_media", "media_seek", "play_media"], "{calls:#?}");
     assert_eq!(calls[0].1, json!({ "entity_id": KITCHEN }));
     assert_eq!(
         calls[1].1,
@@ -824,26 +755,14 @@ fn a_speaker_is_a_device_the_whole_way_round() {
         "from the track it was on, at the address a *speaker* can reach"
     );
     let at = calls[2].1["seek_position"].as_f64().unwrap();
-    assert!(
-        (42.5..44.5).contains(&at),
-        "from where it had got to, before the rest of the queue: {at}"
-    );
-    assert_eq!(
-        calls[3].1["media_content_id"],
-        json!(media_url("music/c.mp3"))
-    );
-    assert_eq!(
-        calls[3].1["enqueue"],
-        json!("add"),
-        "the rest after it, so the speaker's own next works"
-    );
+    assert!((42.5..44.5).contains(&at), "from where it had got to, before the rest of the queue: {at}");
+    assert_eq!(calls[3].1["media_content_id"], json!(media_url("music/c.mp3")));
+    assert_eq!(calls[3].1["enqueue"], json!("add"), "the rest after it, so the speaker's own next works");
 
     // The kitchen starts, and says so; then it moves on by itself, and the
     // phone hears that too.
     fake.playing(KITCHEN, "playing", &media_url("music/b.mp3"), 43.0);
-    let session = told(&mut phone, "the kitchen started", |s| {
-        s.outputs(KITCHEN) && !s.moving_to(KITCHEN)
-    });
+    let session = told(&mut phone, "the kitchen started", |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN));
     assert!(session.sounding());
     fake.playing(KITCHEN, "playing", &media_url("music/c.mp3"), 1.0);
     let session = told(&mut phone, "the kitchen on the third track", |s| {
@@ -858,38 +777,21 @@ fn a_speaker_is_a_device_the_whole_way_round() {
     call(&mut phone, "pause", input::none());
     told(&mut phone, "paused", |s| !s.sounding());
     let calls = fake.calls(1);
-    assert_eq!(
-        calls,
-        [("media_pause".to_string(), json!({ "entity_id": KITCHEN }))]
-    );
+    assert_eq!(calls, [("media_pause".to_string(), json!({ "entity_id": KITCHEN }))]);
 
     // Taking the sound back: the kitchen reads the session, and a speaker
     // has nobody to go quiet for it, so the bridge pauses it.
     call(&mut phone, "transfer", input::transfer(&me));
-    told(&mut phone, "the phone as the output again", |s| {
-        s.outputs(&me)
-    });
+    told(&mut phone, "the phone as the output again", |s| s.outputs(&me));
     let calls = fake.calls(1);
-    assert_eq!(
-        calls,
-        [("media_pause".to_string(), json!({ "entity_id": KITCHEN }))]
-    );
-    assert_eq!(
-        *fake.unauthorised.lock().unwrap(),
-        0,
-        "every call carried the token"
-    );
+    assert_eq!(calls, [("media_pause".to_string(), json!({ "entity_id": KITCHEN }))]);
+    assert_eq!(*fake.unauthorised.lock().unwrap(), 0, "every call carried the token");
 
     // The phone goes. The kitchen goes with it, and the sound stays with the
     // phone, away.
     drop(phone);
     let left = eventually(10, || held(&server, "max").filter(|s| s.devices.is_empty()));
-    let left = left.unwrap_or_else(|| {
-        panic!(
-            "a speaker kept the session's presence open: {:?}",
-            held(&server, "max")
-        )
-    });
+    let left = left.unwrap_or_else(|| panic!("a speaker kept the session's presence open: {:?}", held(&server, "max")));
     assert_eq!(left.output().and_then(Output::id), Some(me.as_str()));
     assert!(matches!(left.output(), Some(Output::Away { .. })));
     rt.block_on(server.stop());
@@ -915,55 +817,35 @@ fn a_speaker_taken_or_sent_elsewhere_is_let_go_out_loud() {
 
     let mut alice = device(&server, "alice", Kind::Phone, "Alice's phone", true);
     let mut bob = device(&server, "bob", Kind::Phone, "Bob's phone", true);
-    told(&mut alice, "the kitchen in alice's session", |s| {
-        s.device(KITCHEN).is_some()
-    });
-    told(&mut bob, "the kitchen in bob's session", |s| {
-        s.device(KITCHEN).is_some()
-    });
+    told(&mut alice, "the kitchen in alice's session", |s| s.device(KITCHEN).is_some());
+    told(&mut bob, "the kitchen in bob's session", |s| s.device(KITCHEN).is_some());
 
     let take = |p: &mut Peer, t: &str, fake: &Fake| {
         let me = p.me();
         call(p, "start", input::start(&queue(&[t]), 0, 0, ""));
         told(p, "the phone as the output", |s| s.outputs(&me));
         // A quick speaker: playing what it is handed by the first poll.
-        fake.playing(
-            KITCHEN,
-            "playing",
-            &media_url(&format!("music/{t}.mp3")),
-            0.5,
-        );
+        fake.playing(KITCHEN, "playing", &media_url(&format!("music/{t}.mp3")), 0.5);
         call(p, "transfer", input::transfer(KITCHEN));
-        told(p, "the kitchen playing it", |s| {
-            s.outputs(KITCHEN) && !s.moving_to(KITCHEN)
-        });
+        told(p, "the kitchen playing it", |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN));
     };
     take(&mut alice, "a", &fake);
     take(&mut bob, "b", &fake);
-    let session = told(&mut alice, "alice let go of the kitchen", |s| {
-        matches!(s.output(), Some(Output::Nowhere))
-    });
+    let session = told(&mut alice, "alice let go of the kitchen", |s| matches!(s.output(), Some(Output::Nowhere)));
     assert!(!session.sounding());
-    assert_eq!(
-        session.session.unwrap().queue,
-        queue(&["a"]),
-        "her queue stays"
-    );
+    assert_eq!(session.session.unwrap().queue, queue(&["a"]), "her queue stays");
     let calls = fake.take();
     assert!(
         calls
             .iter()
-            .any(|(s, b)| s == "play_media"
-                && b["media_content_id"] == json!(media_url("music/b.mp3"))),
+            .any(|(s, b)| s == "play_media" && b["media_content_id"] == json!(media_url("music/b.mp3"))),
         "{calls:#?}"
     );
 
     // Somebody puts the radio on in the kitchen. Once the grace is spent,
     // bob's session is told the kitchen is not his any more.
     fake.playing(KITCHEN, "playing", "http://radio.example/stream", 0.0);
-    let session = told(&mut bob, "bob let go of the kitchen", |s| {
-        matches!(s.output(), Some(Output::Nowhere))
-    });
+    let session = told(&mut bob, "bob let go of the kitchen", |s| matches!(s.output(), Some(Output::Nowhere)));
     assert!(!session.sounding());
     rt.block_on(server.stop());
 }
@@ -1012,18 +894,12 @@ fn asking_for_the_next_batch_does_not_leave_the_session() {
             },
         );
     }
-    pump_until(&mut [&mut library], 30, |ps| {
-        ps[0].linked() && ps[0].pending() == 0
-    });
+    pump_until(&mut [&mut library], 30, |ps| ps[0].linked() && ps[0].pending() == 0);
 
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
-    told(&mut browser, "the browser and the kitchen", |s| {
-        s.devices.len() == 2
-    });
+    told(&mut browser, "the browser and the kitchen", |s| s.devices.len() == 2);
     let seq = live_head(&browser);
-    pump_until(&mut [&mut browser], 30, |ps| {
-        ps[0].cursor() as usize >= SONGS
-    });
+    pump_until(&mut [&mut browser], 30, |ps| ps[0].cursor() as usize >= SONGS);
     let session = told(&mut browser, "the session", |_| true);
     let mut ids: Vec<&str> = session.devices.iter().map(|d| d.id.as_str()).collect();
     ids.sort_unstable();
@@ -1031,11 +907,7 @@ fn asking_for_the_next_batch_does_not_leave_the_session() {
     let mut want = vec![me.as_str(), KITCHEN];
     want.sort_unstable();
     assert_eq!(ids, want);
-    assert_eq!(
-        live_head(&browser),
-        seq,
-        "nobody left and nobody came while it paged"
-    );
+    assert_eq!(live_head(&browser), seq, "nobody left and nobody came while it paged");
     rt.block_on(server.stop());
 }
 
@@ -1069,89 +941,55 @@ fn a_browser_a_desktop_and_a_speaker_share_one_session() {
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
     let mut desktop = device(&server, "max", Kind::Computer, "Desktop", false);
     let b = browser.me();
-    told_among(&mut [&mut desktop, &mut browser], 0, "three devices", |s| {
+    told_among(&mut [&mut desktop, &mut browser], 0, "three devices", |s| s.devices.len() == 3);
+    // …and so does the browser, before it calls on what it holds.
+    told_among(&mut [&mut browser, &mut desktop], 0, "three devices, to the browser", |s| {
         s.devices.len() == 3
     });
-    // …and so does the browser, before it calls on what it holds.
-    told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "three devices, to the browser",
-        |s| s.devices.len() == 3,
-    );
     let d = desktop.me();
     assert!(
-        !told_among(&mut [&mut desktop, &mut browser], 0, "the desktop", |_| {
-            true
-        })
-        .device(&d)
-        .unwrap()
-        .can_play
+        !told_among(&mut [&mut desktop, &mut browser], 0, "the desktop", |_| { true })
+            .device(&d)
+            .unwrap()
+            .can_play
     );
 
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 10_000, "album/Water Music"),
-    );
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser playing",
-        |s| s.outputs(&b) && s.sounding(),
-    );
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 10_000, "album/Water Music"));
+    told_among(&mut [&mut desktop, &mut browser], 0, "the browser playing", |s| {
+        s.outputs(&b) && s.sounding()
+    });
 
     // The desktop moves the sound to the kitchen, and pauses it there.
     fake.playing(KITCHEN, "playing", &media_url("music/a.mp3"), 10.0);
     call(&mut desktop, "transfer", input::transfer(KITCHEN));
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the kitchen playing",
-        |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding(),
-    );
+    told_among(&mut [&mut desktop, &mut browser], 0, "the kitchen playing", |s| {
+        s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding()
+    });
     fake.take();
     call(&mut desktop, "pause", input::none());
-    told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "paused, the browser hears",
-        |s| s.outputs(KITCHEN) && !s.sounding(),
-    );
+    told_among(&mut [&mut browser, &mut desktop], 0, "paused, the browser hears", |s| {
+        s.outputs(KITCHEN) && !s.sounding()
+    });
     let calls = fake.calls(1);
     assert!(calls.iter().any(|(c, _)| c == "media_pause"), "{calls:#?}");
 
     // Back to the browser, which says it has it.
     call(&mut desktop, "transfer", input::transfer(&b));
-    told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "the browser connecting",
-        |s| s.moving_to(&b),
-    );
+    told_among(&mut [&mut browser, &mut desktop], 0, "the browser connecting", |s| s.moving_to(&b));
     call(&mut browser, "started", input::at(11_000));
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser has it",
-        |s| s.outputs(&b) && !s.moving_to(&b),
-    );
+    told_among(&mut [&mut desktop, &mut browser], 0, "the browser has it", |s| {
+        s.outputs(&b) && !s.moving_to(&b)
+    });
     call(&mut desktop, "play", input::none());
-    told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "playing on the browser",
-        |s| s.outputs(&b) && s.sounding(),
-    );
+    told_among(&mut [&mut browser, &mut desktop], 0, "playing on the browser", |s| {
+        s.outputs(&b) && s.sounding()
+    });
 
     // The browser's socket drops: the sound stays with it, away and paused.
     browser.disconnect();
-    let s = told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser away",
-        |s| matches!(s.output(), Some(Output::Away { .. })),
-    );
+    let s = told_among(&mut [&mut desktop, &mut browser], 0, "the browser away", |s| {
+        matches!(s.output(), Some(Output::Away { .. }))
+    });
     assert_eq!(s.output().and_then(Output::id), Some(b.as_str()));
     assert!(
         matches!(s.output(), Some(Output::Away { name, .. }) if name == "Browser"),
@@ -1166,63 +1004,32 @@ fn a_browser_a_desktop_and_a_speaker_share_one_session() {
     fake.playing(KITCHEN, "playing", &media_url("music/a.mp3"), 12.0);
     call(&mut desktop, "transfer", input::transfer(KITCHEN));
     call(&mut desktop, "play", input::none());
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the kitchen sounding",
-        |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding(),
-    );
+    told_among(&mut [&mut desktop, &mut browser], 0, "the kitchen sounding", |s| {
+        s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding()
+    });
 
     // The browser comes back while the kitchen is playing: it takes nothing.
     browser.reconnect();
-    let s = told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "the browser back, a controller",
-        |s| s.device(&b).is_some(),
-    );
-    assert!(
-        s.outputs(KITCHEN) && s.sounding(),
-        "the kitchen plays on: {s:?}"
-    );
+    let s = told_among(&mut [&mut browser, &mut desktop], 0, "the browser back, a controller", |s| {
+        s.device(&b).is_some()
+    });
+    assert!(s.outputs(KITCHEN) && s.sounding(), "the kitchen plays on: {s:?}");
 
     // …and away again; the kitchen is paused, and still the one chosen; and
     // the browser comes back to it: it takes nothing, and a track pressed on
     // it plays in the kitchen — a device somebody picked stays picked.
     browser.disconnect();
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser gone",
-        |s| s.device(&b).is_none(),
-    );
+    told_among(&mut [&mut desktop, &mut browser], 0, "the browser gone", |s| s.device(&b).is_none());
     call(&mut desktop, "pause", input::none());
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "nothing sounding",
-        |s| !s.sounding(),
-    );
+    told_among(&mut [&mut desktop, &mut browser], 0, "nothing sounding", |s| !s.sounding());
     browser.reconnect();
-    let s = told_among(&mut [&mut browser, &mut desktop], 0, "back", |s| {
-        s.device(&b).is_some()
-    });
-    assert!(
-        s.outputs(KITCHEN) && !s.sounding(),
-        "the kitchen is still the one chosen, paused: {s:?}"
-    );
+    let s = told_among(&mut [&mut browser, &mut desktop], 0, "back", |s| s.device(&b).is_some());
+    assert!(s.outputs(KITCHEN) && !s.sounding(), "the kitchen is still the one chosen, paused: {s:?}");
     fake.playing(KITCHEN, "playing", &media_url("music/x.mp3"), 95.0);
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["x", "y"]), 1, 95_000, ""),
-    );
-    let s = told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser's track, in the kitchen",
-        |s| s.outputs(KITCHEN) && s.sounding(),
-    );
+    call(&mut browser, "start", input::start(&queue(&["x", "y"]), 1, 95_000, ""));
+    let s = told_among(&mut [&mut desktop, &mut browser], 0, "the browser's track, in the kitchen", |s| {
+        s.outputs(KITCHEN) && s.sounding()
+    });
     let a = s.session.unwrap();
     assert_eq!((a.queue, a.at), (queue(&["x", "y"]), 1));
     assert!(matches!(a.clock, Clock::Playing { at_ms: 95_000, .. }));
@@ -1252,96 +1059,48 @@ fn a_group_of_speakers_and_its_volume_over_real_sockets() {
 
     let mut phone = device(&server, "max", Kind::Phone, "Pixel", true);
     let s = told(&mut phone, "two speakers that say what they can do", |s| {
-        [KITCHEN, STUDY].iter().all(|e| {
-            s.device(e)
-                .is_some_and(|d| d.can_volume && d.family.is_some())
-        })
+        [KITCHEN, STUDY]
+            .iter()
+            .all(|e| s.device(e).is_some_and(|d| d.can_volume && d.family.is_some()))
     });
     let (k, st) = (s.device(KITCHEN).unwrap(), s.device(STUDY).unwrap());
-    assert_eq!(
-        (k.volume, st.volume),
-        (30, 60),
-        "the levels the house reports"
-    );
-    assert_eq!(
-        k.family.as_deref(),
-        Some("sonos"),
-        "the integration, from the template"
-    );
-    assert!(
-        fake.take().is_empty(),
-        "standing and saying so tells the house nothing"
-    );
+    assert_eq!((k.volume, st.volume), (30, 60), "the levels the house reports");
+    assert_eq!(k.family.as_deref(), Some("sonos"), "the integration, from the template");
+    assert!(fake.take().is_empty(), "standing and saying so tells the house nothing");
 
     // Playing on the kitchen.
     call(&mut phone, "start", input::start(&queue(&["a"]), 0, 0, ""));
     fake.playing(KITCHEN, "playing", &media_url("music/a.mp3"), 0.5);
     call(&mut phone, "transfer", input::transfer(KITCHEN));
-    told(&mut phone, "the kitchen playing", |s| {
-        s.outputs(KITCHEN) && !s.moving_to(KITCHEN)
-    });
+    told(&mut phone, "the kitchen playing", |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN));
     fake.take();
 
     // The study joins it.
     call(&mut phone, "join", input::member(STUDY));
-    told(&mut phone, "the study in the kitchen's group", |s| {
-        s.grouped()
-    });
+    told(&mut phone, "the study in the kitchen's group", |s| s.grouped());
     let calls = fake.calls(1);
-    assert_eq!(
-        calls,
-        [(
-            "join".to_string(),
-            json!({ "entity_id": KITCHEN, "group_members": [STUDY] })
-        )]
-    );
-    assert_eq!(
-        fake.attribute(STUDY, "group_members"),
-        json!([KITCHEN, STUDY])
-    );
+    assert_eq!(calls, [("join".to_string(), json!({ "entity_id": KITCHEN, "group_members": [STUDY] }))]);
+    assert_eq!(fake.attribute(STUDY, "group_members"), json!([KITCHEN, STUDY]));
 
     // The group's volume: 30 and 60 are a group at 45, so 90 is 60 and 120,
     // the second clamped — each told to its own speaker.
     call(&mut phone, "set_group_volume", input::set_group_volume(90));
-    let s = told(&mut phone, "the group at 90", |s| {
-        s.group_volume(KITCHEN) == Some(80)
-    });
-    assert_eq!(
-        (
-            s.device(KITCHEN).unwrap().volume,
-            s.device(STUDY).unwrap().volume
-        ),
-        (60, 100)
-    );
+    let s = told(&mut phone, "the group at 90", |s| s.group_volume(KITCHEN) == Some(80));
+    assert_eq!((s.device(KITCHEN).unwrap().volume, s.device(STUDY).unwrap().volume), (60, 100));
     let mut calls = fake.calls(2);
     calls.sort_by(|a, b| a.1["entity_id"].as_str().cmp(&b.1["entity_id"].as_str()));
     assert_eq!(
         calls,
         [
-            (
-                "volume_set".to_string(),
-                json!({ "entity_id": KITCHEN, "volume_level": 0.6 })
-            ),
-            (
-                "volume_set".to_string(),
-                json!({ "entity_id": STUDY, "volume_level": 1.0 })
-            ),
+            ("volume_set".to_string(), json!({ "entity_id": KITCHEN, "volume_level": 0.6 })),
+            ("volume_set".to_string(), json!({ "entity_id": STUDY, "volume_level": 1.0 })),
         ]
     );
     // Quiet past the house catching up: nothing comes back as a hand.
     std::thread::sleep(Duration::from_millis(300));
     let s = told(&mut phone, "still 60 and 100", |_| true);
-    assert_eq!(
-        (
-            s.device(KITCHEN).unwrap().volume,
-            s.device(STUDY).unwrap().volume
-        ),
-        (60, 100)
-    );
-    assert!(
-        fake.take().is_empty(),
-        "and the house is told nothing twice"
-    );
+    assert_eq!((s.device(KITCHEN).unwrap().volume, s.device(STUDY).unwrap().volume), (60, 100));
+    assert!(fake.take().is_empty(), "and the house is told nothing twice");
 
     // A hand on the study's knob.
     fake.set(STUDY, "volume_level", json!(0.25));
@@ -1350,10 +1109,7 @@ fn a_group_of_speakers_and_its_volume_over_real_sockets() {
         s.device(STUDY).is_some_and(|d| d.volume == 25 && d.muted)
     });
     assert_eq!(s.device(KITCHEN).unwrap().volume, 60);
-    assert!(
-        fake.take().is_empty(),
-        "a hand is reported, not argued with"
-    );
+    assert!(fake.take().is_empty(), "a hand is reported, not argued with");
 
     // The Sonos app takes the study out, then puts it back.
     fake.set(KITCHEN, "group_members", json!([KITCHEN]));
@@ -1368,16 +1124,9 @@ fn a_group_of_speakers_and_its_volume_over_real_sockets() {
     call(&mut phone, "unjoin", input::member(STUDY));
     told(&mut phone, "the study alone", |s| !s.grouped());
     let calls = fake.calls(1);
-    assert_eq!(
-        calls,
-        [("unjoin".to_string(), json!({ "entity_id": STUDY }))]
-    );
+    assert_eq!(calls, [("unjoin".to_string(), json!({ "entity_id": STUDY }))]);
     assert_eq!(fake.attribute(STUDY, "group_members"), json!([STUDY]));
-    assert_eq!(
-        *fake.unauthorised.lock().unwrap(),
-        0,
-        "every call carried the token"
-    );
+    assert_eq!(*fake.unauthorised.lock().unwrap(), 0, "every call carried the token");
     rt.block_on(server.stop());
 }
 
@@ -1406,17 +1155,14 @@ fn two_speakers_of_one_session_act_on_one_moment_of_it() {
 
     let mut phone = device(&server, "max", Kind::Phone, "Pixel", true);
     told(&mut phone, "two speakers that say what they can do", |s| {
-        [KITCHEN, STUDY].iter().all(|e| {
-            s.device(e)
-                .is_some_and(|d| d.can_volume && d.family.is_some())
-        })
+        [KITCHEN, STUDY]
+            .iter()
+            .all(|e| s.device(e).is_some_and(|d| d.can_volume && d.family.is_some()))
     });
     call(&mut phone, "start", input::start(&queue(&["a"]), 0, 0, ""));
     fake.playing(KITCHEN, "playing", &media_url("music/a.mp3"), 0.5);
     call(&mut phone, "transfer", input::transfer(KITCHEN));
-    told(&mut phone, "the kitchen playing", |s| {
-        s.outputs(KITCHEN) && !s.moving_to(KITCHEN)
-    });
+    told(&mut phone, "the kitchen playing", |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN));
     let mut other = device(&server, "ann", Kind::Phone, "Moto", true);
     told(&mut other, "ann's phone standing", |s| s.devices.len() == 3);
     call(&mut other, "start", input::start(&queue(&["b"]), 0, 0, ""));
@@ -1433,35 +1179,21 @@ fn two_speakers_of_one_session_act_on_one_moment_of_it() {
         let mut seen: Vec<String> = vec![];
         let mut since: Option<std::time::Instant> = None;
         loop {
-            let press = if presses.is_multiple_of(2) {
-                "pause"
-            } else {
-                "play"
-            };
+            let press = if presses.is_multiple_of(2) { "pause" } else { "play" };
             if other.call(press, input::none()).is_ok() {
                 presses += 1;
             }
             other.pump();
             phone.pump();
-            seen.extend(
-                fake.take()
-                    .into_iter()
-                    .filter(|(c, _)| c == "join" || c == "unjoin")
-                    .map(|(c, _)| c),
-            );
-            let there = phone.live_settled()
-                && phone.listening(SPEAKERS).is_some_and(|s| want(&s))
-                && seen.len() >= expect.len();
+            seen.extend(fake.take().into_iter().filter(|(c, _)| c == "join" || c == "unjoin").map(|(c, _)| c));
+            let there = phone.live_settled() && phone.listening(SPEAKERS).is_some_and(|s| want(&s)) && seen.len() >= expect.len();
             match (there, since) {
                 (true, None) => since = Some(std::time::Instant::now()),
                 (true, Some(t)) if t.elapsed() > Duration::from_millis(400) => return seen,
                 (false, _) => since = None,
                 _ => {}
             }
-            assert!(
-                std::time::Instant::now() < deadline,
-                "never settled on {expect:?}; asked {seen:?}"
-            );
+            assert!(std::time::Instant::now() < deadline, "never settled on {expect:?}; asked {seen:?}");
             std::thread::sleep(Duration::from_millis(1));
         }
     };
@@ -1499,9 +1231,7 @@ fn a_speaker_playing_on_is_never_sought_back_by_its_own_stale_position() {
     let server = serve(&rt, data.path(), |c| c.house = Some(house(url)));
 
     let mut phone = device(&server, "max", Kind::Phone, "Pixel", true);
-    told(&mut phone, "the kitchen beside the phone", |s| {
-        s.devices.len() == 2
-    });
+    told(&mut phone, "the kitchen beside the phone", |s| s.devices.len() == 2);
     call(&mut phone, "start", input::start(&queue(&["a"]), 0, 0, ""));
     fake.playing(KITCHEN, "playing", &media_url("music/a.mp3"), 0.0);
     call(&mut phone, "transfer", input::transfer(KITCHEN));
@@ -1522,10 +1252,7 @@ fn a_speaker_playing_on_is_never_sought_back_by_its_own_stale_position() {
         }
         std::thread::sleep(Duration::from_millis(20));
     }
-    assert!(
-        lowest_after >= 4_000,
-        "the session was sought back: {lowest_after} ms, five seconds in"
-    );
+    assert!(lowest_after >= 4_000, "the session was sought back: {lowest_after} ms, five seconds in");
     let calls = fake.take();
     assert!(
         !calls.iter().any(|(c, _)| c == "media_seek"),
@@ -1588,26 +1315,14 @@ fn a_speaker_plays_through(spell: fn(&str) -> String) {
     let mut desktop = device(&server, "max", Kind::Computer, "Desktop", false);
     let b = browser.me();
     for who in 0..2 {
-        told_among(
-            &mut [&mut browser, &mut desktop],
-            who,
-            "three devices",
-            |s| s.devices.len() == 3,
-        );
+        told_among(&mut [&mut browser, &mut desktop], who, "three devices", |s| s.devices.len() == 3);
     }
     // Names a real library has, each spelt three ways by somebody.
     let names = ["Air (BWV 1068)", "Ballade & Polonaise", "Café d'Été"];
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&names), 0, 0, "album/Mixed"),
-    );
-    told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "the browser playing",
-        |s| s.outputs(&b) && s.sounding(),
-    );
+    call(&mut browser, "start", input::start(&queue(&names), 0, 0, "album/Mixed"));
+    told_among(&mut [&mut browser, &mut desktop], 0, "the browser playing", |s| {
+        s.outputs(&b) && s.sounding()
+    });
     call(&mut browser, "transfer", input::transfer(KITCHEN));
     for at in 0..3 {
         if at > 0 {
@@ -1616,23 +1331,12 @@ fn a_speaker_plays_through(spell: fn(&str) -> String) {
             fake.track_ends(KITCHEN, Duration::from_millis(80));
         }
         for who in 0..2 {
-            told_among(
-                &mut [&mut browser, &mut desktop],
-                who,
-                &format!("the kitchen playing track {at}"),
-                |s| {
-                    s.outputs(KITCHEN)
-                        && !s.moving_to(KITCHEN)
-                        && s.sounding()
-                        && s.session.as_ref().is_some_and(|a| a.at == at)
-                },
-            );
+            told_among(&mut [&mut browser, &mut desktop], who, &format!("the kitchen playing track {at}"), |s| {
+                s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding() && s.session.as_ref().is_some_and(|a| a.at == at)
+            });
         }
     }
-    let files: Vec<String> = queue(&names)
-        .iter()
-        .map(|t| harken_server::domain::host::url(MEDIA, &t.file))
-        .collect();
+    let files: Vec<String> = queue(&names).iter().map(|t| harken_server::domain::host::url(MEDIA, &t.file)).collect();
     assert_eq!(fake.queued(KITCHEN), files, "the speaker's queue is ours");
     let calls = fake.take();
     let named = |n: &str| calls.iter().filter(|(c, _)| c == n).count();
@@ -1705,25 +1409,13 @@ fn a_hand_off_picks_up_where_the_track_stopped() {
     let mut desktop = device(&server, "max", Kind::Computer, "Desktop", false);
     let b = browser.me();
     for who in 0..2 {
-        told_among(
-            &mut [&mut browser, &mut desktop],
-            who,
-            "three devices",
-            |s| s.devices.len() == 3,
-        );
+        told_among(&mut [&mut browser, &mut desktop], who, "three devices", |s| s.devices.len() == 3);
     }
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 40_000, "album/Mixed"),
-    );
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 40_000, "album/Mixed"));
     for who in 0..2 {
-        told_among(
-            &mut [&mut browser, &mut desktop],
-            who,
-            "the browser forty seconds in",
-            |s| s.outputs(&b) && s.sounding(),
-        );
+        told_among(&mut [&mut browser, &mut desktop], who, "the browser forty seconds in", |s| {
+            s.outputs(&b) && s.sounding()
+        });
     }
     std::thread::sleep(Duration::from_millis(300));
     call(&mut browser, "transfer", input::transfer(KITCHEN));
@@ -1733,10 +1425,7 @@ fn a_hand_off_picks_up_where_the_track_stopped() {
         "the browser is not the output from the transfer on, before anybody answers"
     );
     let handed = standing(&mut browser).unwrap();
-    assert!(
-        (40_000..41_000).contains(&handed),
-        "handed where it was: {handed}"
-    );
+    assert!((40_000..41_000).contains(&handed), "handed where it was: {handed}");
 
     // Until the kitchen has started: every device's position, sampled.
     let mut last = [handed; 2];
@@ -1745,24 +1434,16 @@ fn a_hand_off_picks_up_where_the_track_stopped() {
         for (i, p) in [&mut browser, &mut desktop].into_iter().enumerate() {
             p.pump();
             let Some(at) = standing(p) else { continue };
-            assert!(
-                at + 300 >= last[i],
-                "went back {} ms on device {i}",
-                last[i] - at
-            );
+            assert!(at + 300 >= last[i], "went back {} ms on device {i}", last[i] - at);
             last[i] = last[i].max(at);
         }
-        let settled = [&mut browser, &mut desktop].into_iter().all(|p| {
-            p.listening(SPEAKERS)
-                .is_some_and(|s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN))
-        });
+        let settled = [&mut browser, &mut desktop]
+            .into_iter()
+            .all(|p| p.listening(SPEAKERS).is_some_and(|s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN)));
         if settled && std::time::Instant::now() > deadline - Duration::from_secs(8) {
             break;
         }
-        assert!(
-            std::time::Instant::now() < deadline,
-            "the kitchen never started"
-        );
+        assert!(std::time::Instant::now() < deadline, "the kitchen never started");
         std::thread::sleep(Duration::from_millis(5));
     }
     let kitchen = fake.at_ms(KITCHEN);
@@ -1772,32 +1453,18 @@ fn a_hand_off_picks_up_where_the_track_stopped() {
     );
     let calls = fake.take();
     let seeks = calls.iter().filter(|(c, _)| c == "media_seek").count();
-    assert!(
-        seeks >= 2,
-        "the first seek was dropped and it was told again: {calls:#?}"
-    );
+    assert!(seeks >= 2, "the first seek was dropped and it was told again: {calls:#?}");
 
     // …and back to the browser, which starts where the kitchen was.
     call(&mut desktop, "transfer", input::transfer(&b));
-    let s = told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "the browser connecting",
-        |s| s.moving_to(&b),
-    );
+    let s = told_among(&mut [&mut browser, &mut desktop], 0, "the browser connecting", |s| s.moving_to(&b));
     assert!(!s.outputs(KITCHEN));
     let from = standing(&mut browser).unwrap();
-    assert!(
-        from + 300 >= last[0],
-        "the hand-back stands where the kitchen was: {from}"
-    );
+    assert!(from + 300 >= last[0], "the hand-back stands where the kitchen was: {from}");
     call(&mut browser, "started", input::at(from));
-    let s = told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser playing",
-        |s| s.outputs(&b) && !s.moving_to(&b) && s.sounding(),
-    );
+    let s = told_among(&mut [&mut desktop, &mut browser], 0, "the browser playing", |s| {
+        s.outputs(&b) && !s.moving_to(&b) && s.sounding()
+    });
     assert!(s.session.unwrap().position(now()) + 300 >= from);
     let calls = fake.calls(1);
     assert!(
@@ -1861,25 +1528,13 @@ fn a_cast_is_where_the_speaker_is_and_never_the_beginning() {
     let mut desktop = device(&server, "max", Kind::Computer, "Desktop", false);
     let b = browser.me();
     for who in 0..2 {
-        told_among(
-            &mut [&mut browser, &mut desktop],
-            who,
-            "three devices",
-            |s| s.devices.len() == 3,
-        );
+        told_among(&mut [&mut browser, &mut desktop], who, "three devices", |s| s.devices.len() == 3);
     }
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 40_000, "album/Mixed"),
-    );
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 40_000, "album/Mixed"));
     for who in 0..2 {
-        told_among(
-            &mut [&mut browser, &mut desktop],
-            who,
-            "the browser forty seconds in",
-            |s| s.outputs(&b) && s.sounding(),
-        );
+        told_among(&mut [&mut browser, &mut desktop], who, "the browser forty seconds in", |s| {
+            s.outputs(&b) && s.sounding()
+        });
     }
     std::thread::sleep(Duration::from_millis(300));
     call(&mut browser, "transfer", input::transfer(KITCHEN));
@@ -1892,30 +1547,19 @@ fn a_cast_is_where_the_speaker_is_and_never_the_beginning() {
         for (i, p) in [&mut browser, &mut desktop].into_iter().enumerate() {
             p.pump();
             let Some(at) = standing(p) else { continue };
-            assert!(
-                at + bound >= handed,
-                "device {i} drew {at} ms, handed at {handed}"
-            );
-            settled &= p
-                .listening(SPEAKERS)
-                .is_some_and(|s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN));
+            assert!(at + bound >= handed, "device {i} drew {at} ms, handed at {handed}");
+            settled &= p.listening(SPEAKERS).is_some_and(|s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN));
         }
         if settled {
             break std::time::Instant::now();
         }
-        assert!(
-            std::time::Instant::now() < deadline,
-            "the kitchen never started"
-        );
+        assert!(std::time::Instant::now() < deadline, "the kitchen never started");
         std::thread::sleep(Duration::from_millis(5));
     };
     // The moment it ends, it ends where the kitchen is, measured.
     for (i, p) in [&mut browser, &mut desktop].into_iter().enumerate() {
         let off = apart(p, &fake).unwrap();
-        assert!(
-            off.abs() <= bound,
-            "device {i} came out of the hand-off {off} ms from the kitchen"
-        );
+        assert!(off.abs() <= bound, "device {i} came out of the hand-off {off} ms from the kitchen");
     }
     let calls = fake.take();
     assert!(
@@ -1930,24 +1574,13 @@ fn a_cast_is_where_the_speaker_is_and_never_the_beginning() {
             for (i, p) in [&mut *browser, &mut *desktop].into_iter().enumerate() {
                 p.pump();
                 let off = apart(p, &fake).unwrap();
-                assert!(
-                    off.abs() <= bound + 100,
-                    "{what}, device {i} is {off} ms from the kitchen"
-                );
-                assert!(
-                    standing(p).unwrap() + bound >= handed,
-                    "{what}, device {i} went back"
-                );
+                assert!(off.abs() <= bound + 100, "{what}, device {i} is {off} ms from the kitchen");
+                assert!(standing(p).unwrap() + bound >= handed, "{what}, device {i} went back");
             }
             std::thread::sleep(Duration::from_millis(10));
         }
     };
-    watch(
-        &mut browser,
-        &mut desktop,
-        "playing on",
-        Duration::from_secs(2),
-    );
+    watch(&mut browser, &mut desktop, "playing on", Duration::from_secs(2));
     assert!(started.elapsed() > Duration::from_secs(2));
 
     // A second ahead, by itself — the house dates where it now is.
@@ -1959,23 +1592,13 @@ fn a_cast_is_where_the_speaker_is_and_never_the_beginning() {
         date_position(st, ahead);
     }
     std::thread::sleep(Duration::from_millis(400));
-    watch(
-        &mut browser,
-        &mut desktop,
-        "after the drift",
-        Duration::from_secs(1),
-    );
+    watch(&mut browser, &mut desktop, "after the drift", Duration::from_secs(1));
     let told: Vec<String> = fake.take().into_iter().map(|(c, _)| c).collect();
-    assert!(
-        told.is_empty(),
-        "followed without the house being told anything: {told:?}"
-    );
+    assert!(told.is_empty(), "followed without the house being told anything: {told:?}");
 
     // And the trace said every poll: what the house said, and what was done.
     let lines: Vec<String> = traced.try_iter().collect();
-    assert!(lines
-        .iter()
-        .all(|l| l.starts_with("harken-server: house: trace: media_player.kitchen: ")));
+    assert!(lines.iter().all(|l| l.starts_with("harken-server: house: trace: media_player.kitchen: ")));
     let started_line = lines
         .iter()
         .find(|l| l.contains("did started "))
@@ -1991,10 +1614,7 @@ fn a_cast_is_where_the_speaker_is_and_never_the_beginning() {
     ] {
         assert!(started_line.contains(said), "{said} in {started_line}");
     }
-    assert!(
-        lines.iter().any(|l| l.contains("did report_position ")),
-        "the drift: {lines:#?}"
-    );
+    assert!(lines.iter().any(|l| l.contains("did report_position ")), "the drift: {lines:#?}");
     assert!(lines.iter().any(|l| l.contains("state \"buffering\"")));
     rt.block_on(server.stop());
 }
@@ -2025,66 +1645,39 @@ fn a_speaker_plays_on_through_the_queue_with_nobody_listening() {
     let url = fake.serve(&rt);
     let data = tempfile::tempdir().unwrap();
     let idle = Duration::from_millis(300);
-    let server = serve(&rt, data.path(), |c| {
-        c.house = Some(quick_to_idle(url, idle))
-    });
+    let server = serve(&rt, data.path(), |c| c.house = Some(quick_to_idle(url, idle)));
 
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
-    told(&mut browser, "the kitchen beside the browser", |s| {
-        s.devices.len() == 2
-    });
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b", "c"]), 0, 0, "album/Mixed"),
-    );
+    told(&mut browser, "the kitchen beside the browser", |s| s.devices.len() == 2);
+    call(&mut browser, "start", input::start(&queue(&["a", "b", "c"]), 0, 0, "album/Mixed"));
     call(&mut browser, "transfer", input::transfer(KITCHEN));
     told(&mut browser, "the kitchen playing", |s| {
         s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding()
     });
     drop(browser);
-    let alone = eventually(10, || {
-        held(&server, "max").filter(|s| s.devices.iter().all(|d| d.id == KITCHEN))
-    })
-    .expect("the browser left");
-    assert!(
-        alone.device(KITCHEN).is_some(),
-        "the kitchen goes on standing: {alone:#?}"
-    );
+    let alone = eventually(10, || held(&server, "max").filter(|s| s.devices.iter().all(|d| d.id == KITCHEN))).expect("the browser left");
+    assert!(alone.device(KITCHEN).is_some(), "the kitchen goes on standing: {alone:#?}");
     // Well past `idle`, and still playing: a speaker making the sound is not
     // a silent one.
     std::thread::sleep(idle * 3);
     for at in 1..3 {
         fake.track_ends(KITCHEN, Duration::ZERO);
-        let s = eventually(10, || {
-            held(&server, "max").filter(|s| s.session.as_ref().is_some_and(|a| a.at == at))
-        })
-        .unwrap_or_else(|| panic!("never on track {at}: {:#?}", held(&server, "max")));
-        assert!(
-            s.outputs(KITCHEN) && s.sounding(),
-            "playing on, on the kitchen: {s:#?}"
-        );
+        let s = eventually(10, || held(&server, "max").filter(|s| s.session.as_ref().is_some_and(|a| a.at == at)))
+            .unwrap_or_else(|| panic!("never on track {at}: {:#?}", held(&server, "max")));
+        assert!(s.outputs(KITCHEN) && s.sounding(), "playing on, on the kitchen: {s:#?}");
     }
     let calls = fake.take();
-    assert!(
-        !calls.iter().any(|(c, _)| c == "media_pause"),
-        "never paused: {calls:#?}"
-    );
+    assert!(!calls.iter().any(|(c, _)| c == "media_pause"), "never paused: {calls:#?}");
     // Somebody opens a browser again.
     std::thread::sleep(Duration::from_millis(500));
     let mut later = device(&server, "max", Kind::Computer, "Browser", true);
-    let s = told(&mut later, "the session as the kitchen has it", |s| {
-        s.device(KITCHEN).is_some()
-    });
+    let s = told(&mut later, "the session as the kitchen has it", |s| s.device(KITCHEN).is_some());
     let a = s.session.as_ref().unwrap();
     assert_eq!(a.at, 2, "on the third track");
     assert!(s.outputs(KITCHEN) && s.sounding());
     let at = a.position(now());
     let kitchen = fake.at_ms(KITCHEN);
-    assert!(
-        (at - kitchen).abs() < 1_500,
-        "where the kitchen is: {at} against {kitchen}"
-    );
+    assert!((at - kitchen).abs() < 1_500, "where the kitchen is: {at} against {kitchen}");
     rt.block_on(server.stop());
 }
 
@@ -2103,19 +1696,11 @@ fn a_speaker_left_paused_with_nobody_listening_goes_after_a_while() {
     let url = fake.serve(&rt);
     let data = tempfile::tempdir().unwrap();
     let idle = Duration::from_millis(1_200);
-    let server = serve(&rt, data.path(), |c| {
-        c.house = Some(quick_to_idle(url, idle))
-    });
+    let server = serve(&rt, data.path(), |c| c.house = Some(quick_to_idle(url, idle)));
 
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
-    told(&mut browser, "the kitchen beside the browser", |s| {
-        s.devices.len() == 2
-    });
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 0, ""),
-    );
+    told(&mut browser, "the kitchen beside the browser", |s| s.devices.len() == 2);
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 0, ""));
     call(&mut browser, "transfer", input::transfer(KITCHEN));
     told(&mut browser, "the kitchen playing", |s| {
         s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding()
@@ -2124,10 +1709,7 @@ fn a_speaker_left_paused_with_nobody_listening_goes_after_a_while() {
     told(&mut browser, "paused", |s| !s.sounding());
     drop(browser);
     let gone_at = std::time::Instant::now();
-    eventually(10, || {
-        held(&server, "max").filter(|s| s.devices.iter().all(|d| d.id == KITCHEN))
-    })
-    .expect("the browser left");
+    eventually(10, || held(&server, "max").filter(|s| s.devices.iter().all(|d| d.id == KITCHEN))).expect("the browser left");
     std::thread::sleep(Duration::from_millis(300));
     assert!(
         held(&server, "max").unwrap().device(KITCHEN).is_some(),
@@ -2166,19 +1748,13 @@ fn an_idle_house_is_asked_nothing() {
     assert_eq!(fake.reads(), 0, "nobody has signed in");
 
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
-    told(&mut browser, "the kitchen beside the browser", |s| {
-        s.devices.len() == 2
-    });
+    told(&mut browser, "the kitchen beside the browser", |s| s.devices.len() == 2);
     assert!(
         eventually(5, || (fake.reads() > 0).then_some(())).is_some(),
         "a speaker standing beside somebody is asked about"
     );
     let b = browser.me();
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a"]), 0, 0, ""),
-    );
+    call(&mut browser, "start", input::start(&queue(&["a"]), 0, 0, ""));
     told(&mut browser, "the browser playing", |s| s.outputs(&b));
     drop(browser);
     eventually(10, || held(&server, "max").filter(|s| s.devices.is_empty()))
@@ -2187,10 +1763,7 @@ fn an_idle_house_is_asked_nothing() {
     let reads = fake.reads();
     std::thread::sleep(Duration::from_millis(500));
     assert_eq!(fake.reads(), reads, "and the house is asked nothing more");
-    assert!(
-        fake.take().iter().all(|(c, _)| c != "media_pause"),
-        "nor told anything"
-    );
+    assert!(fake.take().iter().all(|(c, _)| c != "media_pause"), "nor told anything");
     rt.block_on(server.stop());
 }
 
@@ -2213,29 +1786,15 @@ fn the_queue_edited_reaches_the_speaker_without_a_gap() {
     let server = serve(&rt, data.path(), |c| c.house = Some(house(url)));
 
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
-    told(&mut browser, "the kitchen beside the browser", |s| {
-        s.devices.len() == 2
-    });
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 0, ""),
-    );
+    told(&mut browser, "the kitchen beside the browser", |s| s.devices.len() == 2);
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 0, ""));
     call(&mut browser, "transfer", input::transfer(KITCHEN));
     told(&mut browser, "the kitchen playing", |s| {
         s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding()
     });
     let url_of = |t: &str| harken_server::domain::host::url(MEDIA, &format!("music/{t}.mp3"));
-    call(
-        &mut browser,
-        "enqueue",
-        input::enqueue(&[track("n", 7)], true),
-    );
-    call(
-        &mut browser,
-        "enqueue",
-        input::enqueue(&[track("z", 9)], false),
-    );
+    call(&mut browser, "enqueue", input::enqueue(&[track("n", 7)], true));
+    call(&mut browser, "enqueue", input::enqueue(&[track("z", 9)], false));
     let want = [url_of("a"), url_of("n"), url_of("b"), url_of("z")];
     assert!(
         eventually(10, || (fake.queued(KITCHEN) == want).then_some(())).is_some(),
@@ -2245,9 +1804,7 @@ fn the_queue_edited_reaches_the_speaker_without_a_gap() {
     let calls = fake.take();
     let named = |n: &str| calls.iter().filter(|(c, _)| c == n).count();
     assert_eq!(named("clear_playlist"), 1, "handed once: {calls:#?}");
-    assert!(calls
-        .iter()
-        .any(|(c, b)| c == "play_media" && b["enqueue"] == json!("next")));
+    assert!(calls.iter().any(|(c, b)| c == "play_media" && b["enqueue"] == json!("next")));
     // `b` taken out while `a` plays: handed again from `a`, where it is.
     call(&mut browser, "remove", input::remove(2));
     let want = [url_of("a"), url_of("n"), url_of("z")];
@@ -2288,37 +1845,22 @@ fn a_transfer_is_one_trace_from_the_tap_to_the_speaker() {
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
     let mut desktop = device(&server, "max", Kind::Computer, "Desktop", false);
     let b = browser.me();
-    told_among(&mut [&mut desktop, &mut browser], 0, "three devices", |s| {
+    told_among(&mut [&mut desktop, &mut browser], 0, "three devices", |s| s.devices.len() == 3);
+    told_among(&mut [&mut browser, &mut desktop], 0, "three devices, to the browser", |s| {
         s.devices.len() == 3
     });
-    told_among(
-        &mut [&mut browser, &mut desktop],
-        0,
-        "three devices, to the browser",
-        |s| s.devices.len() == 3,
-    );
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 10_000, "album/Water Music"),
-    );
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the browser playing",
-        |s| s.outputs(&b) && s.sounding(),
-    );
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 10_000, "album/Water Music"));
+    told_among(&mut [&mut desktop, &mut browser], 0, "the browser playing", |s| {
+        s.outputs(&b) && s.sounding()
+    });
 
     fake.playing(KITCHEN, "playing", &media_url("music/a.mp3"), 10.0);
     let tap = desktop.client.begin("tap transfer");
     call(&mut desktop, "transfer", input::transfer(KITCHEN));
     desktop.client.end();
-    told_among(
-        &mut [&mut desktop, &mut browser],
-        0,
-        "the kitchen playing",
-        |s| s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding(),
-    );
+    told_among(&mut [&mut desktop, &mut browser], 0, "the kitchen playing", |s| {
+        s.outputs(KITCHEN) && !s.moving_to(KITCHEN) && s.sounding()
+    });
 
     let trace = ark::hash::hex(&tap.trace.0);
     let all = kept.lock().unwrap().clone();
@@ -2328,41 +1870,19 @@ fn a_transfer_is_one_trace_from_the_tap_to_the_speaker() {
             .position(|l| l.contains(what))
             .unwrap_or_else(|| panic!("no {what} in\n{tree}"))
     };
-    let (root, transfer, started) = (
-        at("tap transfer"),
-        at("listening.transfer"),
-        at("listening.started"),
-    );
+    let (root, transfer, started) = (at("tap transfer"), at("listening.transfer"), at("listening.started"));
     assert!(
         root < transfer && transfer < started,
         "the tap, its transfer, the speaker's answer:\n{tree}"
     );
-    let depth = |i: usize| {
-        tree.lines().nth(i).unwrap().len() - tree.lines().nth(i).unwrap().trim_start().len()
-    };
-    assert!(
-        depth(started) > depth(transfer),
-        "the speaker's answer under the transfer:\n{tree}"
-    );
-    assert!(
-        tree.lines().nth(started).unwrap().contains(KITCHEN),
-        "said by the kitchen:\n{tree}"
-    );
-    let field = |e: &ark::frames::Event, k: &str| {
-        e.fields
-            .iter()
-            .find(|(f, _)| f == k)
-            .map(|(_, v)| v.clone())
-    };
-    let played = all.iter().any(|e| {
-        e.msg == "house"
-            && field(e, "trace").as_deref() == Some(&trace)
-            && field(e, "service").as_deref() == Some("play_media")
-    });
-    assert!(
-        played,
-        "the house told to play, inside the tap's trace:\n{tree}"
-    );
+    let depth = |i: usize| tree.lines().nth(i).unwrap().len() - tree.lines().nth(i).unwrap().trim_start().len();
+    assert!(depth(started) > depth(transfer), "the speaker's answer under the transfer:\n{tree}");
+    assert!(tree.lines().nth(started).unwrap().contains(KITCHEN), "said by the kitchen:\n{tree}");
+    let field = |e: &ark::frames::Event, k: &str| e.fields.iter().find(|(f, _)| f == k).map(|(_, v)| v.clone());
+    let played = all
+        .iter()
+        .any(|e| e.msg == "house" && field(e, "trace").as_deref() == Some(&trace) && field(e, "service").as_deref() == Some("play_media"));
+    assert!(played, "the house told to play, inside the tap's trace:\n{tree}");
 }
 
 /// What plays on a speaker is its listener's: the play is in the log under
@@ -2379,14 +1899,8 @@ fn a_play_on_a_speaker_is_its_listeners() {
     let server = serve(&rt, data.path(), |c| c.house = Some(house(url)));
 
     let mut browser = device(&server, "max", Kind::Computer, "Browser", true);
-    told(&mut browser, "the kitchen standing", |s| {
-        s.devices.len() == 2
-    });
-    call(
-        &mut browser,
-        "start",
-        input::start(&queue(&["a", "b"]), 0, 40_000, "album/Mixed"),
-    );
+    told(&mut browser, "the kitchen standing", |s| s.devices.len() == 2);
+    call(&mut browser, "start", input::start(&queue(&["a", "b"]), 0, 40_000, "album/Mixed"));
     told(&mut browser, "the browser playing", |s| s.sounding());
     call(&mut browser, "transfer", input::transfer(KITCHEN));
     told(&mut browser, "the kitchen playing", |s| {
@@ -2395,21 +1909,13 @@ fn a_play_on_a_speaker_is_its_listeners() {
     let plays = eventually(20, || {
         browser.pump();
         let plays: Vec<harken_server::domain::Play> = hub_rows(&server, "play");
-        plays
-            .iter()
-            .any(|p| p.from == "album/Mixed" && p.title == "a")
-            .then_some(plays)
+        plays.iter().any(|p| p.from == "album/Mixed" && p.title == "a").then_some(plays)
     })
     .expect("the kitchen's play written");
-    assert!(
-        plays.iter().all(|p| p.user_id == "max"),
-        "every play is max's: {plays:?}"
-    );
+    assert!(plays.iter().all(|p| p.user_id == "max"), "every play is max's: {plays:?}");
     let sign_ins: Vec<ark_auth::SignIn> = hub_rows(&server, "sign_in");
     assert!(
-        sign_ins
-            .iter()
-            .any(|s| s.user == "max" && s.device == "the house's speakers"),
+        sign_ins.iter().any(|s| s.user == "max" && s.device == "the house's speakers"),
         "written by the house's sign-in of max's: {sign_ins:?}"
     );
     rt.block_on(server.stop());

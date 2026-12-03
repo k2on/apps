@@ -17,12 +17,7 @@ use harken_server::hosted::Hosted;
 
 /// Pump `p` until its link is turned away, or `secs` pass.
 fn turned_away(p: &mut Peer, secs: u64) -> bool {
-    eventually(secs, || {
-        p.pump()
-            .denied
-            .or(p.client.link.token.is_none().then(String::new))
-    })
-    .is_some()
+    eventually(secs, || p.pump().denied.or(p.client.link.token.is_none().then(String::new))).is_some()
 }
 
 /// A dev login is a session row — its person, the program it came from —
@@ -40,21 +35,12 @@ fn a_login_is_a_row_and_its_token_is_judged_by_it() {
     let login = ark_auth::client::login(&url, Some("alice"), |_| {}).unwrap();
     let rows = hub_rows::<SignIn>(&server, "sign_in");
     assert_eq!(rows.len(), 1);
-    assert_eq!(
-        (rows[0].id.as_str(), rows[0].user.as_str()),
-        (login.session.as_str(), "alice")
-    );
-    assert!(
-        rows[0].device.starts_with("ureq") && !rows[0].revoked,
-        "{:?}",
-        rows[0]
-    );
+    assert_eq!((rows[0].id.as_str(), rows[0].user.as_str()), (login.session.as_str(), "alice"));
+    assert!(rows[0].device.starts_with("ureq") && !rows[0].revoked, "{:?}", rows[0]);
 
     let mut laptop = open(ark_peer::who(&login), None);
     laptop.connect(&url, &login.token);
-    pump_until(&mut [&mut laptop], 10, |ps| {
-        ps[0].client.current().is_some()
-    });
+    pump_until(&mut [&mut laptop], 10, |ps| ps[0].client.current().is_some());
     assert_eq!(laptop.client.current().unwrap().user, "alice");
 
     let mut forged = login.token.clone();
@@ -62,10 +48,7 @@ fn a_login_is_a_row_and_its_token_is_judged_by_it() {
     forged.push(if last == '0' { '1' } else { '0' });
     let mut mallory = open(ark_peer::who(&login), None);
     mallory.connect(&url, &forged);
-    assert!(
-        turned_away(&mut mallory, 10),
-        "a signature not the server's"
-    );
+    assert!(turned_away(&mut mallory, 10), "a signature not the server's");
     let mut nobody = open(ark_peer::who(&login), None);
     nobody.connect(&url, &server.auth.mint("no-such-session"));
     assert!(turned_away(&mut nobody, 10), "a session nobody wrote");
@@ -76,10 +59,7 @@ fn a_login_is_a_row_and_its_token_is_judged_by_it() {
     pump_until(&mut [&mut tab], 10, |ps| ps[0].linked());
     laptop.client.sign_out().unwrap();
     assert!(laptop.client.is_signed_out());
-    assert!(
-        turned_away(&mut tab, 10),
-        "the other connection of the session closed and turned away"
-    );
+    assert!(turned_away(&mut tab, 10), "the other connection of the session closed and turned away");
     assert!(hub_rows::<SignIn>(&server, "sign_in")[0].revoked);
     rt.block_on(server.stop());
 }
@@ -90,17 +70,10 @@ fn a_login_is_a_row_and_its_token_is_judged_by_it() {
 #[test]
 fn an_expired_session_is_closed_and_turned_away() {
     let rt = runtime();
-    let auth = Arc::new(
-        Auth::new::<harken_server::domain::Harken>(Mode::Dev, "http://127.0.0.1", b"key")
-            .with_ttl(1_500),
-    );
+    let auth = Arc::new(Auth::new::<harken_server::domain::Harken>(Mode::Dev, "http://127.0.0.1", b"key").with_ttl(1_500));
     let config = harken_server::hub_config(&Hosted::harken(), 100);
     let running = rt
-        .block_on(
-            ark_peer::Server::new(config)
-                .auth(auth.clone())
-                .listen("127.0.0.1:0"),
-        )
+        .block_on(ark_peer::Server::new(config).auth(auth.clone()).listen("127.0.0.1:0"))
         .unwrap();
     let login = auth
         .issue(
@@ -131,18 +104,14 @@ fn a_grant_judges_its_person_again() {
     });
     let mut root = signed_in(&server, "root");
     let mut bob = signed_in(&server, "bob");
-    pump_until(&mut [&mut root, &mut bob], 10, |ps| {
-        ps.iter().all(|p| p.client.current().is_some())
-    });
+    pump_until(&mut [&mut root, &mut bob], 10, |ps| ps.iter().all(|p| p.client.current().is_some()));
     let grant = Grant {
         user: "bob".into(),
         role: "library".into(),
     };
     bob.mutate("role.grant", &grant);
     assert!(
-        bob.refused
-            .iter()
-            .any(|(_, why)| why == "only an admin grants roles"),
+        bob.refused.iter().any(|(_, why)| why == "only an admin grants roles"),
         "{:?}",
         bob.refused
     );
@@ -163,18 +132,10 @@ fn a_grant_judges_its_person_again() {
     let held = eventually(10, || {
         bob.pump();
         root.pump();
-        bobs(&server)
-            .into_iter()
-            .find(|r| r.contains(&"library".to_string()))
+        bobs(&server).into_iter().find(|r| r.contains(&"library".to_string()))
     });
-    assert!(
-        held.is_some(),
-        "bob's connection holds library: {:?}",
-        bobs(&server)
-    );
-    pump_until(&mut [&mut bob], 10, |ps| {
-        ps[0].client.me().roles.contains(&"library".to_string())
-    });
+    assert!(held.is_some(), "bob's connection holds library: {:?}", bobs(&server));
+    pump_until(&mut [&mut bob], 10, |ps| ps[0].client.me().roles.contains(&"library".to_string()));
     rt.block_on(server.stop());
 }
 
@@ -188,12 +149,7 @@ fn a_scoped_server_holds_nobody_else_s_sign_ins() {
     let server = serve(&rt, data.path(), |c| c.scoped = true);
     let mut alice = signed_in(&server, "alice");
     let mut bob = signed_in(&server, "bob");
-    bob.mutate(
-        "playlists.create_playlist",
-        &CreatePlaylist {
-            name: "Bob's".into(),
-        },
-    );
+    bob.mutate("playlists.create_playlist", &CreatePlaylist { name: "Bob's".into() });
     pump_until(&mut [&mut alice, &mut bob], 10, |ps| {
         ps[1].pending() == 0
             // Bob's, and the Favorites each first sign-in made.
@@ -201,12 +157,7 @@ fn a_scoped_server_holds_nobody_else_s_sign_ins() {
             && ps[0].client.current().is_some()
     });
     assert_eq!(hub_rows::<SignIn>(&server, "sign_in").len(), 2);
-    let users = |p: &Peer| {
-        p.rows::<SignIn>("sign_in")
-            .into_iter()
-            .map(|s| s.user)
-            .collect::<Vec<_>>()
-    };
+    let users = |p: &Peer| p.rows::<SignIn>("sign_in").into_iter().map(|s| s.user).collect::<Vec<_>>();
     assert_eq!(users(&alice), ["alice"]);
     assert_eq!(users(&bob), ["bob"]);
     std::thread::sleep(Duration::from_millis(50));

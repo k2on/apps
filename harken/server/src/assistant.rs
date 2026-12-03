@@ -52,9 +52,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use harken_domain::player::{
-    Caps, Event, Followers, Heard, Loaded, Place, Reconciler, Say, View, Vol,
-};
+use harken_domain::player::{Caps, Event, Followers, Heard, Loaded, Place, Reconciler, Say, View, Vol};
 
 use crate::domain::host::url;
 use crate::domain::host::{Kind, Listening};
@@ -107,10 +105,7 @@ pub mod input {
     }
 
     pub fn remove(index: usize) -> Vec<u8> {
-        Remove {
-            index: index as i64,
-        }
-        .to_bytes()
+        Remove { index: index as i64 }.to_bytes()
     }
 
     pub fn report_volume(level: i64, muted: bool) -> Vec<u8> {
@@ -118,10 +113,7 @@ pub mod input {
     }
 
     pub fn member(device: &str) -> Vec<u8> {
-        Member {
-            device: device.into(),
-        }
-        .to_bytes()
+        Member { device: device.into() }.to_bytes()
     }
 
     pub fn set_group_volume(level: i64) -> Vec<u8> {
@@ -145,11 +137,8 @@ pub mod input {
     /// `seek`'s `ms`, `report_position`'s `at_ms` — moved on by `by`.
     pub fn later(transition: &str, input: &[u8], by: i64) -> Vec<u8> {
         match transition {
-            "started" | "stalled" => {
-                At::from_bytes(input).map_or(input.to_vec(), |a| at(a.at_ms + by))
-            }
-            "seek" => Seek::from_bytes(input)
-                .map_or(input.to_vec(), |a| Seek { ms: a.ms + by }.to_bytes()),
+            "started" | "stalled" => At::from_bytes(input).map_or(input.to_vec(), |a| at(a.at_ms + by)),
+            "seek" => Seek::from_bytes(input).map_or(input.to_vec(), |a| Seek { ms: a.ms + by }.to_bytes()),
             "report_position" => Report::from_bytes(input).map_or(input.to_vec(), |r| {
                 Report {
                     at_ms: r.at_ms + by,
@@ -486,11 +475,7 @@ pub fn address(url: &str) -> String {
         let mut i = 0;
         while i < b.len() {
             let hex = |c: u8| (c as char).to_digit(16);
-            match (
-                b[i],
-                b.get(i + 1).copied().and_then(hex),
-                b.get(i + 2).copied().and_then(hex),
-            ) {
+            match (b[i], b.get(i + 1).copied().and_then(hex), b.get(i + 2).copied().and_then(hex)) {
                 (b'%', Some(hi), Some(lo)) => {
                     out.push((hi * 16 + lo) as u8);
                     i += 3;
@@ -744,12 +729,7 @@ impl Hand<'_> {
         };
         let urls: Vec<String> = tracks.iter().map(|t| url_for(media, lower, t)).collect();
         let old = &h.urls;
-        if !h.started
-            || at != h.at
-            || urls.len() <= old.len()
-            || old.len() - h.handed_at > ha::WINDOW
-            || urls[..=at] != old[..=at]
-        {
+        if !h.started || at != h.at || urls.len() <= old.len() || old.len() - h.handed_at > ha::WINDOW || urls[..=at] != old[..=at] {
             return false;
         }
         let (was, now) = (&old[at + 1..], &urls[at + 1..]);
@@ -782,12 +762,7 @@ impl Hand<'_> {
         let t = &self.room.tuning;
         match (&t.members, &t.reading) {
             (Some(m), _) if t.quiet > 0 => m.clone(),
-            (_, Some(r)) if r.leads(self.entity) => r
-                .members
-                .iter()
-                .filter(|m| *m != self.entity)
-                .cloned()
-                .collect(),
+            (_, Some(r)) if r.leads(self.entity) => r.members.iter().filter(|m| *m != self.entity).cloned().collect(),
             _ => vec![],
         }
     }
@@ -842,10 +817,7 @@ impl harken_domain::player::Sound for Hand<'_> {
     }
 
     fn jump(&mut self, at: usize, position_ms: i64) {
-        let Some((tracks, from, playing)) = self
-            .held()
-            .map(|h| (h.tracks.clone(), h.from.clone(), h.playing))
-        else {
+        let Some((tracks, from, playing)) = self.held().map(|h| (h.tracks.clone(), h.from.clone(), h.playing)) else {
             return;
         };
         self.hand(&tracks, &from, at, position_ms, playing);
@@ -949,13 +921,7 @@ impl harken_domain::player::Sound for Hand<'_> {
 
     fn join(&mut self, members: &[String]) {
         let mut now = self.members();
-        now.extend(
-            members
-                .iter()
-                .filter(|m| !now.contains(m))
-                .cloned()
-                .collect::<Vec<_>>(),
-        );
+        now.extend(members.iter().filter(|m| !now.contains(m)).cloned().collect::<Vec<_>>());
         self.act(Act::Join {
             leader: self.entity.into(),
             members: members.to_vec(),
@@ -966,9 +932,7 @@ impl harken_domain::player::Sound for Hand<'_> {
 
     fn unjoin(&mut self, member: &str) {
         let now: Vec<String> = self.members().into_iter().filter(|m| m != member).collect();
-        self.act(Act::Unjoin {
-            entity: member.into(),
-        });
+        self.act(Act::Unjoin { entity: member.into() });
         let t = &mut self.room.tuning;
         (t.members, t.quiet) = (Some(now), QUIET);
     }
@@ -983,13 +947,7 @@ struct Calls<'a> {
 }
 
 impl Say for Calls<'_> {
-    fn call(
-        &mut self,
-        transition: &'static str,
-        input: Vec<u8>,
-        as_of: Option<i64>,
-        why: &str,
-    ) -> Result<(), String> {
+    fn call(&mut self, transition: &'static str, input: Vec<u8>, as_of: Option<i64>, why: &str) -> Result<(), String> {
         self.acts.borrow_mut().push(Act::Call {
             key: self.key.into(),
             entity: self.entity.into(),
@@ -1004,19 +962,13 @@ impl Say for Calls<'_> {
     /// A play on a speaker is its listener's, as on any of their devices:
     /// written in the log as them ([`Act::Record`]).
     fn play(&mut self, play: crate::domain::RecordPlay) -> Result<(), String> {
-        self.record(
-            "listening.record_play",
-            ark::format::Encode::to_bytes(&play),
-        );
+        self.record("listening.record_play", ark::format::Encode::to_bytes(&play));
         Ok(())
     }
 
     /// And so is their place in an episode.
     fn progress(&mut self, place: crate::domain::ReportProgress) -> Result<(), String> {
-        self.record(
-            "library.report_progress",
-            ark::format::Encode::to_bytes(&place),
-        );
+        self.record("library.report_progress", ark::format::Encode::to_bytes(&place));
         Ok(())
     }
 }
@@ -1092,11 +1044,7 @@ impl Speakers {
 
     /// Whose session this speaker is playing, if anybody's.
     pub fn holder(&self, entity: &str) -> Option<&str> {
-        self.rooms
-            .get(entity)?
-            .held
-            .as_ref()
-            .map(|h| h.key.as_str())
+        self.rooms.get(entity)?.held.as_ref().map(|h| h.key.as_str())
     }
 
     /// Whether anybody has handed this speaker something.
@@ -1135,19 +1083,11 @@ impl Speakers {
                 if let Some(other) = self.holder(entity).filter(|h| *h != key).map(String::from) {
                     if !*moving {
                         if self.released.insert(k) {
-                            acts.push(Speakers::release(
-                                key,
-                                entity,
-                                format!("held by {other}'s session"),
-                            ));
+                            acts.push(Speakers::release(key, entity, format!("held by {other}'s session")));
                         }
                         return acts;
                     }
-                    acts.push(Speakers::release(
-                        &other,
-                        entity,
-                        format!("taken by {key}'s session"),
-                    ));
+                    acts.push(Speakers::release(&other, entity, format!("taken by {key}'s session")));
                     self.released.remove(&k);
                     self.released.insert((other, entity.into()));
                     self.rooms.entry(entity.into()).or_default().held = None;
@@ -1162,11 +1102,7 @@ impl Speakers {
     /// `key`'s reconciler of `entity`, run against the session as last read,
     /// where the speaker stands in it.
     fn look(&mut self, key: &str, entity: &str, now: i64) -> Vec<Act> {
-        let Some(state) = self
-            .sessions
-            .get(key)
-            .filter(|s| s.device(entity).is_some())
-        else {
+        let Some(state) = self.sessions.get(key).filter(|s| s.device(entity).is_some()) else {
             return vec![];
         };
         let mind = self
@@ -1323,9 +1259,7 @@ fn read(entity: &str, room: &mut Room, poll: Option<&Playing>, now: i64) -> Vec<
     // to hear of it ([`STALE`]). Anything else is no position at all: it is
     // never the reason for a seek or a report.
     let trusted = p.dated_after(h.told_ms) || h.since_told >= STALE;
-    let position = p
-        .position_at(now)
-        .filter(|_| trusted && p.says() == Says::Playing);
+    let position = p.position_at(now).filter(|_| trusted && p.says() == Says::Playing);
     h.settling = LAPSE;
     if let Some(position) = position {
         h.heard = Some((position, now));
@@ -1384,13 +1318,7 @@ fn read(entity: &str, room: &mut Room, poll: Option<&Playing>, now: i64) -> Vec<
 /// has, once it is playing the queue — on the track it was handed or any
 /// after it, since a short track can end before the first poll — at the
 /// point where it actually is, which is measured, never assumed.
-fn fetching(
-    entity: &str,
-    room: &mut Room,
-    poll: Option<&Playing>,
-    at: Option<usize>,
-    now: i64,
-) -> Vec<Act> {
+fn fetching(entity: &str, room: &mut Room, poll: Option<&Playing>, at: Option<usize>, now: i64) -> Vec<Act> {
     let Some(p) = poll else {
         lapse(room, poll);
         return vec![];
@@ -1402,8 +1330,7 @@ fn fetching(
     // later track only once the house has dated it since the hand-off: until
     // then it may be what the speaker was playing before, which can be a
     // track of this same queue.
-    let ours =
-        at.filter(|at| *at == h.handed_at || (*at > h.handed_at && p.dated_after(h.handed_ms)));
+    let ours = at.filter(|at| *at == h.handed_at || (*at > h.handed_at && p.dated_after(h.handed_ms)));
     let wanted = match h.playing {
         true => Says::Playing,
         false => Says::Stopped,
@@ -1455,11 +1382,7 @@ fn fetching(
     // not started until it is there — `started` at 0 would take every
     // device's clock back to the beginning with it. The session stands
     // where it was meanwhile.
-    if at == h.handed_at
-        && h.from_ms > SYNC_MS
-        && position < h.from_ms - SYNC_MS
-        && h.sought < SEEKS
-    {
+    if at == h.handed_at && h.from_ms > SYNC_MS && position < h.from_ms - SYNC_MS && h.sought < SEEKS {
         if h.seek_wait > 0 {
             h.seek_wait -= 1;
             return vec![];
@@ -1517,23 +1440,13 @@ fn lapse(room: &mut Room, poll: Option<&Playing>) {
     // What it was expected to say, beside what it said: a URL that is ours
     // spelt some other way reads, in the journal, as two strings that
     // differ only in their escapes.
-    let expected = h
-        .urls
-        .get(if h.started { h.at } else { h.handed_at })
-        .cloned()
-        .unwrap_or_default();
+    let expected = h.urls.get(if h.started { h.at } else { h.handed_at }).cloned().unwrap_or_default();
     let next = h.urls.get(h.at + 1).filter(|_| h.started).cloned();
     let never = !h.started && h.waited >= WAIT;
     let why = match poll {
         Some(p) => match next {
-            Some(next) => format!(
-                "{} {:?}, which is not ours (playing {expected:?}, next {next:?})",
-                p.state, p.url
-            ),
-            None => format!(
-                "{} {:?}, which is not ours (playing {expected:?})",
-                p.state, p.url
-            ),
+            Some(next) => format!("{} {:?}, which is not ours (playing {expected:?}, next {next:?})", p.state, p.url),
+            None => format!("{} {:?}, which is not ours (playing {expected:?})", p.state, p.url),
         },
         None if never => format!("it never started {expected:?}"),
         None => "not answering".to_string(),
@@ -1557,9 +1470,7 @@ pub mod when {
     }
 
     fn num(s: &str) -> Option<i64> {
-        (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
-            .then(|| s.parse().ok())
-            .flatten()
+        (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().ok()).flatten()
     }
 
     /// RFC 3339, as Home Assistant writes `media_position_updated_at`:
@@ -1599,11 +1510,9 @@ pub mod when {
         let [_, day, month, year, time, "GMT"] = parts[..] else {
             return None;
         };
-        let month = [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-        ]
-        .iter()
-        .position(|m| *m == month)? as i64
+        let month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+            .iter()
+            .position(|m| *m == month)? as i64
             + 1;
         let mut t = time.split(':');
         let (h, mi, se) = (num(t.next()?)?, num(t.next()?)?, num(t.next()?)?);
@@ -1658,25 +1567,12 @@ pub mod when {
         #[test]
         fn the_houses_timestamps_are_read_and_moved_onto_our_clock() {
             assert_eq!(rfc3339_ms("1970-01-01T00:00:01+00:00"), Some(1_000));
-            assert_eq!(
-                rfc3339_ms("2024-05-01T12:34:56.789012+00:00"),
-                Some(1_714_566_896_789)
-            );
-            assert_eq!(
-                rfc3339_ms("2024-05-01T14:34:56.789+02:00"),
-                Some(1_714_566_896_789)
-            );
+            assert_eq!(rfc3339_ms("2024-05-01T12:34:56.789012+00:00"), Some(1_714_566_896_789));
+            assert_eq!(rfc3339_ms("2024-05-01T14:34:56.789+02:00"), Some(1_714_566_896_789));
             assert_eq!(rfc3339_ms("2024-05-01T12:34:56Z"), Some(1_714_566_896_000));
             assert_eq!(rfc3339_ms("yesterday"), None);
-            assert_eq!(
-                rfc3339_ms("2024-05-01T12:34:56.1\u{20ac}+00:00"),
-                None,
-                "and nothing panics on one"
-            );
-            assert_eq!(
-                http_date_ms("Wed, 01 May 2024 12:34:56 GMT"),
-                Some(1_714_566_896_000)
-            );
+            assert_eq!(rfc3339_ms("2024-05-01T12:34:56.1\u{20ac}+00:00"), None, "and nothing panics on one");
+            assert_eq!(http_date_ms("Wed, 01 May 2024 12:34:56 GMT"), Some(1_714_566_896_000));
             assert_eq!(http_date_ms("Wed, 01 May 2024 12:34:56"), None);
             // The house a minute fast: stamped ten seconds before its now
             // is ten seconds before ours, to within the half second one
@@ -1684,17 +1580,10 @@ pub mod when {
             let ours = 1_714_566_896_000;
             let house = ours + 60_000;
             let mut skew = Skew::default();
-            assert_eq!(
-                skew.ours(house - 10_000),
-                None,
-                "nothing known before an answer"
-            );
+            assert_eq!(skew.ours(house - 10_000), None, "nothing known before an answer");
             skew.answer(house, ours - 20, ours + 20);
             let (at, slack) = skew.ours(house - 10_000).unwrap();
-            assert!(
-                (at - (ours - 10_000)).abs() <= slack && slack <= 520,
-                "{at} ± {slack}"
-            );
+            assert!((at - (ours - 10_000)).abs() <= slack && slack <= 520, "{at} ± {slack}");
         }
 
         /// Answers at every phase of the house's second close in on its
@@ -1720,16 +1609,9 @@ pub mod when {
             assert!((at - 1_700_000_050_000).abs() <= slack, "placed at {at}");
             // The house's clock stepped back a minute.
             let sent = 1_700_000_100_000;
-            skew.answer(
-                (sent + ahead - 60_000).div_euclid(1_000) * 1_000,
-                sent,
-                sent + 10,
-            );
+            skew.answer((sent + ahead - 60_000).div_euclid(1_000) * 1_000, sent, sent + 10);
             let (at, slack) = skew.ours(stamped - 60_000).unwrap();
-            assert!(
-                slack > 400 && (at - 1_700_000_050_000).abs() <= slack,
-                "{at} ± {slack}"
-            );
+            assert!(slack > 400 && (at - 1_700_000_050_000).abs() <= slack, "{at} ± {slack}");
         }
     }
 }
@@ -1738,10 +1620,7 @@ pub mod when {
 /// a client of any kind but a speaker. Where this holds every speaker stands
 /// beside them; where it does not, only the ones playing ([`playing`]).
 pub fn listening(state: &Listening) -> bool {
-    state
-        .devices
-        .iter()
-        .any(|d| Kind::parse(&d.kind) != Kind::Speaker)
+    state.devices.iter().any(|d| Kind::parse(&d.kind) != Kind::Speaker)
 }
 
 /// Which of `entities` are making the session's sound: its output, here —
@@ -1757,9 +1636,7 @@ pub fn playing<'a>(state: &Listening, entities: impl IntoIterator<Item = &'a str
     };
     entities
         .into_iter()
-        .filter(|e| {
-            *e == leader || state.device(e).and_then(|d| d.follows.as_deref()) == Some(leader)
-        })
+        .filter(|e| *e == leader || state.device(e).and_then(|d| d.follows.as_deref()) == Some(leader))
         .map(str::to_string)
         .collect()
 }
@@ -1812,10 +1689,7 @@ mod tests {
 
     fn bridge() -> Speakers {
         Speakers::new(
-            vec![
-                (KITCHEN.into(), "Kitchen".into()),
-                ("media_player.study".into(), "Study".into()),
-            ],
+            vec![(KITCHEN.into(), "Kitchen".into()), ("media_player.study".into(), "Study".into())],
             "http://10.0.0.2:8787/",
         )
     }
@@ -1828,17 +1702,10 @@ mod tests {
     /// phone and the kitchen standing in it.
     fn session(files: &[&str], at: usize, clock: Clock, output: Output) -> Listening {
         Listening {
-            devices: vec![
-                device("phone", Kind::Phone, true),
-                device(KITCHEN, Kind::Speaker, true),
-            ],
+            devices: vec![device("phone", Kind::Phone, true), device(KITCHEN, Kind::Speaker, true)],
             scrub: Default::default(),
             session: Some(Active {
-                queue: files
-                    .iter()
-                    .enumerate()
-                    .map(|(i, f)| track(f, i as u8))
-                    .collect(),
+                queue: files.iter().enumerate().map(|(i, f)| track(f, i as u8)).collect(),
                 at: at as i64,
                 clock,
                 output,
@@ -1848,10 +1715,7 @@ mod tests {
     }
 
     fn kitchen(moving: bool) -> Output {
-        Output::Device {
-            id: KITCHEN.into(),
-            moving,
-        }
+        Output::Device { id: KITCHEN.into(), moving }
     }
 
     fn playing_at(at_ms: i64) -> Clock {
@@ -1874,9 +1738,7 @@ mod tests {
     fn calls(acts: &[Act]) -> Vec<(&str, &'static str)> {
         acts.iter()
             .filter_map(|a| match a {
-                Act::Call {
-                    key, transition, ..
-                } => Some((key.as_str(), *transition)),
+                Act::Call { key, transition, .. } => Some((key.as_str(), *transition)),
                 _ => None,
             })
             .collect()
@@ -1891,12 +1753,7 @@ mod tests {
 
     /// A speaker handed the session, `files` from `at`, that has started.
     fn started(b: &mut Speakers, key: &str, files: &[&str], at: usize) {
-        b.wants(
-            key,
-            KITCHEN,
-            &session(files, at, playing_at(0), kitchen(true)),
-            NOW,
-        );
+        b.wants(key, KITCHEN, &session(files, at, playing_at(0), kitchen(true)), NOW);
         let acts = b.heard(KITCHEN, Some(&playing(&url_of(files[at]), 0)), NOW);
         assert_eq!(calls(&acts), [(key, "started")]);
     }
@@ -1917,12 +1774,7 @@ mod tests {
         let acts = b.wants(
             "alice",
             KITCHEN,
-            &session(
-                &["music/a.mp3", "music/b.mp3"],
-                1,
-                playing_at(42_000),
-                kitchen(true),
-            ),
+            &session(&["music/a.mp3", "music/b.mp3"], 1, playing_at(42_000), kitchen(true)),
             NOW + 1_500,
         );
         assert_eq!(
@@ -1958,26 +1810,15 @@ mod tests {
             position_ms: 90_000,
         }];
         let at_start = playing(&url_of(files[0]), 0);
-        assert_eq!(
-            b.heard(KITCHEN, Some(&at_start), NOW),
-            seek,
-            "told again, now it has the track"
-        );
+        assert_eq!(b.heard(KITCHEN, Some(&at_start), NOW), seek, "told again, now it has the track");
         for _ in 0..2 {
-            assert!(
-                b.heard(KITCHEN, Some(&at_start), NOW).is_empty(),
-                "a moment for it to get there"
-            );
+            assert!(b.heard(KITCHEN, Some(&at_start), NOW).is_empty(), "a moment for it to get there");
         }
         assert_eq!(b.heard(KITCHEN, Some(&at_start), NOW), seek, "and again");
         let there = playing(&url_of(files[0]), 90_200);
         let acts = b.heard(KITCHEN, Some(&there), NOW);
         assert_eq!(calls(&acts), [("alice", "started")]);
-        assert_eq!(
-            input_of(&acts, 0),
-            input::at(90_200),
-            "started where the track was"
-        );
+        assert_eq!(input_of(&acts, 0), input::at(90_200), "started where the track was");
 
         // A speaker that never goes: believed after three tries.
         let mut b = bridge();
@@ -1985,10 +1826,7 @@ mod tests {
         let mut seeks = 0;
         for _ in 0..20 {
             let acts = b.heard(KITCHEN, Some(&at_start), NOW);
-            seeks += acts
-                .iter()
-                .filter(|a| matches!(a, Act::Seek { .. }))
-                .count();
+            seeks += acts.iter().filter(|a| matches!(a, Act::Seek { .. })).count();
             if !calls(&acts).is_empty() {
                 assert_eq!(calls(&acts), [("alice", "started")]);
                 break;
@@ -2016,23 +1854,15 @@ mod tests {
             moving: true,
         };
         let mut s = session(&["music/a.mp3"], 0, playing_at(0), bedroom);
-        s.devices
-            .push(device("media_player.bedroom", Kind::Speaker, true));
+        s.devices.push(device("media_player.bedroom", Kind::Speaker, true));
         assert!(b.wants("alice", "media_player.bedroom", &s, NOW).is_empty());
-        assert!(b
-            .heard("media_player.bedroom", Some(&playing("x", 0)), NOW)
-            .is_empty());
+        assert!(b.heard("media_player.bedroom", Some(&playing("x", 0)), NOW).is_empty());
         let phone = Output::Device {
             id: "phone".into(),
             moving: false,
         };
         assert!(b
-            .wants(
-                "alice",
-                KITCHEN,
-                &session(&["music/a.mp3"], 0, playing_at(0), phone),
-                NOW
-            )
+            .wants("alice", KITCHEN, &session(&["music/a.mp3"], 0, playing_at(0), phone), NOW)
             .is_empty());
         assert!(!b.holds(KITCHEN));
     }
@@ -2049,17 +1879,10 @@ mod tests {
         b.wants(
             "alice",
             KITCHEN,
-            &session(
-                &["music/a.mp3", "music/b.mp3"],
-                1,
-                playing_at(0),
-                kitchen(true),
-            ),
+            &session(&["music/a.mp3", "music/b.mp3"], 1, playing_at(0), kitchen(true)),
             NOW,
         );
-        assert!(b
-            .heard(KITCHEN, Some(&playing(&url_of("music/a.mp3"), 9_000)), NOW)
-            .is_empty());
+        assert!(b.heard(KITCHEN, Some(&playing(&url_of("music/a.mp3"), 9_000)), NOW).is_empty());
         let acts = b.heard(KITCHEN, Some(&playing(&url_of("music/b.mp3"), 1_200)), NOW);
         assert_eq!(calls(&acts), [("alice", "started")]);
         assert_eq!(input_of(&acts, 0), input::at(1_200));
@@ -2083,37 +1906,14 @@ mod tests {
         let mut b = bridge();
         let files = ["music/a.mp3", "music/b.mp3"];
         let paused = Clock::Paused { at_ms: 0 };
-        let acts = b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 0, paused, kitchen(true)),
-            NOW,
-        );
-        assert!(
-            matches!(acts.as_slice(), [Act::Start { playing: false, .. }]),
-            "{acts:?}"
-        );
-        let pauses = |acts: &[Act]| {
-            acts.iter()
-                .filter(|a| {
-                    matches!(
-                        a,
-                        Act::Verb {
-                            verb: "media_pause",
-                            ..
-                        }
-                    )
-                })
-                .count()
-        };
+        let acts = b.wants("alice", KITCHEN, &session(&files, 0, paused, kitchen(true)), NOW);
+        assert!(matches!(acts.as_slice(), [Act::Start { playing: false, .. }]), "{acts:?}");
+        let pauses = |acts: &[Act]| acts.iter().filter(|a| matches!(a, Act::Verb { verb: "media_pause", .. })).count();
         let mut told = 0;
         for poll in 0..(WAIT as i64 + 5) {
             let at = NOW + poll * 1_000;
             let acts = b.heard(KITCHEN, Some(&playing(&url_of(files[0]), poll * 1_000)), at);
-            assert!(
-                !calls(&acts).iter().any(|(_, t)| *t == "play"),
-                "the session was told play: {acts:?}"
-            );
+            assert!(!calls(&acts).iter().any(|(_, t)| *t == "play"), "the session was told play: {acts:?}");
             told += pauses(&acts);
         }
         assert!(told >= 1, "the speaker was never told to pause again");
@@ -2136,20 +1936,14 @@ mod tests {
     fn a_hand_off_is_not_over_until_the_house_says_where_the_speaker_is() {
         let mut b = bridge();
         let files = ["music/a.mp3", "music/b.mp3"];
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 0, playing_at(90_000), kitchen(true)),
-            NOW,
-        );
+        b.wants("alice", KITCHEN, &session(&files, 0, playing_at(90_000), kitchen(true)), NOW);
         let undated = Playing {
             updated_ms: None,
             ..playing(&url_of(files[0]), 0)
         };
         for poll in 0..3 {
             assert!(
-                b.heard(KITCHEN, Some(&undated), NOW + 100 * poll)
-                    .is_empty(),
+                b.heard(KITCHEN, Some(&undated), NOW + 100 * poll).is_empty(),
                 "playing, but nobody can say where: poll {poll}"
             );
         }
@@ -2165,24 +1959,16 @@ mod tests {
         };
         assert!(matches!(
             &b.heard(KITCHEN, Some(&at_start), NOW + 500)[..],
-            [Act::Seek {
-                position_ms: 90_000,
-                ..
-            }]
+            [Act::Seek { position_ms: 90_000, .. }]
         ));
         // The house goes on dating the beginning: the seek was dropped, so
         // nothing moved to date again. A moment for it, and it is told again.
         for poll in 0..2 {
-            assert!(b
-                .heard(KITCHEN, Some(&at_start), NOW + 1_000 + 100 * poll)
-                .is_empty());
+            assert!(b.heard(KITCHEN, Some(&at_start), NOW + 1_000 + 100 * poll).is_empty());
         }
         assert!(matches!(
             &b.heard(KITCHEN, Some(&at_start), NOW + 1_300)[..],
-            [Act::Seek {
-                position_ms: 90_000,
-                ..
-            }]
+            [Act::Seek { position_ms: 90_000, .. }]
         ));
         let there = Playing {
             updated_ms: Some(NOW + 2_000),
@@ -2190,19 +1976,9 @@ mod tests {
         };
         let acts = b.heard(KITCHEN, Some(&there), NOW + 2_300);
         assert_eq!(calls(&acts), [("alice", "started")]);
-        let Act::Call { input, as_of, .. } = &acts[0] else {
-            unreachable!()
-        };
-        assert_eq!(
-            input,
-            &input::at(90_300),
-            "where it measurably is, counted to the poll"
-        );
-        assert_eq!(
-            *as_of,
-            Some(NOW + 2_300),
-            "and on from there, to when it is said"
-        );
+        let Act::Call { input, as_of, .. } = &acts[0] else { unreachable!() };
+        assert_eq!(input, &input::at(90_300), "where it measurably is, counted to the poll");
+        assert_eq!(*as_of, Some(NOW + 2_300), "and on from there, to when it is said");
     }
 
     /// A short track can end before the bridge first hears of a hand-off,
@@ -2219,12 +1995,7 @@ mod tests {
     fn a_speaker_already_on_a_later_track_is_followed_and_not_let_go() {
         let mut b = bridge();
         let files = ["music/a.mp3", "music/b.mp3", "music/c.mp3"];
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 0, playing_at(0), kitchen(true)),
-            NOW,
-        );
+        b.wants("alice", KITCHEN, &session(&files, 0, playing_at(0), kitchen(true)), NOW);
         // The third track, dated before the hand-off: perhaps the last queue.
         let old = Playing {
             updated_ms: Some(NOW - 30_000),
@@ -2240,10 +2011,7 @@ mod tests {
         let acts = b.heard(KITCHEN, Some(&on), NOW + 2_500);
         assert_eq!(calls(&acts), [("alice", "advance")]);
         assert_eq!(input_of(&acts, 0), input::advance(0));
-        assert!(
-            b.heard(KITCHEN, Some(&on), NOW + 2_600).is_empty(),
-            "said once, while it lands"
-        );
+        assert!(b.heard(KITCHEN, Some(&on), NOW + 2_600).is_empty(), "said once, while it lands");
         // The session followed it, still on its way: the hand-off is over
         // where the speaker is in that track.
         let advanced = session(
@@ -2257,11 +2025,7 @@ mod tests {
         );
         let acts = b.wants("alice", KITCHEN, &advanced, NOW + 2_700);
         assert_eq!(calls(&acts), [("alice", "started")]);
-        assert_eq!(
-            input_of(&acts, 0),
-            input::at(700),
-            "where it is in that track"
-        );
+        assert_eq!(input_of(&acts, 0), input::at(700), "where it is in that track");
         // The session following it hands it nothing again.
         let followed = session(
             &files,
@@ -2278,19 +2042,12 @@ mod tests {
                 updated_ms: Some(NOW + 2_700),
                 ..playing(&url_of(files[1]), 700)
             };
-            assert!(b
-                .heard(KITCHEN, Some(&on), NOW + 3_000 + 1_000 * poll)
-                .is_empty());
+            assert!(b.heard(KITCHEN, Some(&on), NOW + 3_000 + 1_000 * poll).is_empty());
         }
         assert_eq!(b.holder(KITCHEN), Some("alice"));
         // …and two tracks on is a jump.
         let mut b = bridge();
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 0, playing_at(0), kitchen(true)),
-            NOW,
-        );
+        b.wants("alice", KITCHEN, &session(&files, 0, playing_at(0), kitchen(true)), NOW);
         let two_on = Playing {
             updated_ms: Some(NOW + 1_000),
             ..playing(&url_of(files[2]), 0)
@@ -2322,18 +2079,12 @@ mod tests {
             ..playing(&a, 0)
         };
         assert!(b.heard(KITCHEN, Some(&blink), NOW + 4_000).is_empty());
-        assert!(b
-            .heard(KITCHEN, Some(&playing(&a, 0)), NOW + 5_000)
-            .is_empty());
+        assert!(b.heard(KITCHEN, Some(&playing(&a, 0)), NOW + 5_000).is_empty());
         // Stopped for real, the house still dating the beginning.
         assert!(b.heard(KITCHEN, Some(&blink), NOW + 6_000).is_empty());
         let acts = b.heard(KITCHEN, Some(&blink), NOW + 7_000);
         assert_eq!(calls(&acts), [("alice", "stalled")]);
-        assert_eq!(
-            input_of(&acts, 0),
-            input::at(6_000),
-            "where it was counted to when it fell silent"
-        );
+        assert_eq!(input_of(&acts, 0), input::at(6_000), "where it was counted to when it fell silent");
     }
 
     /// Where the speaker says it is, is where it is — including when nobody
@@ -2350,30 +2101,14 @@ mod tests {
         started(&mut b, "alice", &files, 0);
         let acts = b.heard(KITCHEN, Some(&playing(&url_of("music/b.mp3"), 100)), NOW);
         assert_eq!(calls(&acts), [("alice", "advance")]);
-        let moved = session(
-            &files,
-            1,
-            Clock::Playing {
-                at_ms: 0,
-                since: NOW,
-            },
-            kitchen(false),
-        );
+        let moved = session(&files, 1, Clock::Playing { at_ms: 0, since: NOW }, kitchen(false));
         assert!(
             b.wants("alice", KITCHEN, &moved, NOW).is_empty(),
             "the session followed: nothing to tell it"
         );
         let acts = b.heard(KITCHEN, Some(&playing(&url_of("music/a.mp3"), 100)), NOW);
         assert_eq!(calls(&acts), [("alice", "jump")]);
-        let back = session(
-            &files,
-            0,
-            Clock::Playing {
-                at_ms: 100,
-                since: NOW,
-            },
-            kitchen(false),
-        );
+        let back = session(&files, 0, Clock::Playing { at_ms: 100, since: NOW }, kitchen(false));
         assert!(b.wants("alice", KITCHEN, &back, NOW).is_empty());
         // Quiet for a moment after a move, then a pause by hand.
         let paused = Playing {
@@ -2382,17 +2117,10 @@ mod tests {
         };
         assert!(b.heard(KITCHEN, Some(&paused), NOW).is_empty());
         assert!(b.heard(KITCHEN, Some(&paused), NOW).is_empty());
-        assert!(
-            b.heard(KITCHEN, Some(&paused), NOW).is_empty(),
-            "one poll of it is a blink"
-        );
+        assert!(b.heard(KITCHEN, Some(&paused), NOW).is_empty(), "one poll of it is a blink");
         let acts = b.heard(KITCHEN, Some(&paused), NOW);
         assert_eq!(calls(&acts), [("alice", "stalled")]);
-        assert_eq!(
-            input_of(&acts, 0),
-            input::at(4_200),
-            "where the house says it stopped"
-        );
+        assert_eq!(input_of(&acts, 0), input::at(4_200), "where the house says it stopped");
     }
 
     /// A session that moved is told to the speaker as Home Assistant's
@@ -2406,15 +2134,7 @@ mod tests {
         let mut b = bridge();
         let files = ["music/a.mp3", "music/b.mp3"];
         started(&mut b, "alice", &files, 0);
-        let anchored = session(
-            &files,
-            0,
-            Clock::Playing {
-                at_ms: 0,
-                since: NOW,
-            },
-            kitchen(false),
-        );
+        let anchored = session(&files, 0, Clock::Playing { at_ms: 0, since: NOW }, kitchen(false));
         assert!(b.wants("alice", KITCHEN, &anchored, NOW + 100).is_empty());
         let paused = session(&files, 0, Clock::Paused { at_ms: 5_000 }, kitchen(false));
         assert_eq!(
@@ -2444,10 +2164,7 @@ mod tests {
         );
         assert!(matches!(
             &b.wants("alice", KITCHEN, &resumed, NOW + 7_000)[..],
-            [Act::Verb {
-                verb: "media_play",
-                ..
-            }]
+            [Act::Verb { verb: "media_play", .. }]
         ));
         let jumped = session(
             &files,
@@ -2458,10 +2175,7 @@ mod tests {
             },
             kitchen(false),
         );
-        assert!(matches!(
-            &b.wants("alice", KITCHEN, &jumped, NOW + 8_000)[..],
-            [Act::Start { at: 1, .. }]
-        ));
+        assert!(matches!(&b.wants("alice", KITCHEN, &jumped, NOW + 8_000)[..], [Act::Start { at: 1, .. }]));
     }
 
     /// A speaker sent somewhere else entirely is no longer in this session:
@@ -2481,16 +2195,9 @@ mod tests {
         }
         let acts = b.heard(KITCHEN, Some(&radio), NOW);
         assert_eq!(calls(&acts), [("alice", "release")]);
-        let Act::Call { why, .. } = &acts[0] else {
-            unreachable!()
-        };
-        assert!(
-            why.contains("radio.example"),
-            "said out loud with what it reported: {why}"
-        );
-        assert!(b
-            .heard(KITCHEN, Some(&playing(&url_of("music/a.mp3"), 0)), NOW)
-            .is_empty());
+        let Act::Call { why, .. } = &acts[0] else { unreachable!() };
+        assert!(why.contains("radio.example"), "said out loud with what it reported: {why}");
+        assert!(b.heard(KITCHEN, Some(&playing(&url_of("music/a.mp3"), 0)), NOW).is_empty());
         assert!(!b.holds(KITCHEN));
         let still = session(&["music/a.mp3"], 0, playing_at(0), kitchen(false));
         assert!(
@@ -2511,12 +2218,7 @@ mod tests {
     #[test]
     fn a_speaker_is_given_a_moment_to_start_before_it_is_let_go() {
         let mut b = bridge();
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&["music/a.mp3"], 0, playing_at(0), kitchen(true)),
-            NOW,
-        );
+        b.wants("alice", KITCHEN, &session(&["music/a.mp3"], 0, playing_at(0), kitchen(true)), NOW);
         let quiet = Playing {
             state: "idle".into(),
             url: String::new(),
@@ -2527,10 +2229,7 @@ mod tests {
             slack_ms: 0,
         };
         for tick in 0..3 {
-            assert!(
-                b.heard(KITCHEN, Some(&quiet), NOW).is_empty(),
-                "still fetching, {tick} ticks in"
-            );
+            assert!(b.heard(KITCHEN, Some(&quiet), NOW).is_empty(), "still fetching, {tick} ticks in");
         }
         assert_eq!(
             calls(&b.heard(KITCHEN, Some(&playing(&url_of("music/a.mp3"), 0)), NOW)),
@@ -2539,10 +2238,7 @@ mod tests {
         let landed = session(&["music/a.mp3"], 0, playing_at(0), kitchen(false));
         assert!(b.wants("alice", KITCHEN, &landed, NOW).is_empty());
         for tick in 0..3 {
-            assert!(
-                b.heard(KITCHEN, Some(&quiet), NOW).is_empty(),
-                "a lapse, {tick} ticks in"
-            );
+            assert!(b.heard(KITCHEN, Some(&quiet), NOW).is_empty(), "a lapse, {tick} ticks in");
         }
         assert_eq!(
             calls(&b.heard(KITCHEN, Some(&quiet), NOW)),
@@ -2571,10 +2267,7 @@ mod tests {
         assert!(b.heard(KITCHEN, None, NOW).is_empty());
         started(&mut b, "alice", &["music/a.mp3"], 0);
         for miss in 0..3 {
-            assert!(
-                b.heard(KITCHEN, None, NOW).is_empty(),
-                "still held after {miss} unanswered polls"
-            );
+            assert!(b.heard(KITCHEN, None, NOW).is_empty(), "still held after {miss} unanswered polls");
         }
         assert_eq!(calls(&b.heard(KITCHEN, None, NOW)), [("alice", "release")]);
         assert_eq!(b.holder(KITCHEN), None);
@@ -2586,10 +2279,7 @@ mod tests {
     /// re-spelling was a different address.
     #[test]
     fn an_address_is_the_same_however_it_is_spelt() {
-        let ours = crate::domain::host::url(
-            "http://10.0.0.2:8787",
-            "music/Bach/Air (BWV 1068) & Café d'Été.mp3",
-        );
+        let ours = crate::domain::host::url("http://10.0.0.2:8787", "music/Bach/Air (BWV 1068) & Café d'Été.mp3");
         assert_eq!(
             ours,
             "http://10.0.0.2:8787/media/music/Bach/Air%20%28BWV%201068%29%20%26%20Caf%C3%A9%20d%27%C3%89t%C3%A9.mp3"
@@ -2629,12 +2319,7 @@ mod tests {
     fn a_speaker_that_spells_its_queue_its_own_way_is_still_playing_it() {
         let mut b = bridge();
         let files = ["music/Air (1).mp3", "music/B & C.mp3", "music/D.mp3"];
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 0, playing_at(0), kitchen(true)),
-            NOW,
-        );
+        b.wants("alice", KITCHEN, &session(&files, 0, playing_at(0), kitchen(true)), NOW);
         let spelt = |f: &str| {
             url_of(f)
                 .replace("%20", " ")
@@ -2642,26 +2327,10 @@ mod tests {
                 .replace("%29", ")")
                 .replace("%26", "&amp;")
         };
-        assert_eq!(
-            calls(&b.heard(KITCHEN, Some(&playing(&spelt(files[0]), 0)), NOW)),
-            [("alice", "started")]
-        );
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 0, playing_at(0), kitchen(false)),
-            NOW,
-        );
-        assert_eq!(
-            calls(&b.heard(KITCHEN, Some(&playing(&spelt(files[1]), 0)), NOW)),
-            [("alice", "advance")]
-        );
-        b.wants(
-            "alice",
-            KITCHEN,
-            &session(&files, 1, playing_at(0), kitchen(false)),
-            NOW,
-        );
+        assert_eq!(calls(&b.heard(KITCHEN, Some(&playing(&spelt(files[0]), 0)), NOW)), [("alice", "started")]);
+        b.wants("alice", KITCHEN, &session(&files, 0, playing_at(0), kitchen(false)), NOW);
+        assert_eq!(calls(&b.heard(KITCHEN, Some(&playing(&spelt(files[1]), 0)), NOW)), [("alice", "advance")]);
+        b.wants("alice", KITCHEN, &session(&files, 1, playing_at(0), kitchen(false)), NOW);
         let queued = Playing {
             queue_position: Some(3),
             ..playing("x-rincon-queue:RINCON_000E58C0FFEE01400#0", 0)
@@ -2675,10 +2344,7 @@ mod tests {
             queue_position: Some(4),
             ..queued
         };
-        assert!(
-            b.heard(KITCHEN, Some(&past), NOW).is_empty(),
-            "past the end is not ours: a lapse"
-        );
+        assert!(b.heard(KITCHEN, Some(&past), NOW).is_empty(), "past the end is not ours: a lapse");
     }
 
     /// The session's queue edited while the speaker plays it: tracks put
@@ -2713,25 +2379,13 @@ mod tests {
             b.wants("alice", KITCHEN, &one, NOW),
             [enq(&["music/n.mp3"], true), enq(&["music/z.mp3"], false)]
         );
-        let mut two = at(&[
-            "music/a.mp3",
-            "music/n.mp3",
-            "music/b.mp3",
-            "music/z.mp3",
-            "music/y.mp3",
-        ]);
+        let mut two = at(&["music/a.mp3", "music/n.mp3", "music/b.mp3", "music/z.mp3", "music/y.mp3"]);
         edit(&mut two, &[0, 2, 1, 3, 4]);
-        assert_eq!(
-            b.wants("alice", KITCHEN, &two, NOW),
-            [enq(&["music/y.mp3"], false)]
-        );
+        assert_eq!(b.wants("alice", KITCHEN, &two, NOW), [enq(&["music/y.mp3"], false)]);
         let mut out = at(&["music/a.mp3", "music/b.mp3", "music/z.mp3", "music/y.mp3"]);
         edit(&mut out, &[0, 1, 3, 4]);
         assert!(
-            matches!(
-                &b.wants("alice", KITCHEN, &out, NOW)[..],
-                [Act::Start { at: 0, .. }]
-            ),
+            matches!(&b.wants("alice", KITCHEN, &out, NOW)[..], [Act::Start { at: 0, .. }]),
             "a track taken out is handed again"
         );
     }
@@ -2748,25 +2402,15 @@ mod tests {
     fn a_speaker_taken_by_somebody_else_releases_the_first() {
         let mut b = bridge();
         started(&mut b, "alice", &["music/a.mp3"], 0);
-        let acts = b.wants(
-            "bob",
-            KITCHEN,
-            &session(&["music/b.mp3"], 0, playing_at(0), kitchen(true)),
-            NOW,
-        );
+        let acts = b.wants("bob", KITCHEN, &session(&["music/b.mp3"], 0, playing_at(0), kitchen(true)), NOW);
         assert_eq!(calls(&acts), [("alice", "release")]);
         assert!(matches!(acts[1], Act::Start { .. }));
         assert_eq!(b.holder(KITCHEN), Some("bob"));
         // Alice's session still says the kitchen until her release lands.
         let alice = session(&["music/a.mp3"], 0, playing_at(0), kitchen(false));
-        assert!(
-            b.wants("alice", KITCHEN, &alice, NOW).is_empty(),
-            "already told"
-        );
+        assert!(b.wants("alice", KITCHEN, &alice, NOW).is_empty(), "already told");
         assert_eq!(b.holder(KITCHEN), Some("bob"));
-        let Some(Act::Call { why, .. }) = acts.first() else {
-            unreachable!()
-        };
+        let Some(Act::Call { why, .. }) = acts.first() else { unreachable!() };
         assert!(why.contains("bob"));
     }
 
@@ -2791,11 +2435,7 @@ mod tests {
             assert!(calls(&acts).is_empty(), "{second} s in: {acts:?}");
             assert!(b.wants("alice", KITCHEN, &anchored, now).is_empty());
         }
-        assert_eq!(
-            frozen.position_at(NOW + 20_000),
-            Some(20_000),
-            "counted on, not stuck"
-        );
+        assert_eq!(frozen.position_at(NOW + 20_000), Some(20_000), "counted on, not stuck");
         let undated = Playing {
             updated_ms: None,
             ..frozen.clone()
@@ -2848,9 +2488,7 @@ mod tests {
         };
         let set = |b: &mut Speakers| {
             b.polled(KITCHEN, Some(&house(35, false)));
-            assert!(b
-                .wants("alice", KITCHEN, &with(stood(35, false)), NOW)
-                .is_empty());
+            assert!(b.wants("alice", KITCHEN, &with(stood(35, false)), NOW).is_empty());
             assert_eq!(
                 b.wants("alice", KITCHEN, &with(stood(60, false)), NOW),
                 [Act::Volume {
@@ -2860,17 +2498,14 @@ mod tests {
             );
             b.polled(KITCHEN, Some(&house(35, false)));
             assert!(
-                b.wants("alice", KITCHEN, &with(stood(60, false)), NOW)
-                    .is_empty(),
+                b.wants("alice", KITCHEN, &with(stood(60, false)), NOW).is_empty(),
                 "the house catching up"
             );
         };
         let mut b = bridge();
         set(&mut b);
         b.polled(KITCHEN, Some(&house(60, false)));
-        assert!(b
-            .wants("alice", KITCHEN, &with(stood(60, false)), NOW)
-            .is_empty());
+        assert!(b.wants("alice", KITCHEN, &with(stood(60, false)), NOW).is_empty());
         b.polled(KITCHEN, Some(&house(22, true)));
         let acts = b.wants("alice", KITCHEN, &with(stood(60, false)), NOW);
         assert_eq!(calls(&acts), [("alice", "report_volume")]);
@@ -2902,13 +2537,7 @@ mod tests {
         let mut b = bridge();
         started(&mut b, "alice", &["music/a.mp3"], 0);
         assert!(b.left("bob", KITCHEN).is_empty(), "not bob's to pause");
-        assert!(matches!(
-            &b.left("alice", KITCHEN)[..],
-            [Act::Verb {
-                verb: "media_pause",
-                ..
-            }]
-        ));
+        assert!(matches!(&b.left("alice", KITCHEN)[..], [Act::Verb { verb: "media_pause", .. }]));
         assert!(!b.holds(KITCHEN));
     }
 }
@@ -3079,8 +2708,7 @@ pub mod ha {
         let thread = std::thread::Builder::new()
             .name("harken-house".into())
             .spawn(move || {
-                let mut bridge = Speakers::new(config.players.clone(), &config.media)
-                    .lowering(config.lower.clone());
+                let mut bridge = Speakers::new(config.players.clone(), &config.media).lowering(config.lower.clone());
                 let house = House::new(&config);
                 let mut wires = Wires {
                     hub,
@@ -3166,13 +2794,7 @@ pub mod ha {
             users.dedup();
             users.sort();
             users.dedup();
-            Some((
-                head,
-                users
-                    .into_iter()
-                    .map(|u| (u.clone(), Listening::of(store, &u)))
-                    .collect::<Vec<_>>(),
-            ))
+            Some((head, users.into_iter().map(|u| (u.clone(), Listening::of(store, &u))).collect::<Vec<_>>()))
         });
         let (head, read) = read.flatten().unwrap_or_default();
         let read = read
@@ -3234,11 +2856,10 @@ pub mod ha {
         /// channel and not yet another's before [`Wires::receive`] takes
         /// them. The rule is kept here, not left to that order.
         fn agree(&self, user: &str, head: i64) -> bool {
-            self.standing.keys().filter(|(u, _)| u == user).all(|k| {
-                self.machines
-                    .get(k)
-                    .is_some_and(|m| m.pending.is_empty() && m.log().head().0 == head)
-            })
+            self.standing
+                .keys()
+                .filter(|(u, _)| u == user)
+                .all(|k| self.machines.get(k).is_some_and(|m| m.pending.is_empty() && m.log().head().0 == head))
         }
 
         fn stands(&self, k: &(String, String)) -> bool {
@@ -3255,13 +2876,7 @@ pub mod ha {
             };
             let module = &self.hosted.module;
             let peer = self.machines.entry(k.clone()).or_insert_with(|| {
-                let mut p = Peer::new(
-                    module.schema.clone(),
-                    module.functions.clone(),
-                    Role::Replica,
-                    who.clone(),
-                )
-                .in_space(Space::Volatile);
+                let mut p = Peer::new(module.schema.clone(), module.functions.clone(), Role::Replica, who.clone()).in_space(Space::Volatile);
                 let said = Device {
                     can_play: true,
                     id: entity.into(),
@@ -3311,9 +2926,7 @@ pub mod ha {
         fn receive(&mut self) {
             let got: Vec<_> = self.frames.1.try_iter().collect();
             for (k, bytes) in got {
-                let (Some(peer), Some(c)) =
-                    (self.machines.get_mut(&k), self.standing.get(&k).copied())
-                else {
+                let (Some(peer), Some(c)) = (self.machines.get_mut(&k), self.standing.get(&k).copied()) else {
                     continue;
                 };
                 let input = Input::Frame { from: None, bytes };
@@ -3334,10 +2947,7 @@ pub mod ha {
         /// The span `k`'s speaker answers under at `now`: what woke it, while
         /// that trace lasts.
         fn cause(&self, k: &(String, String), now: i64) -> Option<ark::log::Span> {
-            self.woke
-                .get(k)
-                .copied()
-                .filter(|w| now - w.began < ark_peer::TRACE_MS)
+            self.woke.get(k).copied().filter(|w| now - w.began < ark_peer::TRACE_MS)
         }
 
         /// The span what the house is told for `entity` is said inside: the
@@ -3372,12 +2982,7 @@ pub mod ha {
             };
             let now = now_ms();
             let cause = self.cause(&k, now);
-            let input = Input::Mutate {
-                func,
-                input,
-                now,
-                cause,
-            };
+            let input = Input::Mutate { func, input, now, cause };
             let seen = input.clone();
             let Some(peer) = self.machines.get_mut(&k) else {
                 return;
@@ -3409,17 +3014,10 @@ pub mod ha {
                 };
                 let who = ark_peer::who(&login);
                 let config = ark_peer::Config::of(self.hosted.domain.clone());
-                let mut p = ark_peer::Peer::open(
-                    config,
-                    who.clone(),
-                    Box::new(ark_peer::Memory::default()),
-                    false,
-                );
+                let mut p = ark_peer::Peer::open(config, who.clone(), Box::new(ark_peer::Memory::default()), false);
                 p.sign_in(who.clone());
                 let token = login.token.clone();
-                let dial = self
-                    .hub
-                    .dialer(Arc::new(move |t: &str| (t == token).then(|| who.clone())));
+                let dial = self.hub.dialer(Arc::new(move |t: &str| (t == token).then(|| who.clone())));
                 p.set_token(Some(login.token.clone()));
                 p.connect_with("", dial);
                 self.recorders.insert(user.to_string(), p);
@@ -3444,14 +3042,7 @@ pub mod ha {
         }
     }
 
-    fn run(
-        config: &Config,
-        house: &House,
-        bridge: &mut Speakers,
-        wires: &mut Wires,
-        woken: &Receiver<()>,
-        stop: &AtomicBool,
-    ) {
+    fn run(config: &Config, house: &House, bridge: &mut Speakers, wires: &mut Wires, woken: &Receiver<()>, stop: &AtomicBool) {
         let mut polled = Instant::now() - config.tick;
         // Since when each session with nobody listening and a speaker
         // standing has been silent.
@@ -3494,21 +3085,12 @@ pub mod ha {
                 }
                 if s.sounding() {
                     silent.remove(key);
-                } else if silent
-                    .entry(key.clone())
-                    .or_insert_with(Instant::now)
-                    .elapsed()
-                    >= config.idle
-                {
+                } else if silent.entry(key.clone()).or_insert_with(Instant::now).elapsed() >= config.idle {
                     continue;
                 }
                 stood.push((key, s, making));
             }
-            let wanted = |key: &String, entity: &String| {
-                stood
-                    .iter()
-                    .any(|(k, _, es)| *k == key && es.contains(entity))
-            };
+            let wanted = |key: &String, entity: &String| stood.iter().any(|(k, _, es)| *k == key && es.contains(entity));
             // Stand where wanted…
             for (key, _, es) in &stood {
                 for entity in es {
@@ -3528,12 +3110,7 @@ pub mod ha {
             // …and nowhere else: a speaker that is not making the sound does
             // not keep a session's presence open, and one silent where nobody
             // is listening for longer than `idle` goes, pausing what it held.
-            let gone: Vec<(String, String)> = wires
-                .standing
-                .keys()
-                .filter(|(key, entity)| !wanted(key, entity))
-                .cloned()
-                .collect();
+            let gone: Vec<(String, String)> = wires.standing.keys().filter(|(key, entity)| !wanted(key, entity)).cloned().collect();
             for k in gone {
                 wires.leave(&k);
                 for act in bridge.left(&k.0, &k.1) {
@@ -3587,9 +3164,7 @@ pub mod ha {
                     if !matches!(config.trace, Trace::Off) {
                         let line = format!(
                             "harken-server: house: trace: {entity}: {}; {}; {}",
-                            reading
-                                .as_ref()
-                                .map_or("no answer".to_string(), |r| r.said.clone()),
+                            reading.as_ref().map_or("no answer".to_string(), |r| r.said.clone()),
                             bridge.describe(&entity, poll, now),
                             done(&heard)
                         );
@@ -3609,10 +3184,7 @@ pub mod ha {
             // Until a frame, the next poll, or a stop — or at once, while a
             // queue is still being pushed.
             let wait = match pushing.is_empty() {
-                true => config
-                    .tick
-                    .saturating_sub(polled.elapsed())
-                    .max(Duration::from_millis(10)),
+                true => config.tick.saturating_sub(polled.elapsed()).max(Duration::from_millis(10)),
                 false => Duration::ZERO,
             };
             let _ = woken.recv_timeout(wait);
@@ -3629,9 +3201,7 @@ pub mod ha {
         let each: Vec<String> = acts
             .iter()
             .map(|a| match a {
-                Act::Call {
-                    transition, input, ..
-                } => match input::ms(transition, input) {
+                Act::Call { transition, input, .. } => match input::ms(transition, input) {
                     Some(ms) => format!("{transition} {ms} ms"),
                     None => transition.to_string(),
                 },
@@ -3659,12 +3229,7 @@ pub mod ha {
         serde_json::json!({ "seek_position": position_ms as f64 / 1000.0 })
     }
 
-    fn perform(
-        house: &House,
-        wires: &mut Wires,
-        pushing: &mut HashMap<String, VecDeque<String>>,
-        act: Act,
-    ) {
+    fn perform(house: &House, wires: &mut Wires, pushing: &mut HashMap<String, VecDeque<String>>, act: Act) {
         // What the house is told is said in the trace it answers.
         let entity = match &act {
             Act::Start { entity, .. }
@@ -3732,26 +3297,17 @@ pub mod ha {
                     false => urls.iter().collect(),
                 };
                 for url in ordered {
-                    house.call(
-                        &entity,
-                        "play_media",
-                        Some(media(url, if next { "next" } else { "add" })),
-                    );
+                    house.call(&entity, "play_media", Some(media(url, if next { "next" } else { "add" })));
                 }
             }
-            Act::Record {
-                key, name, input, ..
-            } => wires.record(&key, name, input),
+            Act::Record { key, name, input, .. } => wires.record(&key, name, input),
             Act::Verb { entity, verb, why } => {
                 if verb == "media_pause" {
                     println!("harken-server: house: {entity}: {why}; paused");
                 }
                 house.call(&entity, verb, None);
             }
-            Act::Seek {
-                entity,
-                position_ms,
-            } => {
+            Act::Seek { entity, position_ms } => {
                 house.call(&entity, "media_seek", Some(seek(position_ms)));
             }
             Act::Volume { entity, level } => {
@@ -3764,22 +3320,11 @@ pub mod ha {
                 );
             }
             Act::Mute { entity, muted } => {
-                house.call(
-                    &entity,
-                    "volume_mute",
-                    Some(serde_json::json!({ "is_volume_muted": muted })),
-                );
+                house.call(&entity, "volume_mute", Some(serde_json::json!({ "is_volume_muted": muted })));
             }
             Act::Join { leader, members } => {
-                println!(
-                    "harken-server: house: {leader}: joined by {}",
-                    members.join(", ")
-                );
-                house.call(
-                    &leader,
-                    "join",
-                    Some(serde_json::json!({ "group_members": members })),
-                );
+                println!("harken-server: house: {leader}: joined by {}", members.join(", "));
+                house.call(&leader, "join", Some(serde_json::json!({ "group_members": members })));
             }
             Act::Unjoin { entity } => {
                 println!("harken-server: house: {entity}: unjoined");
@@ -3831,8 +3376,7 @@ pub mod ha {
                 if !playing {
                     house.call(&entity, "media_pause", None);
                 }
-                let rest: VecDeque<String> =
-                    urls.iter().skip(at + 1).take(WINDOW).cloned().collect();
+                let rest: VecDeque<String> = urls.iter().skip(at + 1).take(WINDOW).cloned().collect();
                 if !rest.is_empty() {
                     pushing.insert(entity.clone(), rest);
                 }
@@ -3895,16 +3439,10 @@ pub mod ha {
         /// that cannot answer it (an older Home Assistant) puts every
         /// grouping player in [`HOUSE_FAMILY`].
         fn family(&self, entity: &str) -> String {
-            if let Some(f) = self
-                .families
-                .lock()
-                .ok()
-                .and_then(|m| m.get(entity).cloned())
-            {
+            if let Some(f) = self.families.lock().ok().and_then(|m| m.get(entity).cloned()) {
                 return f;
             }
-            let template =
-                format!("{{{{ config_entry_attr(config_entry_id('{entity}'), 'domain') }}}}");
+            let template = format!("{{{{ config_entry_attr(config_entry_id('{entity}'), 'domain') }}}}");
             let answer = self
                 .agent
                 .post(&format!("{}/api/template", self.base))
@@ -3927,18 +3465,13 @@ pub mod ha {
         /// by the next tick asking again.
         fn call(&self, entity: &str, service: &str, extra: Option<serde_json::Value>) -> bool {
             let mut body = serde_json::json!({ "entity_id": entity });
-            if let (Some(serde_json::Value::Object(extra)), Some(map)) =
-                (extra, body.as_object_mut())
-            {
+            if let (Some(serde_json::Value::Object(extra)), Some(map)) = (extra, body.as_object_mut()) {
                 map.extend(extra);
             }
             let began = now_ms();
             let sent = self
                 .agent
-                .post(&format!(
-                    "{}/api/services/media_player/{service}",
-                    self.base
-                ))
+                .post(&format!("{}/api/services/media_player/{service}", self.base))
                 .set("Authorization", &self.bearer)
                 .send_json(body);
             let ms = now_ms() - began;
@@ -3983,10 +3516,7 @@ pub mod ha {
                 return None;
             }
             let attrs = body.get("attributes")?;
-            let features = attrs
-                .get("supported_features")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(0);
+            let features = attrs.get("supported_features").and_then(|v| v.as_u64()).unwrap_or(0);
             let speaker = Speaker {
                 // As 0 to 100, rounded: the one float read from the house,
                 // and never in anything a replica applies.
@@ -3994,20 +3524,13 @@ pub mod ha {
                     .get("volume_level")
                     .and_then(|v| v.as_f64())
                     .map(|v| (v * 100.0).round().clamp(0.0, 100.0) as i64),
-                muted: attrs
-                    .get("is_volume_muted")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false),
+                muted: attrs.get("is_volume_muted").and_then(|v| v.as_bool()).unwrap_or(false),
                 can_volume: features & VOLUME_SET != 0,
                 family: (features & GROUPING != 0).then(|| self.family(entity)),
                 members: attrs
                     .get("group_members")
                     .and_then(|v| v.as_array())
-                    .map(|xs| {
-                        xs.iter()
-                            .filter_map(|x| x.as_str().map(str::to_string))
-                            .collect()
-                    })
+                    .map(|xs| xs.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
                     .unwrap_or_default(),
             };
             let stamped = attrs
@@ -4016,34 +3539,18 @@ pub mod ha {
                 .and_then(super::when::rfc3339_ms);
             let playing = Playing {
                 state,
-                url: attrs
-                    .get("media_content_id")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
+                url: attrs.get("media_content_id").and_then(|v| v.as_str()).unwrap_or_default().to_string(),
                 // As the house last measured it — at a change of state, and
                 // not since: a playing Sonos says the position its track
                 // started at for the whole of the track. [`Playing::position_at`]
                 // counts it on from `media_position_updated_at`.
-                position_ms: (attrs
-                    .get("media_position")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0)
-                    * 1000.0) as i64,
+                position_ms: (attrs.get("media_position").and_then(|v| v.as_f64()).unwrap_or(0.0) * 1000.0) as i64,
                 updated_ms: stamped.map(|at| skew.ours(at).map_or(at, |(ms, _)| ms)),
-                duration_ms: attrs
-                    .get("media_duration")
-                    .and_then(|v| v.as_f64())
-                    .map(|d| (d * 1000.0) as i64),
-                queue_position: attrs
-                    .get("queue_position")
-                    .and_then(|v| v.as_u64())
-                    .and_then(|n| usize::try_from(n).ok()),
+                duration_ms: attrs.get("media_duration").and_then(|v| v.as_f64()).map(|d| (d * 1000.0) as i64),
+                queue_position: attrs.get("queue_position").and_then(|v| v.as_u64()).and_then(|n| usize::try_from(n).ok()),
                 // With no `Date` at all the two clocks are taken to agree,
                 // which on one LAN with NTP they do to well inside the bound.
-                slack_ms: stamped
-                    .and_then(|at| skew.ours(at))
-                    .map_or(0, |(_, slack)| slack),
+                slack_ms: stamped.and_then(|at| skew.ours(at)).map_or(0, |(_, slack)| slack),
             };
             let said = format!(
                 "state {:?}, media_content_id {:?}, media_position {}, media_position_updated_at {}, Date {}",
@@ -4053,11 +3560,7 @@ pub mod ha {
                 attrs.get("media_position_updated_at").map_or("none".to_string(), |v| v.to_string()),
                 date.as_deref().unwrap_or("none"),
             );
-            Some(Reading {
-                playing,
-                speaker,
-                said,
-            })
+            Some(Reading { playing, speaker, said })
         }
     }
 
@@ -4124,21 +3627,14 @@ pub mod ha {
         assert_eq!(sessions(&w.hub, &w.entities).0, read);
         w.call("ann", KITCHEN, "scrub", scrub(2));
         w.hub.with(|_| ());
-        let (study, rest): (Vec<Framed>, Vec<Framed>) = w
-            .frames
-            .1
-            .try_iter()
-            .partition(|((u, e), _)| u == "max" && e == STUDY);
+        let (study, rest): (Vec<Framed>, Vec<Framed>) = w.frames.1.try_iter().partition(|((u, e), _)| u == "max" && e == STUDY);
         assert!(!study.is_empty(), "the study is sent ann's change");
         assert!(rest.iter().any(|((u, e), _)| u == "max" && e == KITCHEN));
         for f in rest {
             w.frames.0.send(f).unwrap();
         }
         w.receive();
-        assert!(
-            !w.agree("max", read),
-            "the kitchen has heard past what was read"
-        );
+        assert!(!w.agree("max", read), "the kitchen has heard past what was read");
         let now = sessions(&w.hub, &w.entities).0;
         assert!(now > read);
         assert!(!w.agree("max", now), "the study has not heard it yet");

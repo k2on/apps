@@ -18,10 +18,7 @@ use harken_server::hosted::Hosted;
 use harken_server::{start, Config, Server};
 
 pub fn runtime() -> tokio::runtime::Runtime {
-    tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-        .unwrap()
+    tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap()
 }
 
 /// harken's module, assembled once.
@@ -37,11 +34,7 @@ pub const QUICK: (u64, u64) = (20, 200);
 pub const RELAY_MS: i64 = 250;
 
 /// A dev-auth server on an ephemeral port, told whatever `more` adds.
-pub fn serve(
-    rt: &tokio::runtime::Runtime,
-    data: &std::path::Path,
-    more: impl FnOnce(&mut Config),
-) -> Server {
+pub fn serve(rt: &tokio::runtime::Runtime, data: &std::path::Path, more: impl FnOnce(&mut Config)) -> Server {
     let mut config = Config::dev("127.0.0.1:0", data);
     more(&mut config);
     rt.block_on(start(config)).expect("the server starts")
@@ -163,17 +156,9 @@ impl Peer {
     pub fn pump(&mut self) -> ark_peer::Pumped {
         let p = self.client.pump();
         self.heard = (self.heard && !p.opened) || p.frames[1] > 0;
-        let durable = self
-            .client
-            .take_rejections()
-            .into_iter()
-            .map(|(_, why)| (Space::Durable, why));
+        let durable = self.client.take_rejections().into_iter().map(|(_, why)| (Space::Durable, why));
         self.refused.extend(durable.collect::<Vec<_>>());
-        let live = self
-            .client
-            .take_live_refusals()
-            .into_iter()
-            .map(|why| (Space::Volatile, why));
+        let live = self.client.take_live_refusals().into_iter().map(|why| (Space::Volatile, why));
         self.refused.extend(live);
         p
     }
@@ -232,12 +217,7 @@ impl Peer {
 
     /// A table's rows, as the client holds them.
     pub fn rows<T: Encode>(&self, table: &str) -> Vec<T> {
-        self.client
-            .log
-            .store
-            .rows(table)
-            .map(|r| T::from_bytes(r).unwrap())
-            .collect()
+        self.client.log.store.rows(table).map(|r| T::from_bytes(r).unwrap()).collect()
     }
 
     /// The account's listening session as this client holds it, with the
@@ -253,13 +233,7 @@ impl Peer {
     /// Whether the live machine is linked, has heard the hub since, and
     /// has nothing of its own outstanding.
     pub fn live_settled(&self) -> bool {
-        self.linked()
-            && self.heard
-            && self
-                .client
-                .live
-                .as_ref()
-                .is_some_and(|l| l.pending.is_empty())
+        self.linked() && self.heard && self.client.live.as_ref().is_some_and(|l| l.pending.is_empty())
     }
 }
 
@@ -268,13 +242,7 @@ pub fn hub_rows<T: Encode + Send + 'static>(server: &Server, table: &'static str
     server
         .running
         .hub
-        .with(move |h| {
-            h.log
-                .store
-                .rows(table)
-                .map(|r| T::from_bytes(r).unwrap())
-                .collect()
-        })
+        .with(move |h| h.log.store.rows(table).map(|r| T::from_bytes(r).unwrap()).collect())
         .unwrap()
 }
 
@@ -284,11 +252,7 @@ pub fn head(server: &Server) -> i64 {
 }
 
 /// Pump every peer until `done` says so, or `secs` pass.
-pub fn pump_until(
-    peers: &mut [&mut Peer],
-    secs: u64,
-    mut done: impl FnMut(&mut [&mut Peer]) -> bool,
-) {
+pub fn pump_until(peers: &mut [&mut Peer], secs: u64, mut done: impl FnMut(&mut [&mut Peer]) -> bool) {
     let held = ark_peer::link::until(Duration::from_secs(secs), Duration::from_millis(5), || {
         for p in peers.iter_mut() {
             p.pump();

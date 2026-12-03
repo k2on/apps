@@ -152,9 +152,7 @@ impl Config {
             catalogue: env("HARKEN_CATALOGUE"),
             transcriber: env("HARKEN_TRANSCRIBER").map(PathBuf::from),
             chapters: env("HARKEN_CHAPTERS").unwrap_or_else(|| DEFAULT_CHAPTERS.into()),
-            ffmpeg: env("HARKEN_FFMPEG")
-                .unwrap_or_else(|| "ffmpeg".into())
-                .into(),
+            ffmpeg: env("HARKEN_FFMPEG").unwrap_or_else(|| "ffmpeg".into()).into(),
             house: house(&env)?,
         })
     }
@@ -173,11 +171,7 @@ pub fn roles_of(text: &str) -> Result<std::collections::BTreeMap<String, Vec<Str
 /// the thing it was configured for. The token is a *file* for the reason the
 /// client secret is one.
 fn house(env: &impl Fn(&str) -> Option<String>) -> Result<Option<ha::Config>> {
-    match (
-        env("HARKEN_HA_URL"),
-        env("HARKEN_HA_TOKEN_FILE"),
-        env("HARKEN_HA_PLAYERS"),
-    ) {
+    match (env("HARKEN_HA_URL"), env("HARKEN_HA_TOKEN_FILE"), env("HARKEN_HA_PLAYERS")) {
         (Some(url), Some(file), Some(players)) => {
             let token = std::fs::read_to_string(&file)
                 .with_context(|| format!("cannot read HARKEN_HA_TOKEN_FILE {file}"))?
@@ -195,9 +189,7 @@ fn house(env: &impl Fn(&str) -> Option<String>) -> Result<Option<ha::Config>> {
             // speaker only knows one on the LAN.
             let media = env("HARKEN_HA_MEDIA")
                 .or_else(|| env("HARKEN_PUBLIC_URL"))
-                .ok_or_else(|| {
-                    anyhow!("HARKEN_HA_MEDIA: speakers need an address they can fetch bytes from")
-                })?;
+                .ok_or_else(|| anyhow!("HARKEN_HA_MEDIA: speakers need an address they can fetch bytes from"))?;
             Ok(Some(ha::Config {
                 url,
                 token,
@@ -213,9 +205,7 @@ fn house(env: &impl Fn(&str) -> Option<String>) -> Result<Option<ha::Config>> {
             }))
         }
         (None, None, None) => Ok(None),
-        _ => bail!(
-            "HARKEN_HA_URL, HARKEN_HA_TOKEN_FILE and HARKEN_HA_PLAYERS go together; set all three"
-        ),
+        _ => bail!("HARKEN_HA_URL, HARKEN_HA_TOKEN_FILE and HARKEN_HA_PLAYERS go together; set all three"),
     }
 }
 
@@ -237,11 +227,7 @@ pub fn players_of(list: &str) -> Vec<(String, String)> {
 /// writing the name out — but a picker full of entity ids is a picker for
 /// somebody who already knows what is in their house.
 pub fn pretty(entity: &str) -> String {
-    let tail = entity
-        .rsplit('.')
-        .next()
-        .unwrap_or(entity)
-        .replace('_', " ");
+    let tail = entity.rsplit('.').next().unwrap_or(entity).replace('_', " ");
     let mut chars = tail.chars();
     match chars.next() {
         Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
@@ -269,16 +255,12 @@ pub fn hub_config(hosted: &Hosted, keep: usize) -> HubConfig {
 /// what waits for the server (the screenshots' app-server.sh) waits for
 /// that and nothing else. Answered in front of `ark-peer`'s own
 /// `/healthz`, which says `ok` alone.
-pub async fn health(
-    hub: &ark_peer::Handle,
-    hosted: &Hosted,
-    scanning: &Scanning,
-) -> Option<String> {
+pub async fn health(hub: &ark_peer::Handle, hosted: &Hosted, scanning: &Scanning) -> Option<String> {
     let hub = hub.clone();
-    let looked = scanning.lock().ok().map(|s| {
-        s.as_ref()
-            .is_none_or(|l| l.load(std::sync::atomic::Ordering::Acquire))
-    });
+    let looked = scanning
+        .lock()
+        .ok()
+        .map(|s| s.as_ref().is_none_or(|l| l.load(std::sync::atomic::Ordering::Acquire)));
     let busy = match looked {
         Some(false) => "busy scanning\n",
         _ => "",
@@ -291,11 +273,7 @@ pub async fn health(
                 *rooms.entry(who.actor.clone()).or_default() += 1;
             }
             let mut text = format!("ok\nconnections {}\n", rooms.values().sum::<usize>());
-            text.push_str(&format!(
-                "head {}\nhorizon {}\n",
-                h.log.log().head().0,
-                h.log.log().base_seq()
-            ));
+            text.push_str(&format!("head {}\nhorizon {}\n", h.log.log().head().0, h.log.log().base_seq()));
             text.push_str(&modules);
             for (room, n) in rooms {
                 text.push_str(&format!("room {room} peers {n}\n"));
@@ -313,11 +291,7 @@ pub async fn health(
 pub type Scanning = Arc<std::sync::Mutex<Option<Arc<std::sync::atomic::AtomicBool>>>>;
 
 async fn healthz(
-    axum::extract::State((hub, hosted, scanning)): axum::extract::State<(
-        ark_peer::Handle,
-        Hosted,
-        Scanning,
-    )>,
+    axum::extract::State((hub, hosted, scanning)): axum::extract::State<(ark_peer::Handle, Hosted, Scanning)>,
     req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
@@ -327,11 +301,7 @@ async fn healthz(
     }
     match health(&hub, &hosted, &scanning).await {
         Some(text) => text.into_response(),
-        None => (
-            axum::http::StatusCode::SERVICE_UNAVAILABLE,
-            "the hub is gone\n",
-        )
-            .into_response(),
+        None => (axum::http::StatusCode::SERVICE_UNAVAILABLE, "the hub is gone\n").into_response(),
     }
 }
 
@@ -351,12 +321,7 @@ impl Server {
 
     /// Stop the scanner and the bridge, then the listener.
     pub async fn stop(self) {
-        let Server {
-            running,
-            scanner,
-            house,
-            ..
-        } = self;
+        let Server { running, scanner, house, .. } = self;
         // Both join threads that talk to the hub; neither may block a worker.
         let _ = tokio::task::spawn_blocking(move || {
             drop(scanner);
@@ -371,8 +336,7 @@ impl Server {
 /// bridge beside it.
 pub async fn start(config: Config) -> Result<Server> {
     let hosted = Hosted::harken();
-    std::fs::create_dir_all(&config.data)
-        .with_context(|| format!("creating {}", config.data.display()))?;
+    std::fs::create_dir_all(&config.data).with_context(|| format!("creating {}", config.data.display()))?;
     eprintln!("harken-server: data in {}", config.data.display());
 
     let public_url = config.public_url();
@@ -385,10 +349,7 @@ pub async fn start(config: Config) -> Result<Server> {
         .roles
         .iter()
         .map(|(r, a)| (r.clone(), a.clone()))
-        .chain([(
-            crate::domain::LIBRARY.to_string(),
-            vec![library::ACCOUNT.to_string()],
-        )]);
+        .chain([(crate::domain::LIBRARY.to_string(), vec![library::ACCOUNT.to_string()])]);
     // A sign-in is a row of the log, its token signed with a key kept in
     // the data directory (`ark_auth::server`).
     let mode = config.sign_in.mode().await?;
@@ -442,37 +403,21 @@ pub async fn start(config: Config) -> Result<Server> {
             art.display(),
             covers::ART
         );
-        let speaker = Arc::new(speaker::Lower::new(
-            dir,
-            &config.data,
-            config.ffmpeg.clone(),
-        ));
-        server.routes = covers::routes(
-            dir,
-            &art,
-            &catalogue::dir(&config.data),
-            &feeds::dir(&config.data),
-        )
-        .merge(speaker::routes(speaker.clone()));
+        let speaker = Arc::new(speaker::Lower::new(dir, &config.data, config.ffmpeg.clone()));
+        server.routes = covers::routes(dir, &art, &catalogue::dir(&config.data), &feeds::dir(&config.data)).merge(speaker::routes(speaker.clone()));
         lower = Some(speaker);
     }
     // Everything the routes above do not match falls through to the page,
     // with the build as its validator: a store path cannot be one, since nix
     // dates every file in it 1970.
     if let Some(dir) = &config.web {
-        server = server.site(ark_peer::web::Site::files(
-            dir.clone(),
-            config.web_module.clone(),
-        ));
+        server = server.site(ark_peer::web::Site::files(dir.clone(), config.web_module.clone()));
     }
     let (hub, router) = server.build()?;
     // Busy from the start while there is media to scan: the scanner's own
     // flag in its place once it runs.
     let scanning: Scanning = Arc::new(std::sync::Mutex::new(
-        config
-            .media
-            .as_ref()
-            .map(|_| Arc::new(std::sync::atomic::AtomicBool::new(false))),
+        config.media.as_ref().map(|_| Arc::new(std::sync::atomic::AtomicBool::new(false))),
     ));
     let router = router.layer(axum::middleware::from_fn_with_state(
         (hub.clone(), hosted.clone(), scanning.clone()),
@@ -511,9 +456,7 @@ pub async fn start(config: Config) -> Result<Server> {
                 roles: vec![crate::domain::LIBRARY.into()],
                 ..Account::default()
             };
-            let login = auth
-                .own(&account, SCANNER)
-                .map_err(|e| anyhow!("signing the scanner in: {e}"))?;
+            let login = auth.own(&account, SCANNER).map_err(|e| anyhow!("signing the scanner in: {e}"))?;
             Some(Scanner::start(
                 dir.clone(),
                 hosted.clone(),
@@ -531,9 +474,7 @@ pub async fn start(config: Config) -> Result<Server> {
         *slot = Some(s.looked());
     }
 
-    eprintln!(
-        "harken-server: one listening session per account, a volatile space on the sync socket"
-    );
+    eprintln!("harken-server: one listening session per account, a volatile space on the sync socket");
     match &config.media {
         Some(dir) => eprintln!(
             "harken-server: media from {} (music in music/, podcasts/ and sermons/ beside it; feeds followed from the clients)",
@@ -544,10 +485,7 @@ pub async fn start(config: Config) -> Result<Server> {
         None => eprintln!("harken-server: no media: set HARKEN_MEDIA to a directory"),
     }
     match &config.web {
-        Some(dir) => eprintln!(
-            "harken-server: browser client on {public_url}/ from {}",
-            dir.display()
-        ),
+        Some(dir) => eprintln!("harken-server: browser client on {public_url}/ from {}", dir.display()),
         None => eprintln!("harken-server: no browser client: set HARKEN_WEB to a built one"),
     }
 
@@ -566,10 +504,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     fn vars(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
-        let m: BTreeMap<String, String> = pairs
-            .iter()
-            .map(|(k, v)| (k.to_string(), v.to_string()))
-            .collect();
+        let m: BTreeMap<String, String> = pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
         move |k| m.get(k).cloned()
     }
 
@@ -581,29 +516,16 @@ mod tests {
         assert_eq!(c.sign_in, SignIn::Dev);
         assert_eq!(c.public_url(), "http://x:1");
         // Half a provider is a mistake, even beside dev auth.
-        let e = Config::from_vars(
-            "x:1",
-            vars(&[
-                ("HARKEN_DEV_AUTH", "1"),
-                ("HARKEN_OIDC_ISSUER", "https://auth"),
-            ]),
-        )
-        .unwrap_err();
+        let e = Config::from_vars("x:1", vars(&[("HARKEN_DEV_AUTH", "1"), ("HARKEN_OIDC_ISSUER", "https://auth")])).unwrap_err();
         assert!(e.to_string().contains("go together"), "{e}");
         let c = Config::from_vars(
             "x:1",
             vars(&[
                 ("HARKEN_OIDC_ISSUER", "https://auth"),
                 ("HARKEN_OIDC_CLIENT_ID", "harken"),
-                (
-                    "HARKEN_OIDC_CLIENT_SECRET_FILE",
-                    "/run/credentials/harken/oidc-secret",
-                ),
+                ("HARKEN_OIDC_CLIENT_SECRET_FILE", "/run/credentials/harken/oidc-secret"),
                 ("HARKEN_REDIRECTS", " https://a/ ,, https://b/"),
-                (
-                    "HARKEN_PICTURE_HOSTS",
-                    "photos.example, photos.example:8443",
-                ),
+                ("HARKEN_PICTURE_HOSTS", "photos.example, photos.example:8443"),
                 ("HARKEN_PUBLIC_URL", "https://harken.example.com"),
             ]),
         )
@@ -632,15 +554,7 @@ mod tests {
     #[test]
     fn the_keepalive_is_the_hubs_unless_told() {
         let dev = ("HARKEN_DEV_AUTH", "1");
-        let c = Config::from_vars(
-            "x:1",
-            vars(&[
-                dev,
-                ("HARKEN_KEEPALIVE_MS", "250"),
-                ("HARKEN_KEEPALIVE_MISSED", "3"),
-            ]),
-        )
-        .unwrap();
+        let c = Config::from_vars("x:1", vars(&[dev, ("HARKEN_KEEPALIVE_MS", "250"), ("HARKEN_KEEPALIVE_MISSED", "3")])).unwrap();
         assert_eq!(
             c.keepalive,
             Keepalive {
@@ -654,10 +568,7 @@ mod tests {
             ("HARKEN_KEEPALIVE_MISSED", "-1"),
             ("HARKEN_KEEPALIVE_MISSED", "2"),
         ] {
-            assert!(
-                Config::from_vars("x:1", vars(&[dev, bad])).is_err(),
-                "{bad:?}"
-            );
+            assert!(Config::from_vars("x:1", vars(&[dev, bad])).is_err(), "{bad:?}");
         }
     }
 
@@ -669,25 +580,15 @@ mod tests {
     #[test]
     fn roles_are_read_role_by_role() {
         let dev = ("HARKEN_DEV_AUTH", "1");
-        let c = Config::from_vars(
-            "x:1",
-            vars(&[dev, ("HARKEN_ROLES", "library=alice, bob;admin=alice")]),
-        )
-        .unwrap();
+        let c = Config::from_vars("x:1", vars(&[dev, ("HARKEN_ROLES", "library=alice, bob;admin=alice")])).unwrap();
         let want: std::collections::BTreeMap<String, Vec<String>> = [
             ("admin".to_string(), vec!["alice".to_string()]),
-            (
-                "library".to_string(),
-                vec!["alice".to_string(), "bob".to_string()],
-            ),
+            ("library".to_string(), vec!["alice".to_string(), "bob".to_string()]),
         ]
         .into_iter()
         .collect();
         assert_eq!(c.roles, want);
-        assert!(Config::from_vars("x:1", vars(&[dev]))
-            .unwrap()
-            .roles
-            .is_empty());
+        assert!(Config::from_vars("x:1", vars(&[dev])).unwrap().roles.is_empty());
         assert!(Config::from_vars("x:1", vars(&[dev, ("HARKEN_ROLES", "library")])).is_err());
         assert!(Config::from_vars("x:1", vars(&[dev, ("HARKEN_ROLES", "=alice")])).is_err());
     }
@@ -699,38 +600,15 @@ mod tests {
     fn retention_is_the_engines_unless_told() {
         let dev = ("HARKEN_DEV_AUTH", "1");
         let c = Config::from_vars("x:1", vars(&[dev])).unwrap();
-        assert_eq!(
-            c.retain,
-            Retention {
-                entries: 10_000,
-                days: 30
-            }
-        );
-        let c = Config::from_vars(
-            "x:1",
-            vars(&[
-                dev,
-                ("HARKEN_RETAIN_DAYS", "0"),
-                ("HARKEN_RETAIN_ENTRIES", " 50 "),
-            ]),
-        )
-        .unwrap();
-        assert_eq!(
-            c.retain,
-            Retention {
-                entries: 50,
-                days: 0
-            }
-        );
+        assert_eq!(c.retain, Retention { entries: 10_000, days: 30 });
+        let c = Config::from_vars("x:1", vars(&[dev, ("HARKEN_RETAIN_DAYS", "0"), ("HARKEN_RETAIN_ENTRIES", " 50 ")])).unwrap();
+        assert_eq!(c.retain, Retention { entries: 50, days: 0 });
         for bad in [
             ("HARKEN_RETAIN_DAYS", "-1"),
             ("HARKEN_RETAIN_DAYS", "30d"),
             ("HARKEN_RETAIN_ENTRIES", "1e4"),
         ] {
-            assert!(
-                Config::from_vars("x:1", vars(&[dev, bad])).is_err(),
-                "{bad:?}"
-            );
+            assert!(Config::from_vars("x:1", vars(&[dev, bad])).is_err(), "{bad:?}");
         }
     }
 
@@ -747,61 +625,35 @@ mod tests {
             dev,
             ("HARKEN_HA_URL", "http://ha:8123"),
             ("HARKEN_HA_TOKEN_FILE", token),
-            (
-                "HARKEN_HA_PLAYERS",
-                "media_player.the_kitchen, media_player.study=Study",
-            ),
+            ("HARKEN_HA_PLAYERS", "media_player.the_kitchen, media_player.study=Study"),
         ];
         let e = Config::from_vars("x:1", vars(&three)).unwrap_err();
-        assert!(
-            e.to_string().contains("HARKEN_HA_MEDIA"),
-            "a speaker needs somewhere to fetch from: {e}"
-        );
+        assert!(e.to_string().contains("HARKEN_HA_MEDIA"), "a speaker needs somewhere to fetch from: {e}");
         let mut with_media = three.to_vec();
         with_media.push(("HARKEN_HA_MEDIA", "http://10.0.0.2:8787"));
-        let house = Config::from_vars("x:1", vars(&with_media))
-            .unwrap()
-            .house
-            .unwrap();
+        let house = Config::from_vars("x:1", vars(&with_media)).unwrap().house.unwrap();
         assert_eq!(house.token, "sekrit");
         assert_eq!(house.media, "http://10.0.0.2:8787");
         assert_eq!(
             house.players,
             [
-                (
-                    "media_player.the_kitchen".to_string(),
-                    "The kitchen".to_string()
-                ),
+                ("media_player.the_kitchen".to_string(), "The kitchen".to_string()),
                 ("media_player.study".to_string(), "Study".to_string())
             ]
         );
-        assert!(
-            !house.to_string().contains("sekrit"),
-            "the token is never printed"
-        );
-        assert!(
-            matches!(house.trace, ha::Trace::Off),
-            "the bridge's trace is off unless asked for"
-        );
+        assert!(!house.to_string().contains("sekrit"), "the token is never printed");
+        assert!(matches!(house.trace, ha::Trace::Off), "the bridge's trace is off unless asked for");
         let mut traced = with_media.clone();
         traced.push(("HARKEN_BRIDGE_TRACE", "1"));
         assert!(matches!(
-            Config::from_vars("x:1", vars(&traced))
-                .unwrap()
-                .house
-                .unwrap()
-                .trace,
+            Config::from_vars("x:1", vars(&traced)).unwrap().house.unwrap().trace,
             ha::Trace::Out
         ));
         // The public URL stands in for a speaker's when nothing else is said.
         let mut public = three.to_vec();
         public.push(("HARKEN_PUBLIC_URL", "http://10.0.0.2:8787"));
         assert_eq!(
-            Config::from_vars("x:1", vars(&public))
-                .unwrap()
-                .house
-                .unwrap()
-                .media,
+            Config::from_vars("x:1", vars(&public)).unwrap().house.unwrap().media,
             "http://10.0.0.2:8787"
         );
         let mut missing = with_media.clone();

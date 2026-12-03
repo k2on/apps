@@ -55,12 +55,7 @@ pub struct Lower {
 
 impl std::fmt::Debug for Lower {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "Lower({} into {})",
-            self.media.display(),
-            self.out.display()
-        )
+        write!(f, "Lower({} into {})", self.media.display(), self.out.display())
     }
 }
 
@@ -84,9 +79,7 @@ impl Lower {
             return file.to_string();
         }
         let (me, f) = (self.clone(), file.to_string());
-        let _ = std::thread::Builder::new()
-            .name("harken-speaker".into())
-            .spawn(move || me.make(&f));
+        let _ = std::thread::Builder::new().name("harken-speaker".into()).spawn(move || me.make(&f));
         format!("{DIR}/{file}.flac")
     }
 
@@ -137,12 +130,7 @@ impl Lower {
             // a video stream by the flac muxer's defaults.
             .args(["-map", "0:a:0", "-map_metadata", "0", "-c:a", "flac"])
             .args(["-ar", &MAX_RATE.to_string()])
-            .args([
-                "-sample_fmt",
-                "s32",
-                "-bits_per_raw_sample",
-                &MAX_BITS.to_string(),
-            ])
+            .args(["-sample_fmt", "s32", "-bits_per_raw_sample", &MAX_BITS.to_string()])
             .args(["-f", "flac"])
             .arg(&part)
             .stdin(Stdio::null())
@@ -202,11 +190,7 @@ pub fn routes(lower: Arc<Lower>) -> Router {
 
 async fn ensure(State(lower): State<Arc<Lower>>, req: Request, next: Next) -> Response {
     let path = crate::assistant::address(req.uri().path());
-    let Some(file) = path
-        .trim_start_matches('/')
-        .strip_suffix(".flac")
-        .map(str::to_string)
-    else {
+    let Some(file) = path.trim_start_matches('/').strip_suffix(".flac").map(str::to_string) else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let made = tokio::task::spawn_blocking(move || lower.make(&file)).await;
@@ -228,23 +212,14 @@ mod tests {
     fn a_file_is_found_under_the_prefix_it_is_served_at() {
         let l = lower();
         assert_eq!(l.source("music/a.flac"), Some("/m/music/a.flac".into()));
-        assert_eq!(
-            l.source(".catalogue/x.flac"),
-            Some("/d/catalogue/x.flac".into())
-        );
+        assert_eq!(l.source(".catalogue/x.flac"), Some("/d/catalogue/x.flac".into()));
         assert_eq!(l.source(".feeds/f/e.mp3"), Some("/d/feeds/f/e.mp3".into()));
     }
 
     #[test]
     fn nothing_outside_is_reached() {
         let l = lower();
-        for bad in [
-            "../etc/passwd",
-            "/etc/passwd",
-            "music/../../x",
-            "",
-            "http://h/a.flac",
-        ] {
+        for bad in ["../etc/passwd", "/etc/passwd", "music/../../x", "", "http://h/a.flac"] {
             assert_eq!(l.source(bad), None, "{bad}");
         }
     }

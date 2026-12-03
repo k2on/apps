@@ -29,10 +29,7 @@ use sha2::{Digest, Sha256};
 
 /// `(title, file)` for every song the server's log holds.
 fn songs(server: &Server) -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = hub_rows::<Media>(server, "media")
-        .into_iter()
-        .map(|m| (m.title, m.file))
-        .collect();
+    let mut out: Vec<(String, String)> = hub_rows::<Media>(server, "media").into_iter().map(|m| (m.title, m.file)).collect();
     out.sort_by(|a, b| a.1.cmp(&b.1));
     out
 }
@@ -80,33 +77,20 @@ fn a_directory_of_audio_becomes_songs_and_a_rescan_adds_none() {
     let found = settle(&server, 2);
     assert_eq!(
         files(&found),
-        [
-            "music/Bach/air.wav",
-            "music/Beethoven/Bagatelles/fur-elise.wav"
-        ],
+        ["music/Bach/air.wav", "music/Beethoven/Bagatelles/fur-elise.wav"],
         "every audio file under `music/`, by its path relative to the *media* root — the \
          same string `/media/` serves back — and nothing else"
     );
-    assert_eq!(
-        found[0].0, "air",
-        "an untagged file is its name, and nothing more"
-    );
+    assert_eq!(found[0].0, "air", "an untagged file is its name, and nothing more");
     let rows = hub_rows::<Media>(&server, "media");
-    let air = rows
-        .iter()
-        .find(|r| r.file == "music/Bach/air.wav")
-        .unwrap();
+    let air = rows.iter().find(|r| r.file == "music/Bach/air.wav").unwrap();
     assert_eq!(air.duration_ms, 2_000, "the duration is the file's, read");
     assert_eq!(air.creator, "", "no artist guessed from the folder");
     assert_eq!(air.user_id, "library", "authored as the library, signed in");
 
     // A file appearing after the scan, without anyone asking for a rescan.
     wav(&music.join("Debussy/clair-de-lune.wav"), 1_000);
-    assert_eq!(
-        settle(&server, 3).len(),
-        3,
-        "the watch picked up a new file"
-    );
+    assert_eq!(settle(&server, 3).len(), 3, "the watch picked up a new file");
 
     // A whole album directory dropped in at once: the directory is what is
     // announced, and it is walked.
@@ -114,21 +98,13 @@ fn a_directory_of_audio_becomes_songs_and_a_rescan_adds_none() {
     wav(&staging.join("gymnopedie-1.wav"), 1_000);
     wav(&staging.join("gymnopedie-2.wav"), 1_000);
     std::fs::rename(&staging, music.join("Satie")).unwrap();
-    assert_eq!(
-        settle(&server, 5).len(),
-        5,
-        "a new directory's tracks are found"
-    );
+    assert_eq!(settle(&server, 5).len(), 5, "a new directory's tracks are found");
 
     // And audio appearing outside `music/`, which the watch reports — it
     // covers the whole root — and which is not a track.
     wav(&media.join("podcasts/episode-1.wav"), 1_000);
     std::thread::sleep(std::time::Duration::from_millis(1_200));
-    assert_eq!(
-        songs(&server).len(),
-        5,
-        "audio outside `music/` is not a song"
-    );
+    assert_eq!(songs(&server).len(), 5, "audio outside `music/` is not a song");
 
     // A file removed is not a song removed: the log is permanent, and an
     // unplugged disk looks exactly the same.
@@ -170,16 +146,8 @@ fn a_directory_of_audio_becomes_songs_and_a_rescan_adds_none() {
     std::thread::sleep(std::time::Duration::from_millis(1_200));
     again.rescan();
     std::thread::sleep(std::time::Duration::from_millis(800));
-    assert_eq!(
-        again.authored(),
-        0,
-        "a rescan authors nothing the library already says"
-    );
-    assert_eq!(
-        again.read(),
-        5,
-        "a scanner that never kept a print reads every file, once"
-    );
+    assert_eq!(again.authored(), 0, "a rescan authors nothing the library already says");
+    assert_eq!(again.read(), 5, "a scanner that never kept a print reads every file, once");
     assert_eq!(head(&server), before, "and the log did not move");
     assert_eq!(songs(&server).len(), 5);
     drop(again);
@@ -212,19 +180,12 @@ fn the_tags_are_what_a_song_is() {
     assert_eq!(track.number, 3, "the track, not the total");
     assert_eq!(track.performer, "Ivan Ilić");
     assert_eq!(track.bpm, 0, "a number nobody can read is not a number");
-    assert!(
-        (1_400..=1_600).contains(&track.duration_ms),
-        "{}",
-        track.duration_ms
-    );
+    assert!((1_400..=1_600).contains(&track.duration_ms), "{}", track.duration_ms);
 
     assert!(harken_server::library::read(&root.path().join("missing.wav")).is_none());
     let junk = root.path().join("junk.mp3");
     std::fs::write(&junk, b"this is not an mp3").unwrap();
-    assert!(
-        harken_server::library::read(&junk).is_none(),
-        "not audio lofty can read"
-    );
+    assert!(harken_server::library::read(&junk).is_none(), "not audio lofty can read");
 }
 
 /// A classical file's standard tags are read: the composer is who it is
@@ -255,20 +216,13 @@ fn a_classical_files_tags_name_its_work() {
     assert_eq!(track.artist, "Antonio Vivaldi", "who it is by");
     assert_eq!(track.performer, "L'Astrée", "who played it");
     assert_eq!(track.title, "II. Andante", "the movement, numbered");
-    assert_eq!(
-        (track.work.as_str(), track.catalogue.as_str()),
-        ("Sonata in F major, RV 68", "RV 68")
-    );
+    assert_eq!((track.work.as_str(), track.catalogue.as_str()), ("Sonata in F major, RV 68", "RV 68"));
     assert_eq!((track.movement_no, track.number, track.disc), (2, 2, 1));
     assert_eq!(
         harken_server::library::catalogue("Tafelmusik I: Quartet in G major, TWV 43:G2"),
         "TWV 43:G2"
     );
-    assert_eq!(
-        harken_server::library::catalogue("Spring, Summer"),
-        "",
-        "no index, no number"
-    );
+    assert_eq!(harken_server::library::catalogue("Spring, Summer"), "", "no index, no number");
 }
 
 /// The server serves what the scanner wrote at the path it wrote: the
@@ -280,9 +234,7 @@ fn a_songs_file_is_served_at_the_path_the_log_carries() {
     let root = tempfile::tempdir().unwrap();
     let media = root.path().join("media");
     wav(&media.join("music/Bach/air.wav"), 500);
-    let server = serve(&rt, &root.path().join("data"), |c| {
-        c.media = Some(media.clone())
-    });
+    let server = serve(&rt, &root.path().join("data"), |c| c.media = Some(media.clone()));
     let found = settle(&server, 1);
     let url = harken_server::domain::host::url(&server.url(), &found[0].1);
     let whole = ureq::get(&url).call().unwrap();
@@ -304,14 +256,7 @@ const PNG: &[u8] = b"\x89PNG\r\n\x1a\n a picture inside the tracks";
 /// A tagged WAV at `path`, made beside and renamed in so a watch sees it
 /// whole: a title, an artist, an album, and a front cover when one is
 /// given.
-fn put(
-    root: &std::path::Path,
-    path: &std::path::Path,
-    title: &str,
-    artist: &str,
-    album: &str,
-    picture: Option<&[u8]>,
-) {
+fn put(root: &std::path::Path, path: &std::path::Path, title: &str, artist: &str, album: &str, picture: Option<&[u8]>) {
     let staging = root.join("staging").join(path.file_name().unwrap());
     wav(&staging, 300);
     let mut file = lofty::read_from_path(&staging).unwrap();
@@ -328,8 +273,7 @@ fn put(
         );
     }
     file.insert_tag(tag);
-    file.save_to_path(&staging, WriteOptions::default())
-        .unwrap();
+    file.save_to_path(&staging, WriteOptions::default()).unwrap();
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::rename(&staging, path).unwrap();
 }
@@ -345,14 +289,8 @@ fn picture(path: &std::path::Path, bytes: &[u8]) {
 /// A row's `art`, by its table and its name.
 fn art(server: &Server, table: &str, name: &str) -> Option<String> {
     match table {
-        "album" => hub_rows::<Album>(server, "album")
-            .into_iter()
-            .find(|r| r.name == name)
-            .map(|r| r.art),
-        "person" => hub_rows::<Person>(server, "person")
-            .into_iter()
-            .find(|r| r.name == name)
-            .map(|r| r.art),
+        "album" => hub_rows::<Album>(server, "album").into_iter().find(|r| r.name == name).map(|r| r.art),
+        "person" => hub_rows::<Person>(server, "person").into_iter().find(|r| r.name == name).map(|r| r.art),
         other => panic!("no art in {other}"),
     }
 }
@@ -363,11 +301,7 @@ fn raw_status(server: &Server, path: &str) -> u16 {
     use std::io::{Read, Write};
     let addr = server.url().trim_start_matches("http://").to_string();
     let mut s = std::net::TcpStream::connect(&addr).unwrap();
-    write!(
-        s,
-        "GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n"
-    )
-    .unwrap();
+    write!(s, "GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n").unwrap();
     let mut out = vec![];
     let _ = s.read_to_end(&mut out);
     String::from_utf8_lossy(&out)
@@ -379,9 +313,7 @@ fn raw_status(server: &Server, path: &str) -> u16 {
 
 fn fetch(server: &Server, art: &str) -> (String, Vec<u8>) {
     let url = harken_server::domain::host::url(&server.url(), art);
-    let res = ureq::get(&url)
-        .call()
-        .unwrap_or_else(|e| panic!("{url}: {e}"));
+    let res = ureq::get(&url).call().unwrap_or_else(|e| panic!("{url}: {e}"));
     let kind = res.content_type().to_string();
     let mut body = vec![];
     std::io::Read::read_to_end(&mut res.into_reader(), &mut body).unwrap();
@@ -409,14 +341,7 @@ fn a_record_takes_its_cover_from_beside_it_or_from_inside_its_tracks() {
     let (media, data) = (root.path().join("media"), root.path().join("data"));
     let music = media.join("music");
     let goldberg = music.join("Bach/Goldberg");
-    put(
-        root.path(),
-        &goldberg.join("01.wav"),
-        "Aria",
-        "Bach",
-        "Goldberg Variations",
-        Some(PNG),
-    );
+    put(root.path(), &goldberg.join("01.wav"), "Aria", "Bach", "Goldberg Variations", Some(PNG));
     put(
         root.path(),
         &goldberg.join("02.wav"),
@@ -426,27 +351,10 @@ fn a_record_takes_its_cover_from_beside_it_or_from_inside_its_tracks() {
         Some(PNG),
     );
     picture(&goldberg.join("cover.jpg"), JPEG);
-    picture(
-        &music.join("Bach/artist.jpg"),
-        b"\xFF\xD8\xFF\xE0 Bach himself",
-    );
+    picture(&music.join("Bach/artist.jpg"), b"\xFF\xD8\xFF\xE0 Bach himself");
     let satie = music.join("Satie/Gymnopedies");
-    put(
-        root.path(),
-        &satie.join("1.wav"),
-        "Gymnopedie No. 1",
-        "Satie",
-        "Gymnopedies",
-        Some(PNG),
-    );
-    put(
-        root.path(),
-        &satie.join("2.wav"),
-        "Gymnopedie No. 2",
-        "Satie",
-        "Gymnopedies",
-        Some(PNG),
-    );
+    put(root.path(), &satie.join("1.wav"), "Gymnopedie No. 1", "Satie", "Gymnopedies", Some(PNG));
+    put(root.path(), &satie.join("2.wav"), "Gymnopedie No. 2", "Satie", "Gymnopedies", Some(PNG));
 
     let server = serve(&rt, &data, |c| c.media = Some(media.clone()));
     settle(&server, 4);
@@ -459,10 +367,7 @@ fn a_record_takes_its_cover_from_beside_it_or_from_inside_its_tracks() {
         beside.ends_with("/music/Bach/Goldberg/cover.jpg"),
         "the cover beside, before the picture inside: {beside}"
     );
-    assert_eq!(
-        fetch(&server, &beside),
-        ("image/jpeg".to_string(), JPEG.to_vec())
-    );
+    assert_eq!(fetch(&server, &beside), ("image/jpeg".to_string(), JPEG.to_vec()));
     let bach = art(&server, "person", "Bach").unwrap();
     assert!(bach.ends_with("/music/Bach/artist.jpg"), "{bach}");
     assert_eq!(
@@ -471,15 +376,9 @@ fn a_record_takes_its_cover_from_beside_it_or_from_inside_its_tracks() {
         "an artist's picture is never invented"
     );
 
-    let sha: String = Sha256::digest(PNG)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
+    let sha: String = Sha256::digest(PNG).iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(extracted, format!(".art/{sha}.png"));
-    assert_eq!(
-        fetch(&server, &extracted),
-        ("image/png".to_string(), PNG.to_vec())
-    );
+    assert_eq!(fetch(&server, &extracted), ("image/png".to_string(), PNG.to_vec()));
 
     // Nothing above either directory, however it is spelt.
     assert_eq!(
@@ -498,11 +397,7 @@ fn a_record_takes_its_cover_from_beside_it_or_from_inside_its_tracks() {
     ] {
         assert_ne!(raw_status(&server, path), 200, "{path}");
     }
-    let kept: Vec<_> = std::fs::read_dir(data.join("art"))
-        .unwrap()
-        .flatten()
-        .map(|e| e.file_name())
-        .collect();
+    let kept: Vec<_> = std::fs::read_dir(data.join("art")).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(
         kept,
         [std::ffi::OsString::from(format!("{sha}.png"))],
@@ -527,42 +422,16 @@ fn a_retagged_file_or_a_new_cover_is_the_same_song_said_again() {
     let root = tempfile::tempdir().unwrap();
     let (media, data) = (root.path().join("media"), root.path().join("data"));
     let isles = media.join("music/Bicep/Isles");
-    put(
-        root.path(),
-        &isles.join("01.wav"),
-        "Glue",
-        "Bicep",
-        "Isles",
-        None,
-    );
-    put(
-        root.path(),
-        &isles.join("02.wav"),
-        "Opal",
-        "Bicep",
-        "Isles",
-        None,
-    );
+    put(root.path(), &isles.join("01.wav"), "Glue", "Bicep", "Isles", None);
+    put(root.path(), &isles.join("02.wav"), "Opal", "Bicep", "Isles", None);
     let server = serve(&rt, &data, |c| c.media = Some(media.clone()));
     settle(&server, 2);
-    let id_of = |title: &str| {
-        hub_rows::<Media>(&server, "media")
-            .into_iter()
-            .find(|r| r.title == title)
-            .map(|r| r.id)
-    };
+    let id_of = |title: &str| hub_rows::<Media>(&server, "media").into_iter().find(|r| r.title == title).map(|r| r.id);
     let glue = id_of("Glue").unwrap();
 
     let mut alice = signed_in(&server, "alice");
-    pump_until(&mut [&mut alice], 10, |p| {
-        p[0].rows::<Media>("media").len() == 2
-    });
-    alice.mutate(
-        "playlists.create_playlist",
-        &CreatePlaylist {
-            name: "Mine".into(),
-        },
-    );
+    pump_until(&mut [&mut alice], 10, |p| p[0].rows::<Media>("media").len() == 2);
+    alice.mutate("playlists.create_playlist", &CreatePlaylist { name: "Mine".into() });
     let list: Vec<Playlist> = alice.query("playlists.playlists", &()).unwrap();
     let mine = list[0].id;
     alice.mutate(
@@ -573,44 +442,25 @@ fn a_retagged_file_or_a_new_cover_is_the_same_song_said_again() {
         },
     );
     let titles = |p: &Peer| {
-        let rows: Vec<LibraryEntry> = p
-            .query("playlists.playlist", &PlaylistInput { playlist_id: mine })
-            .unwrap();
+        let rows: Vec<LibraryEntry> = p.query("playlists.playlist", &PlaylistInput { playlist_id: mine }).unwrap();
         rows.into_iter().map(|r| r.title).collect::<Vec<_>>()
     };
     pump_until(&mut [&mut alice], 10, |p| p[0].pending() == 0);
 
-    put(
-        root.path(),
-        &isles.join("01.wav"),
-        "Glue (Remastered)",
-        "Bicep",
-        "Isles",
-        None,
-    );
-    assert_eq!(
-        eventually(10, || id_of("Glue (Remastered)")),
-        Some(glue),
-        "retagged, and the same song"
-    );
+    put(root.path(), &isles.join("01.wav"), "Glue (Remastered)", "Bicep", "Isles", None);
+    assert_eq!(eventually(10, || id_of("Glue (Remastered)")), Some(glue), "retagged, and the same song");
     assert_eq!(songs(&server).len(), 2, "and not a second one");
-    pump_until(&mut [&mut alice], 10, |p| {
-        titles(&*p[0]) == ["Glue (Remastered)"]
-    });
+    pump_until(&mut [&mut alice], 10, |p| titles(&*p[0]) == ["Glue (Remastered)"]);
 
     assert_eq!(art(&server, "album", "Isles").as_deref(), Some(""));
     picture(&isles.join("cover.jpg"), JPEG);
-    let first = eventually(10, || {
-        art(&server, "album", "Isles").filter(|a| !a.is_empty())
-    })
-    .expect("a cover put beside the record later is its album's");
+    let first =
+        eventually(10, || art(&server, "album", "Isles").filter(|a| !a.is_empty())).expect("a cover put beside the record later is its album's");
     assert!(first.ends_with("/music/Bicep/Isles/cover.jpg"), "{first}");
     let better = b"\xFF\xD8\xFF\xE0 a better cover, and a longer one";
     picture(&isles.join("cover.jpg"), better);
-    let second = eventually(10, || {
-        art(&server, "album", "Isles").filter(|a| *a != first)
-    })
-    .expect("a cover replaced under its name replaces the album's");
+    let second =
+        eventually(10, || art(&server, "album", "Isles").filter(|a| *a != first)).expect("a cover replaced under its name replaces the album's");
     assert!(second.ends_with("/music/Bicep/Isles/cover.jpg"), "{second}");
     assert_eq!(fetch(&server, &second).1, better.to_vec());
     assert_eq!(songs(&server).len(), 2);
@@ -658,22 +508,14 @@ fn a_rescan_of_nothing_new_reads_nothing() {
     let before = head(&server);
     scanner.rescan();
     std::thread::sleep(std::time::Duration::from_millis(1_000));
-    assert_eq!(
-        (scanner.read(), scanner.authored()),
-        (3, 3),
-        "a rescan of nothing new reads nothing"
-    );
+    assert_eq!((scanner.read(), scanner.authored()), (3, 3), "a rescan of nothing new reads nothing");
     assert_eq!(head(&server), before);
     rt.block_on(server.stop());
 
     let server = serve(&rt, &data, |c| c.media = Some(media.clone()));
     std::thread::sleep(std::time::Duration::from_millis(1_500));
     let scanner = server.scanner.as_ref().unwrap();
-    assert_eq!(
-        (scanner.read(), scanner.authored()),
-        (0, 0),
-        "nor does a restart"
-    );
+    assert_eq!((scanner.read(), scanner.authored()), (0, 0), "nor does a restart");
     assert_eq!(head(&server), before);
     rt.block_on(server.stop());
 
@@ -682,9 +524,7 @@ fn a_rescan_of_nothing_new_reads_nothing() {
     picture(&album.join("folder.jpg"), JPEG);
     std::fs::remove_dir_all(data.join("library-files")).unwrap();
     let server = serve(&rt, &data, |c| c.media = Some(media.clone()));
-    let got = eventually(10, || {
-        art(&server, "album", "Gymnopedies").filter(|a| !a.is_empty())
-    });
+    let got = eventually(10, || art(&server, "album", "Gymnopedies").filter(|a| !a.is_empty()));
     assert!(
         got.is_some_and(|a| a.ends_with("/folder.jpg")),
         "the first start that keeps prints gives the record its cover"
@@ -728,14 +568,7 @@ fn a_look_is_a_job_the_scanner_does() {
     let (media, data) = (root.path().join("media"), root.path().join("data"));
     for n in 1..=2 {
         let file = media.join(format!("music/Satie/{n}.wav"));
-        put(
-            root.path(),
-            &file,
-            &format!("Gnossienne {n}"),
-            "Satie",
-            "Gnossiennes",
-            None,
-        );
+        put(root.path(), &file, &format!("Gnossienne {n}"), "Satie", "Gnossiennes", None);
     }
     let server = serve(&rt, &data, |c| c.media = Some(media.clone()));
     settle(&server, 2);
@@ -743,11 +576,7 @@ fn a_look_is_a_job_the_scanner_does() {
     let done = |n: usize| {
         eventually(20, || {
             let looks = hub_rows::<Look>(&server, "look");
-            let done: Vec<Job<Looked>> = looks
-                .into_iter()
-                .map(|l| l.state)
-                .filter(|s| matches!(s, Job::Done(_)))
-                .collect();
+            let done: Vec<Job<Looked>> = looks.into_iter().map(|l| l.state).filter(|s| matches!(s, Job::Done(_))).collect();
             (done.len() >= n).then_some(done)
         })
         .expect("the looks done")
@@ -773,10 +602,7 @@ fn an_artist_takes_a_backdrop_from_beside_their_picture() {
     let (media, data) = (root.path().join("media"), root.path().join("data"));
     let music = media.join("music");
     picture(&music.join("Vivaldi/artist.jpg"), b"\xFF\xD8\xFF vivaldi");
-    picture(
-        &music.join("Vivaldi/backdrop.jpg"),
-        b"\xFF\xD8\xFF the red cloak",
-    );
+    picture(&music.join("Vivaldi/backdrop.jpg"), b"\xFF\xD8\xFF the red cloak");
     put(
         root.path(),
         &music.join("Vivaldi/Seasons/spring.wav"),
@@ -796,10 +622,7 @@ fn an_artist_takes_a_backdrop_from_beside_their_picture() {
     assert_eq!(fetch(&server, &vivaldi.art).1, b"\xFF\xD8\xFF vivaldi");
     assert_eq!(
         fetch(&server, &vivaldi.banner),
-        (
-            "image/jpeg".to_string(),
-            b"\xFF\xD8\xFF the red cloak".to_vec()
-        )
+        ("image/jpeg".to_string(), b"\xFF\xD8\xFF the red cloak".to_vec())
     );
     rt.block_on(server.stop());
 }
@@ -815,19 +638,10 @@ fn a_folder_of_episodes_is_a_show() {
     let root = tempfile::tempdir().unwrap();
     let (media, data) = (root.path().join("media"), root.path().join("data"));
     wav(&media.join("music/Bach/air.wav"), 2_000);
-    wav(
-        &media.join("podcasts/Full Time Nix/nix-freaks-51.wav"),
-        1_000,
-    );
-    wav(
-        &media.join("podcasts/Full Time Nix/nix-freaks-50.wav"),
-        1_000,
-    );
+    wav(&media.join("podcasts/Full Time Nix/nix-freaks-51.wav"), 1_000);
+    wav(&media.join("podcasts/Full Time Nix/nix-freaks-50.wav"), 1_000);
     std::fs::write(media.join("podcasts/Full Time Nix/cover.jpg"), b"a picture").unwrap();
-    wav(
-        &media.join("sermons/Gospel in Life/the-dream-of-the-kingdom.wav"),
-        3_000,
-    );
+    wav(&media.join("sermons/Gospel in Life/the-dream-of-the-kingdom.wav"), 3_000);
     wav(&media.join("podcasts/loose.wav"), 1_000);
 
     let server = serve(&rt, &data, |c| c.media = Some(media.clone()));
@@ -851,47 +665,24 @@ fn a_folder_of_episodes_is_a_show() {
     assert_eq!(
         said,
         [
-            (
-                "podcast/full-time-nix",
-                "podcast",
-                "Full Time Nix",
-                "Full Time Nix/cover.jpg"
-            ),
+            ("podcast/full-time-nix", "podcast", "Full Time Nix", "Full Time Nix/cover.jpg"),
             ("sermon/gospel-in-life", "sermon", "Gospel in Life", ""),
         ]
     );
     let media_rows = hub_rows::<Media>(&server, "media");
-    let kind_of = |file: &str| {
-        media_rows
-            .iter()
-            .find(|m| m.file == file)
-            .map(|m| (m.kind.clone(), m.creator.clone()))
-    };
+    let kind_of = |file: &str| media_rows.iter().find(|m| m.file == file).map(|m| (m.kind.clone(), m.creator.clone()));
     assert_eq!(
         kind_of("sermons/Gospel in Life/the-dream-of-the-kingdom.wav"),
         Some(("sermon".into(), "Gospel in Life".into()))
     );
-    assert_eq!(
-        kind_of("music/Bach/air.wav").map(|k| k.0),
-        Some("song".into())
-    );
+    assert_eq!(kind_of("music/Bach/air.wav").map(|k| k.0), Some("song".into()));
     let episodes = hub_rows::<Episode>(&server, "episode");
     assert_eq!(episodes.len(), 3);
-    assert_eq!(
-        episodes
-            .iter()
-            .filter(|e| e.show_id == "podcast/full-time-nix")
-            .count(),
-        2
-    );
+    assert_eq!(episodes.iter().filter(|e| e.show_id == "podcast/full-time-nix").count(), 2);
     let rescan = head(&server);
     server.scanner.as_ref().unwrap().rescan();
     std::thread::sleep(std::time::Duration::from_millis(1_200));
-    assert_eq!(
-        head(&server),
-        rescan,
-        "a rescan of nothing new authors nothing"
-    );
+    assert_eq!(head(&server), rescan, "a rescan of nothing new authors nothing");
 }
 
 /// A stand-in host on loopback answering every GET with what `answer`
@@ -913,17 +704,9 @@ fn host(answer: impl Fn(&str) -> Option<Vec<u8>> + Send + 'static) -> String {
             let mut stream = stream;
             let _ = match answer(&path) {
                 Some(body) => stream
-                    .write_all(
-                        format!(
-                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                            body.len()
-                        )
-                        .as_bytes(),
-                    )
+                    .write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes())
                     .and_then(|_| stream.write_all(&body)),
-                None => stream.write_all(
-                    b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
-                ),
+                None => stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
             };
         }
     });
@@ -938,9 +721,7 @@ fn host(answer: impl Fn(&str) -> Option<Vec<u8>> + Send + 'static) -> String {
 /// it can be.
 #[test]
 fn a_feed_followed_is_downloaded_and_a_show() {
-    use harken_server::domain::{
-        Download, Episode, FetchOlder, Show, Subscribe, Subscription, LIBRARY,
-    };
+    use harken_server::domain::{Download, Episode, FetchOlder, Show, Subscribe, Subscription, LIBRARY};
     let rt = runtime();
     let root = tempfile::tempdir().unwrap();
     let (media, data) = (root.path().join("media"), root.path().join("data"));
@@ -1025,33 +806,19 @@ fn a_feed_followed_is_downloaded_and_a_show() {
     let found = here(&server, &mut admin, 4).expect("every episode listed");
     let titles: Vec<&str> = found.iter().map(|(t, _)| t.as_str()).collect();
     assert_eq!(titles.len(), 4, "{found:?}");
-    for t in [
-        "The Dream of the Kingdom",
-        "Living Grace",
-        "Too Old",
-        "Gone",
-    ] {
+    for t in ["The Dream of the Kingdom", "Living Grace", "Too Old", "Gone"] {
         assert!(titles.contains(&t), "{t}: {found:?}");
     }
-    assert!(found
-        .iter()
-        .all(|(_, f)| f.starts_with(".feeds/") && f.ends_with(".wav")));
+    assert!(found.iter().all(|(_, f)| f.starts_with(".feeds/") && f.ends_with(".wav")));
     let shows = hub_rows::<Show>(&server, "show");
     assert_eq!(shows.len(), 1);
     assert_eq!(
-        (
-            shows[0].id.as_str(),
-            shows[0].author.as_str(),
-            shows[0].feed.as_str()
-        ),
+        (shows[0].id.as_str(), shows[0].author.as_str(), shows[0].feed.as_str()),
         ("sermon/gospel-in-life", "Tim Keller", feed.as_str())
     );
     let subscription = hub_rows::<Subscription>(&server, "subscription");
     assert_eq!(
-        subscription
-            .iter()
-            .map(|s| (s.title.as_str(), s.items, s.keep))
-            .collect::<Vec<_>>(),
+        subscription.iter().map(|s| (s.title.as_str(), s.items, s.keep)).collect::<Vec<_>>(),
         [("Gospel in Life", 4, 20)],
         "the read said on the subscription"
     );
@@ -1071,11 +838,7 @@ fn a_feed_followed_is_downloaded_and_a_show() {
     assert_eq!(
         people
             .iter()
-            .map(|a| (
-                a.media_id == grace.media_id,
-                a.person_name.as_str(),
-                a.role.as_str()
-            ))
+            .map(|a| (a.media_id == grace.media_id, a.person_name.as_str(), a.role.as_str()))
             .collect::<Vec<_>>(),
         [(true, "Tim Keller", "Guest")],
         "the feed's people, on its episode"
@@ -1083,25 +846,15 @@ fn a_feed_followed_is_downloaded_and_a_show() {
     // Heard once the file is here, from the server's own copy.
     let cues = eventually(30, || {
         let cues = hub_rows::<harken_server::domain::Cue>(&server, "cue");
-        cues.iter()
-            .any(|c| c.media_id == grace.media_id)
-            .then_some(cues)
+        cues.iter().any(|c| c.media_id == grace.media_id).then_some(cues)
     })
     .expect("the episode heard");
     assert_eq!(
         cues.iter()
             .filter(|c| c.media_id == grace.media_id)
-            .map(|c| (
-                c.media_id == grace.media_id,
-                c.start_ms,
-                c.end_ms,
-                c.text.as_str()
-            ))
+            .map(|c| (c.media_id == grace.media_id, c.start_ms, c.end_ms, c.text.as_str()))
             .collect::<Vec<_>>(),
-        [
-            (true, 1_000, 4_000, "Grace and peace."),
-            (true, 5_000, 7_500, "Let us pray.")
-        ],
+        [(true, 1_000, 4_000, "Grace and peace."), (true, 5_000, 7_500, "Let us pray.")],
         "what was heard in it, on its episode"
     );
     // Captions written beside an episode's file by anybody — another
@@ -1112,14 +865,8 @@ fn a_feed_followed_is_downloaded_and_a_show() {
         .find(|m| m.id == grace.media_id)
         .unwrap()
         .file;
-    let beside = data
-        .join("feeds")
-        .join(format!("{}.vtt", heard.strip_prefix(".feeds/").unwrap()));
-    std::fs::write(
-        &beside,
-        "WEBVTT\n\n00:00:02.000 --> 00:00:03.000\n Heard elsewhere.\n",
-    )
-    .unwrap();
+    let beside = data.join("feeds").join(format!("{}.vtt", heard.strip_prefix(".feeds/").unwrap()));
+    std::fs::write(&beside, "WEBVTT\n\n00:00:02.000 --> 00:00:03.000\n Heard elsewhere.\n").unwrap();
     eventually(10, || {
         let cues = hub_rows::<harken_server::domain::Cue>(&server, "cue");
         cues.iter()
@@ -1129,17 +876,8 @@ fn a_feed_followed_is_downloaded_and_a_show() {
     .expect("captions written beside the file read without a restart");
     let file = &found.iter().find(|(t, _)| t == "Living Grace").unwrap().1;
     let media_rows = hub_rows::<Media>(&server, "media");
-    assert_eq!(
-        media_rows
-            .iter()
-            .find(|m| &m.file == file)
-            .unwrap()
-            .duration_ms,
-        2_824_000
-    );
-    let response = ureq::get(&format!("{}/media/{file}", server.url()))
-        .call()
-        .unwrap();
+    assert_eq!(media_rows.iter().find(|m| &m.file == file).unwrap().duration_ms, 2_824_000);
+    let response = ureq::get(&format!("{}/media/{file}", server.url())).call().unwrap();
     let mut got = vec![];
     std::io::Read::read_to_end(&mut response.into_reader(), &mut got).unwrap();
     assert_eq!(got, bytes, "the episode is served from the server's copy");
@@ -1148,11 +886,7 @@ fn a_feed_followed_is_downloaded_and_a_show() {
     assert_eq!(failed.len(), 1, "{failed:?}");
     let gone = media_rows_of(&server, "Gone");
     assert_eq!(
-        (
-            failed[0].media_id,
-            failed[0].state.as_str(),
-            failed[0].source.clone()
-        ),
+        (failed[0].media_id, failed[0].state.as_str(), failed[0].source.clone()),
         (gone, "failed", format!("{url}/0.wav"))
     );
     assert!(failed[0].error.contains("404"), "{}", failed[0].error);
@@ -1162,19 +896,11 @@ fn a_feed_followed_is_downloaded_and_a_show() {
     server.scanner.as_ref().unwrap().rescan();
     eventually(20, || {
         admin.pump();
-        hub_rows::<Download>(&server, "download")
-            .is_empty()
-            .then_some(())
+        hub_rows::<Download>(&server, "download").is_empty().then_some(())
     })
     .expect("the failed one downloaded at the next read");
     // Asked for more of a feed it has every one of: nothing to read.
-    admin.mutate(
-        "library.fetch_older",
-        &FetchOlder {
-            url: feed.clone(),
-            more: 0,
-        },
-    );
+    admin.mutate("library.fetch_older", &FetchOlder { url: feed.clone(), more: 0 });
     assert!(admin.refused.is_empty(), "{:?}", admin.refused);
     rt.block_on(server.stop());
 }

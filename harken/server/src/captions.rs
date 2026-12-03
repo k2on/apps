@@ -19,35 +19,26 @@ pub fn captions(text: &str) -> Captions {
     let text = text.replace("\r\n", "\n");
     let mut out = Captions::default();
     for block in text.split("\n\n") {
-        if let Some((name, print)) = block
-            .trim_start()
-            .strip_prefix("NOTE voice ")
-            .and_then(|b| b.split_once('\n'))
-        {
+        if let Some((name, print)) = block.trim_start().strip_prefix("NOTE voice ").and_then(|b| b.split_once('\n')) {
             out.voices.push(VoiceAt {
                 name: name.trim().to_string(),
-                print: print
-                    .split_whitespace()
-                    .map_while(|n| n.parse().ok())
-                    .collect(),
+                print: print.split_whitespace().map_while(|n| n.parse().ok()).collect(),
             });
             continue;
         }
         let mut lines = block.lines().skip_while(|l| !l.contains("-->"));
         let Some(times) = lines.next() else { continue };
-        let (Some(start), Some(end)) = times.split_once("-->").map_or((None, None), |(a, b)| {
-            (time(a), time(b.split_whitespace().next().unwrap_or("")))
-        }) else {
+        let (Some(start), Some(end)) = times
+            .split_once("-->")
+            .map_or((None, None), |(a, b)| (time(a), time(b.split_whitespace().next().unwrap_or(""))))
+        else {
             continue;
         };
         let mut speaker = String::new();
         let said: Vec<String> = lines
             .map(|l| {
                 if let Some(v) = l.trim().strip_prefix("<v").and_then(|v| v.split_once('>')) {
-                    speaker =
-                        v.0.trim_start_matches(|c: char| c == '.' || c.is_alphanumeric())
-                            .trim()
-                            .to_string();
+                    speaker = v.0.trim_start_matches(|c: char| c == '.' || c.is_alphanumeric()).trim().to_string();
                 }
                 untagged(l)
             })
@@ -92,11 +83,7 @@ fn untagged(line: &str) -> String {
             _ => {}
         }
     }
-    out.replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .trim()
-        .to_string()
+    out.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").trim().to_string()
 }
 
 #[cfg(test)]
@@ -104,9 +91,7 @@ mod tests {
     use super::*;
 
     fn said(cues: &[CueAt]) -> Vec<(i64, i64, &str, &str)> {
-        cues.iter()
-            .map(|c| (c.start_ms, c.end_ms, c.speaker.as_str(), c.text.as_str()))
-            .collect()
+        cues.iter().map(|c| (c.start_ms, c.end_ms, c.speaker.as_str(), c.text.as_str())).collect()
     }
 
     /// Full Time Nix's, as Transistor writes it.
@@ -133,10 +118,7 @@ mod tests {
         let vtt = "WEBVTT\n\nNOTE made by hand\n\nintro\n00:01.000 --> 00:04.5 align:start\n<v Shahar>Hello &amp; welcome.</v>\n\n00:00:05.000 --> 00:00:07.000\n<v.loud Jacek Galowicz>Hi!\n";
         assert_eq!(
             said(&captions(vtt).cues),
-            [
-                (1_000, 4_500, "Shahar", "Hello & welcome."),
-                (5_000, 7_000, "Jacek Galowicz", "Hi!")
-            ]
+            [(1_000, 4_500, "Shahar", "Hello & welcome."), (5_000, 7_000, "Jacek Galowicz", "Hi!")]
         );
     }
 

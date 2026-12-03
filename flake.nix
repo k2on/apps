@@ -80,7 +80,7 @@
       channelsOf = pkgs: import ./nix/channels.nix { inherit lib pkgs self; };
       arkApps = [ "harken" "money" "revelation" ];
 
-      rustDirs = [ "rust" "ui/rust" "modules" "themes" ] ++ lib.concatMap (app: map (p: "${app}/${p}") [ "Cargo.toml" "rustfmt.toml" "src" "tests" "server" ]) [ "harken" "money" ];
+      rustDirs = [ "rust" "ui/rust" "modules" "themes" ] ++ lib.concatMap (app: map (p: "${app}/${p}") [ "Cargo.toml" "src" "tests" "server" ]) [ "harken" "money" ];
       # The wasm-bindgen CLI must be the exact version of the `wasm-bindgen`
       # crate the workspace locked, or the glue it writes does not match the
       # module's imports and the page fails at load with a name nobody
@@ -1935,7 +1935,7 @@
           workspaceRoots = ms: lib.concatMap (m: map (tests: { inherit (m) packageId; features = m.features or [ "default" ]; inherit tests; }) [ false true ]) ms;
           checksUnified = rustCrates.unify { inherit pkgs; roots = workspaceRoots members; };
           demoUnified = rustCrates.unify { inherit pkgs; roots = workspaceRoots (members ++ demos); };
-          # Every `.rs` under `dir` formatted as the rustfmt.toml nearest it says.
+          # Every `.rs` under `dir` formatted as the repository's rustfmt.toml says.
           rustfmtCheck = name: dir: pkgs.runCommand "check-${name}-fmt" { nativeBuildInputs = [ rust ]; } ''
             cd ${dir}
             find . -name '*.rs' -print0 | xargs -0 rustfmt --check --edition 2021
@@ -2303,7 +2303,7 @@
             clippy = allOf "arkdb-clippy" (lib.concatMap (memberClippy crate) (members ++ demos));
             # The docs' crate formatted, lint-clean and its tests passing.
             docs = allOf "docs-checks" ([
-              (rustfmtCheck "docs" (only [ "docs/site" ]))
+              (rustfmtCheck "docs" (only [ "docs/site" "rustfmt.toml" ]))
               (crateTests {
                 name = "docs";
                 build = docsCrate;
@@ -2312,8 +2312,8 @@
                 dirs = [ "docs/site" "ui/rust/arkui" "ui/rust/glyphs" "ui/rust/web" "rust/Cargo.toml" ];
               })
             ] ++ memberClippy (args: docsCrate (removeAttrs args [ "unified" ])) { packageId = "docs"; });
-            # The workspace formatted as each crate's rustfmt.toml says.
-            fmt = rustfmtCheck "arkdb" (only (rustDirs ++ [ "ui/rustfmt.toml" ]));
+            # The workspace formatted as the repository's one rustfmt.toml says.
+            fmt = rustfmtCheck "arkdb" (only (rustDirs ++ [ "rustfmt.toml" ]));
             # The new kernel fits the watch: its size probe's code (.text and
             # .rodata), built for thumbv7m-none-eabi at opt-level "z" with
             # LTO and panic abort, is at most the budget's 48 KB.

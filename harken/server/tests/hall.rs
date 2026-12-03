@@ -36,24 +36,14 @@ impl Hall {
     fn new() -> Hall {
         let c = config::hub(&harken_domain::shared(), None);
         Hall {
-            hub: Handle::spawn(ark_peer::Peer::serve(
-                c,
-                Box::new(Memory::default()),
-                now_ms(),
-            )),
+            hub: Handle::spawn(ark_peer::Peer::serve(c, Box::new(Memory::default()), now_ms())),
             devices: vec![],
         }
     }
 
     /// A phone on the disk at `dir`, signed in as `user` on the session
     /// `session` (its id in the listening session), called `name`.
-    fn device(
-        &mut self,
-        dir: &std::path::Path,
-        user: &str,
-        session: &str,
-        name: &str,
-    ) -> Arc<Peer> {
+    fn device(&mut self, dir: &std::path::Path, user: &str, session: &str, name: &str) -> Arc<Peer> {
         let login = Login {
             token: format!("{user}/{session}"),
             session: session.into(),
@@ -116,27 +106,16 @@ fn two_devices_share_a_session() {
     let phone = hall.device(a.path(), "alice", "phone", "Phone");
     let laptop = hall.device(b.path(), "alice", "laptop", "Laptop");
     hall.carry();
-    let ids: Vec<String> = listening(&laptop)
-        .devices
-        .iter()
-        .map(|d| d.id.clone())
-        .collect();
+    let ids: Vec<String> = listening(&laptop).devices.iter().map(|d| d.id.clone()).collect();
     assert_eq!(ids, ["laptop", "phone"]);
     let track = r#"{"album":"","creator":"","duration_ms":1000,"file":"a.flac","id":"00000000000000000000000000000001","title":"A"}"#;
     phone
-        .call(
-            "start".into(),
-            format!(r#"{{"at":0,"from":"","position":0,"queue":[{track}]}}"#),
-        )
+        .call("start".into(), format!(r#"{{"at":0,"from":"","position":0,"queue":[{track}]}}"#))
         .unwrap();
     hall.carry();
     let s = listening(&laptop).session;
     let output = serde_json::to_value(&s).unwrap()["output"].clone();
     assert_eq!(output["Device"]["id"], "phone", "{output}");
     assert_eq!(phone.status().pending, 0);
-    assert_eq!(
-        hall.listening("alice").session,
-        s,
-        "the hall holds what the laptop does"
-    );
+    assert_eq!(hall.listening("alice").session, s, "the hall holds what the laptop does");
 }

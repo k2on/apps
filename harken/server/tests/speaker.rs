@@ -25,14 +25,7 @@ fn tone(path: &std::path::Path, rate: u32) {
     let ok = std::process::Command::new(ffmpeg())
         .args(["-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i"])
         .arg(format!("sine=frequency=440:duration=1:sample_rate={rate}"))
-        .args([
-            "-ac",
-            "2",
-            "-sample_fmt",
-            "s32",
-            "-bits_per_raw_sample",
-            "24",
-        ])
+        .args(["-ac", "2", "-sample_fmt", "s32", "-bits_per_raw_sample", "24"])
         .arg(path)
         .status()
         .expect("ffmpeg runs");
@@ -91,11 +84,7 @@ fn a_speaker_is_handed_a_copy_of_what_is_more_than_it_plays() {
         std::thread::sleep(std::time::Duration::from_millis(100));
     };
     assert_eq!(status, 200);
-    assert_eq!(
-        rate_of(&copy),
-        MAX_RATE,
-        "the speaker's copy is at what it plays"
-    );
+    assert_eq!(rate_of(&copy), MAX_RATE, "the speaker's copy is at what it plays");
 
     let (status, whole) = get(&base, "/media/music/hi.flac");
     assert_eq!(status, 200);
@@ -103,8 +92,5 @@ fn a_speaker_is_handed_a_copy_of_what_is_more_than_it_plays() {
 
     assert_eq!(get(&base, "/media/.speaker/music/cd.flac.flac").0, 404);
     assert_eq!(get(&base, "/media/.speaker/music/missing.flac.flac").0, 404);
-    assert_eq!(
-        get(&base, "/media/.speaker/..%2f..%2fetc/passwd.flac").0,
-        404
-    );
+    assert_eq!(get(&base, "/media/.speaker/..%2f..%2fetc/passwd.flac").0, 404);
 }

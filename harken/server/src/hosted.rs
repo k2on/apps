@@ -36,8 +36,7 @@ impl Hosted {
 
     /// [`Hosted::get`] of a function that must be there.
     pub fn func(&self, name: &str) -> String {
-        self.get(name)
-            .unwrap_or_else(|| panic!("no function {name}"))
+        self.get(name).unwrap_or_else(|| panic!("no function {name}"))
     }
 
     /// What this build runs, in a word: its domain's schema hash and

@@ -35,11 +35,7 @@ pub use crate::domain::catalogue::Call;
 const MAX: u64 = 4 << 30;
 
 /// Who is asking, as Wikimedia's User-Agent policy asks a client to say.
-const AGENT: &str = concat!(
-    "harken-server/",
-    env!("CARGO_PKG_VERSION"),
-    " (https://github.com/k2on/apps)"
-);
+const AGENT: &str = concat!("harken-server/", env!("CARGO_PKG_VERSION"), " (https://github.com/k2on/apps)");
 
 /// The pause after each file downloaded.
 const PAUSE: Duration = Duration::from_millis(500);
@@ -197,12 +193,7 @@ pub fn start<S: Source>(mut source: S, said: Sender<Said>) -> Reader {
 /// Every plan said and, of those authored, every file not here downloaded:
 /// how many could not be had, and whether a read was asked meanwhile — or
 /// `None` when the scanner is gone.
-fn fetch<S: Source>(
-    source: &S,
-    plans: Vec<Plan>,
-    said: &Sender<Said>,
-    asked: &Receiver<()>,
-) -> Option<(usize, bool)> {
+fn fetch<S: Source>(source: &S, plans: Vec<Plan>, said: &Sender<Said>, asked: &Receiver<()>) -> Option<(usize, bool)> {
     let mut wanted = vec![];
     for plan in plans {
         let (yes, answer) = channel();
@@ -249,10 +240,7 @@ fn fetch<S: Source>(
         }
     }
     if fetched > 0 || failed > 0 {
-        eprintln!(
-            "harken-server: {}: {fetched} downloaded, {failed} failed",
-            source.name()
-        );
+        eprintln!("harken-server: {}: {fetched} downloaded, {failed} failed", source.name());
     }
     Some((failed, false))
 }
@@ -283,25 +271,15 @@ pub fn name_of(url: &str) -> String {
 
 /// A text at `url`: a catalogue's JSON, a feed's RSS.
 pub fn text(agent: &ureq::Agent, url: &str) -> Result<String, String> {
-    get(agent, url)?
-        .into_string()
-        .map_err(|e| format!("{url}: {e}"))
+    get(agent, url)?.into_string().map_err(|e| format!("{url}: {e}"))
 }
 
 /// One file into `path`, by way of `<path>.part`, so a file there is whole;
 /// `progress` told how many bytes are here and of how many (0 when the
 /// host does not say) as they come.
-pub fn download(
-    agent: &ureq::Agent,
-    url: &str,
-    path: &Path,
-    mut progress: impl FnMut(u64, u64),
-) -> Result<(), String> {
+pub fn download(agent: &ureq::Agent, url: &str, path: &Path, mut progress: impl FnMut(u64, u64)) -> Result<(), String> {
     let response = get(agent, url)?;
-    let total = response
-        .header("content-length")
-        .and_then(|n| n.trim().parse().ok())
-        .unwrap_or(0);
+    let total = response.header("content-length").and_then(|n| n.trim().parse().ok()).unwrap_or(0);
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
@@ -336,13 +314,7 @@ pub fn download(
 /// A picture a plan's rows name, downloaded before they are authored: its
 /// file under the media root, or `None` when there is none or it could
 /// not be had (counted in `failed`).
-pub fn picture(
-    agent: &ureq::Agent,
-    url: &str,
-    served: &str,
-    dir: &Path,
-    failed: &mut usize,
-) -> Option<String> {
+pub fn picture(agent: &ureq::Agent, url: &str, served: &str, dir: &Path, failed: &mut usize) -> Option<String> {
     if url.is_empty() {
         return None;
     }
@@ -372,10 +344,7 @@ fn get(agent: &ureq::Agent, url: &str) -> Result<ureq::Response, String> {
                     .and_then(|s| s.trim().parse().ok())
                     .map_or(Duration::from_secs(30), Duration::from_secs);
                 if wait > LONGEST {
-                    return Err(format!(
-                        "status code {code}, and to wait {}s",
-                        wait.as_secs()
-                    ));
+                    return Err(format!("status code {code}, and to wait {}s", wait.as_secs()));
                 }
                 std::thread::sleep(wait);
             }

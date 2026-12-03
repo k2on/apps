@@ -52,8 +52,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::domain::{
-    AddEpisode, AddShow, AddSong, DownloadProgress, Downloaded, Harken, Look, LookAt, Looked,
-    QueueDownload, SetChapters, SetTranscript, Subscription,
+    AddEpisode, AddShow, AddSong, DownloadProgress, Downloaded, Harken, Look, LookAt, Looked, QueueDownload, SetChapters, SetTranscript, Subscription,
 };
 use anyhow::{Context, Result};
 use ark::format::Encode;
@@ -71,9 +70,7 @@ use crate::sync::{Reader, Said};
 /// What the scanner will look at. Everything else in the directory —
 /// artwork, playlists, the stray `.DS_Store` — is not a track and is skipped
 /// in silence.
-pub const AUDIO: &[&str] = &[
-    "mp3", "flac", "ogg", "oga", "opus", "m4a", "m4b", "aac", "wav", "wv", "aiff", "aif",
-];
+pub const AUDIO: &[&str] = &["mp3", "flac", "ogg", "oga", "opus", "m4a", "m4b", "aac", "wav", "wv", "aiff", "aif"];
 
 /// Where music lives under the media root.
 ///
@@ -237,8 +234,7 @@ impl Scanner {
             roles,
         };
         let dir = replica_dir(&data);
-        let disk = Files::new(&dir)
-            .map_err(|e| anyhow::anyhow!("the scanner's replica in {}: {e}", dir.display()))?;
+        let disk = Files::new(&dir).map_err(|e| anyhow::anyhow!("the scanner's replica in {}: {e}", dir.display()))?;
         let config = Config::of(hosted.domain.clone());
         let mut client = ark_peer::Peer::open(config, who.clone(), Box::new(disk), false);
         // Each start is a login of its own: what the replica kept pending
@@ -292,8 +288,7 @@ impl Scanner {
                 .spawn(move || run(scan, client, hub, rx, heard, &stop, counts))
                 .context("starting the scanner")?
         };
-        tx.send(Nudge::All)
-            .context("the scanner stopped before it started")?;
+        tx.send(Nudge::All).context("the scanner stopped before it started")?;
 
         // The watch is best-effort: a directory that cannot be watched is
         // still scanned at boot, and saying so is better than refusing to
@@ -301,55 +296,43 @@ impl Scanner {
         let feeds = crate::feeds::dir(&data);
         let _ = std::fs::create_dir_all(&feeds);
         let events = tx.clone();
-        let watcher =
-            match notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
-                let Ok(event) = event else { return };
-                // Creates and writes, and a picture going. A removed *track* is
-                // not handled on purpose: the log is permanent, and a file
-                // disappearing is not evidence that somebody meant to delete
-                // the song — an unplugged disk looks exactly the same. A
-                // removed cover is only a directory whose tracks are offered
-                // again, with whatever cover they have now.
-                let gone = matches!(event.kind, notify::EventKind::Remove(_));
-                if !gone
-                    && !matches!(
-                        event.kind,
-                        notify::EventKind::Create(_) | notify::EventKind::Modify(_)
-                    )
-                {
-                    return;
+        let watcher = match notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+            let Ok(event) = event else { return };
+            // Creates and writes, and a picture going. A removed *track* is
+            // not handled on purpose: the log is permanent, and a file
+            // disappearing is not evidence that somebody meant to delete
+            // the song — an unplugged disk looks exactly the same. A
+            // removed cover is only a directory whose tracks are offered
+            // again, with whatever cover they have now.
+            let gone = matches!(event.kind, notify::EventKind::Remove(_));
+            if !gone && !matches!(event.kind, notify::EventKind::Create(_) | notify::EventKind::Modify(_)) {
+                return;
+            }
+            for path in event.paths {
+                if !gone || covers::is_image(&path) {
+                    let _ = events.send(Nudge::One(path));
                 }
-                for path in event.paths {
-                    if !gone || covers::is_image(&path) {
-                        let _ = events.send(Nudge::One(path));
+            }
+        }) {
+            Ok(mut w) => match w.watch(&root, RecursiveMode::Recursive) {
+                Ok(()) => {
+                    // A feed's episodes are in the data directory, and so
+                    // are their captions: read as they are written.
+                    if let Err(e) = w.watch(&feeds, RecursiveMode::NonRecursive) {
+                        eprintln!("harken-server: library: cannot watch {}: {e}", feeds.display());
                     }
+                    Some(w)
                 }
-            }) {
-                Ok(mut w) => match w.watch(&root, RecursiveMode::Recursive) {
-                    Ok(()) => {
-                        // A feed's episodes are in the data directory, and so
-                        // are their captions: read as they are written.
-                        if let Err(e) = w.watch(&feeds, RecursiveMode::NonRecursive) {
-                            eprintln!(
-                                "harken-server: library: cannot watch {}: {e}",
-                                feeds.display()
-                            );
-                        }
-                        Some(w)
-                    }
-                    Err(e) => {
-                        eprintln!(
-                            "harken-server: library: cannot watch {}: {e}",
-                            root.display()
-                        );
-                        None
-                    }
-                },
                 Err(e) => {
-                    eprintln!("harken-server: library: no filesystem watch available: {e}");
+                    eprintln!("harken-server: library: cannot watch {}: {e}", root.display());
                     None
                 }
-            };
+            },
+            Err(e) => {
+                eprintln!("harken-server: library: no filesystem watch available: {e}");
+                None
+            }
+        };
 
         Ok(Scanner {
             _watcher: watcher,
@@ -432,10 +415,7 @@ impl Prints {
         let disk: Box<dyn ark_peer::Disk> = match Files::new(&dir) {
             Ok(f) => Box::new(f),
             Err(e) => {
-                eprintln!(
-                    "harken-server: library: cannot keep prints in {}: {e}",
-                    dir.display()
-                );
+                eprintln!("harken-server: library: cannot keep prints in {}: {e}", dir.display());
                 Box::new(ark_peer::Memory::default())
             }
         };
@@ -523,12 +503,8 @@ impl Scan {
     /// what the last read said are the reader's own writes, and ask
     /// nothing.
     fn follow(&mut self, peer: &ark_peer::Peer) {
-        let now: Vec<Subscription> =
-            ark::db::read::<Harken, _>(&peer.log.store, |db| db.subscription.scan());
-        let moved: Vec<(String, String, i64)> = now
-            .iter()
-            .map(|s| (s.url.clone(), s.kind.clone(), s.keep))
-            .collect();
+        let now: Vec<Subscription> = ark::db::read::<Harken, _>(&peer.log.store, |db| db.subscription.scan());
+        let moved: Vec<(String, String, i64)> = now.iter().map(|s| (s.url.clone(), s.kind.clone(), s.keep)).collect();
         if self.followed.as_ref() == Some(&moved) {
             return;
         }
@@ -575,26 +551,23 @@ impl Scan {
             return;
         }
         self.listed = Some(head);
-        let mut here: Vec<(i64, i64, crate::transcribe::Job)> =
-            ark::db::read::<Harken, _>(&peer.log.store, |db| {
-                db.episode
-                    .scan()
-                    .into_iter()
-                    .filter_map(|e| {
-                        let m = db.media.get(e.media_id)?;
-                        let job = crate::transcribe::Job {
-                            path: self.path_of(&m.file),
-                            title: m.title.clone(),
-                            // A sermon is its preacher's.
-                            one_voice: m.kind == "sermon",
-                        };
-                        Some((e.published_ms, m.pos, job))
-                    })
-                    .collect()
-            });
-        here.retain(|(_, _, j)| {
-            j.path.is_file() && !crate::transcribe::captions_of(&j.path).exists()
+        let mut here: Vec<(i64, i64, crate::transcribe::Job)> = ark::db::read::<Harken, _>(&peer.log.store, |db| {
+            db.episode
+                .scan()
+                .into_iter()
+                .filter_map(|e| {
+                    let m = db.media.get(e.media_id)?;
+                    let job = crate::transcribe::Job {
+                        path: self.path_of(&m.file),
+                        title: m.title.clone(),
+                        // A sermon is its preacher's.
+                        one_voice: m.kind == "sermon",
+                    };
+                    Some((e.published_ms, m.pos, job))
+                })
+                .collect()
         });
+        here.retain(|(_, _, j)| j.path.is_file() && !crate::transcribe::captions_of(&j.path).exists());
         here.sort_by_key(|(published, pos, _)| std::cmp::Reverse((*published, *pos)));
         transcribe.want(here.into_iter().map(|(_, _, j)| j).collect());
     }
@@ -630,12 +603,7 @@ impl Scan {
             return 0;
         };
         let episode = ark::db::read::<Harken, _>(&peer.log.store, |db| {
-            let m = db
-                .media
-                .by(crate::domain::Media::FILE)
-                .from(&file)
-                .first()
-                .filter(|m| m.file == file)?;
+            let m = db.media.by(crate::domain::Media::FILE).from(&file).first().filter(|m| m.file == file)?;
             let e = db.episode.get(m.id)?;
             let chaptered = db.chapter.scan().iter().any(|c| c.media_id == m.id);
             Some((m.title, e.description, chaptered))
@@ -678,14 +646,7 @@ impl Scan {
             .to_bytes(),
         ));
         if !made.is_empty() {
-            calls.push(call(
-                "library.set_chapters",
-                SetChapters {
-                    file,
-                    chapters: made,
-                }
-                .to_bytes(),
-            ));
+            calls.push(call("library.set_chapters", SetChapters { file, chapters: made }.to_bytes()));
         }
         let plan = crate::sync::Plan {
             what: title.clone(),
@@ -710,15 +671,7 @@ fn pump(peer: &mut ark_peer::Peer) {
 /// The scanner's whole life: a peer whose handler does each look asked of
 /// the library (a [`Look`] row, `docs/plan-v5.md` S3a), and a loop turning
 /// what it is told to look at into looks asked.
-fn run(
-    mut scan: Scan,
-    mut peer: ark_peer::Peer,
-    hub: Handle,
-    rx: Receiver<Nudge>,
-    heard: Receiver<Said>,
-    stop: &AtomicBool,
-    counts: Arc<Counts>,
-) {
+fn run(mut scan: Scan, mut peer: ark_peer::Peer, hub: Handle, rx: Receiver<Nudge>, heard: Receiver<Said>, stop: &AtomicBool, counts: Arc<Counts>) {
     catch_up(&mut peer, &hub, stop);
     let root = scan.root.clone();
     let synced = counts.clone();
@@ -730,19 +683,12 @@ fn run(
     let looks = watch.clone();
     peer.handle::<Look>(move |p, job| {
         let Ok(mut scan) = looks.lock() else {
-            return Ok(Looked {
-                read: 0,
-                authored: 0,
-            });
+            return Ok(Looked { read: 0, authored: 0 });
         };
         let scan = &mut *scan;
         let nudges = match job.paths.is_empty() {
             true => vec![Nudge::All],
-            false => job
-                .paths
-                .iter()
-                .map(|r| Nudge::One(scan.root.join(r)))
-                .collect(),
+            false => job.paths.iter().map(|r| Nudge::One(scan.root.join(r))).collect(),
         };
         // A full look is every source read too: at boot, and the rescan a
         // person asks for.
@@ -779,9 +725,9 @@ fn run(
             }
             nudges.extend(rx.try_iter());
             // Captions are read here; anything else is a look.
-            let (captions, nudges): (Vec<Nudge>, Vec<Nudge>) = nudges.into_iter().partition(
-                |n| matches!(n, Nudge::One(p) if p.extension().is_some_and(|e| e == "vtt")),
-            );
+            let (captions, nudges): (Vec<Nudge>, Vec<Nudge>) = nudges
+                .into_iter()
+                .partition(|n| matches!(n, Nudge::One(p) if p.extension().is_some_and(|e| e == "vtt")));
             if let Ok(scan) = watch.lock() {
                 for n in captions {
                     if let Nudge::One(p) = n {
@@ -993,21 +939,12 @@ fn author(peer: &mut ark_peer::Peer, plan: &crate::sync::Plan) -> (usize, bool) 
         }
         match peer.mutate_bytes(call.name, call.input.clone()) {
             Ok(_) => authored += 1,
-            Err(why) => eprintln!(
-                "harken-server: {}: {} ({}) was refused: {why}",
-                plan.what, call.what, call.name
-            ),
+            Err(why) => eprintln!("harken-server: {}: {} ({}) was refused: {why}", plan.what, call.what, call.name),
         }
     }
     for want in &plan.files {
         let input = match want.here() {
-            true => (
-                DOWNLOADED,
-                Downloaded {
-                    file: want.file.clone(),
-                }
-                .to_bytes(),
-            ),
+            true => (DOWNLOADED, Downloaded { file: want.file.clone() }.to_bytes()),
             // Queued again only from nothing or a failure: a file queued
             // or downloading already is as it was.
             false if queued(peer, &want.file) => continue,
@@ -1028,11 +965,7 @@ fn author(peer: &mut ark_peer::Peer, plan: &crate::sync::Plan) -> (usize, bool) 
 /// Whether a file is queued or downloading already, as the replica has it.
 fn queued(peer: &ark_peer::Peer, file: &str) -> bool {
     ark::db::read::<Harken, _>(&peer.log.store, |db| {
-        let media = db
-            .media
-            .by(crate::domain::Media::FILE)
-            .from(&file.to_string())
-            .first();
+        let media = db.media.by(crate::domain::Media::FILE).from(&file.to_string()).first();
         media
             .filter(|m| m.file == file)
             .and_then(|m| db.download.get(m.id))
@@ -1100,10 +1033,7 @@ pub fn is_track(music: &Path, path: &Path) -> bool {
     if !path.starts_with(music) {
         return false;
     }
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|e| e.to_ascii_lowercase());
+    let ext = path.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase());
     ext.is_some_and(|e| AUDIO.contains(&e.as_str()))
 }
 
@@ -1231,10 +1161,7 @@ fn offer(peer: &mut ark_peer::Peer, scan: &mut Scan, covers: &mut Covers, path: 
             Offered::Authored
         }
         Err(why) => {
-            eprintln!(
-                "harken-server: library: {} was refused: {why}",
-                path.display()
-            );
+            eprintln!("harken-server: library: {} was refused: {why}", path.display());
             Offered::Read
         }
     }
@@ -1245,14 +1172,7 @@ fn offer(peer: &mut ark_peer::Peer, scan: &mut Scan, covers: &mut Covers, path: 
 /// if it would change something. Its tags say its title (else its file's
 /// name), who made it and its number; a folder has no dates, so it says
 /// none, and the show lists its episodes as they were added.
-fn offer_episode(
-    peer: &mut ark_peer::Peer,
-    scan: &mut Scan,
-    covers: &mut Covers,
-    path: &Path,
-    kind: &str,
-    show: &Path,
-) -> Offered {
+fn offer_episode(peer: &mut ark_peer::Peer, scan: &mut Scan, covers: &mut Covers, path: &Path, kind: &str, show: &Path) -> Offered {
     let Some(rel) = relative(&scan.root, path) else {
         return Offered::Not;
     };
@@ -1265,9 +1185,7 @@ fn offer_episode(
         size: meta.len() as i64,
         mtime: covers::mtime(&meta) as i64,
         artist,
-        covers: art
-            .as_ref()
-            .map_or(String::new(), |i| format!("{}@{}", i.rel, i.print)),
+        covers: art.as_ref().map_or(String::new(), |i| format!("{}@{}", i.rel, i.print)),
     };
     if let Some(was) = scan.prints.get(&rel) {
         if was == print(was.artist.clone()) && known_file(&peer.log.store, &rel) {
@@ -1277,11 +1195,7 @@ fn offer_episode(
     let Some(track) = read(path) else {
         return Offered::Not;
     };
-    let title = show
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or_default()
-        .to_string();
+    let title = show.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
     let add_show = AddShow {
         kind: kind.into(),
         title: title.clone(),
@@ -1290,18 +1204,10 @@ fn offer_episode(
         ..AddShow::default()
     }
     .to_bytes();
-    let stem = path
-        .file_stem()
-        .and_then(|n| n.to_str())
-        .unwrap_or_default()
-        .to_string();
+    let stem = path.file_stem().and_then(|n| n.to_str()).unwrap_or_default().to_string();
     let add_episode = AddEpisode {
         show: crate::domain::keys::show_key(kind, &title),
-        title: if track.title.trim().is_empty() {
-            stem
-        } else {
-            track.title.clone()
-        },
+        title: if track.title.trim().is_empty() { stem } else { track.title.clone() },
         duration_ms: track.duration_ms,
         file: rel.clone(),
         number: track.number,
@@ -1316,10 +1222,7 @@ fn offer_episode(
         match peer.mutate_bytes(name, input) {
             Ok(_) => authored = true,
             Err(why) => {
-                eprintln!(
-                    "harken-server: library: {} was refused: {why}",
-                    path.display()
-                );
+                eprintln!("harken-server: library: {} was refused: {why}", path.display());
                 return Offered::Read;
             }
         }
@@ -1416,23 +1319,13 @@ pub fn read_with_picture(path: &Path) -> Option<(Track, Option<Vec<u8>>)> {
     let tagged = Probe::open(path).ok()?.read().ok()?;
     let duration_ms = i64::try_from(tagged.properties().duration().as_millis()).unwrap_or(0);
     let tag = tagged.primary_tag().or_else(|| tagged.first_tag());
-    let text =
-        |v: Option<std::borrow::Cow<'_, str>>| v.map(|s| s.trim().to_string()).unwrap_or_default();
-    let item = |key: ItemKey| {
-        tag.and_then(|t| t.get_string(key))
-            .unwrap_or_default()
-            .trim()
-            .to_string()
-    };
+    let text = |v: Option<std::borrow::Cow<'_, str>>| v.map(|s| s.trim().to_string()).unwrap_or_default();
+    let item = |key: ItemKey| tag.and_then(|t| t.get_string(key)).unwrap_or_default().trim().to_string();
     // A tag that is there but unparseable is the same as no tag: a number
     // nobody can read is not a number. `3/12` is 3.
     let number = |key: ItemKey| {
         let v = item(key);
-        v.split('/')
-            .next()
-            .and_then(|n| n.trim().parse::<i64>().ok())
-            .unwrap_or(0)
-            .clamp(0, 999)
+        v.split('/').next().and_then(|n| n.trim().parse::<i64>().ok()).unwrap_or(0).clamp(0, 999)
     };
     let movement_no = number(ItemKey::MovementNumber);
     let movement = item(ItemKey::Movement);
@@ -1458,24 +1351,14 @@ pub fn read_with_picture(path: &Path) -> Option<(Track, Option<Vec<u8>>)> {
     let work = item(ItemKey::Work);
     let track = Track {
         title,
-        artist: if composer.is_empty() {
-            artist
-        } else {
-            composer
-        },
+        artist: if composer.is_empty() { artist } else { composer },
         album: text(tag.and_then(|t| t.album())),
         duration_ms,
         // The tag's own reading of it, which is where `3/12` becomes 3.
-        number: tag
-            .and_then(|t| t.track())
-            .map_or(0, i64::from)
-            .clamp(0, 999),
+        number: tag.and_then(|t| t.track()).map_or(0, i64::from).clamp(0, 999),
         performer,
         bpm: number(ItemKey::Bpm),
-        disc: tag
-            .and_then(|t| t.disk())
-            .map_or(0, i64::from)
-            .clamp(0, 999),
+        disc: tag.and_then(|t| t.disk()).map_or(0, i64::from).clamp(0, 999),
         catalogue: catalogue(&work),
         work,
         movement_no,
@@ -1488,9 +1371,7 @@ pub fn read_with_picture(path: &Path) -> Option<(Track, Option<Vec<u8>>)> {
 /// major, RV 68", "TWV 55:e1", "Op. 23", "BWV 988" — or empty: the last
 /// comma's part, when it starts with an index scholars keep.
 pub fn catalogue(work: &str) -> String {
-    const INDEXES: &[&str] = &[
-        "RV ", "BWV ", "HWV ", "TWV ", "K. ", "KV ", "Op. ", "D. ", "Hob. ", "WoO ", "L. ", "S. ",
-    ];
+    const INDEXES: &[&str] = &["RV ", "BWV ", "HWV ", "TWV ", "K. ", "KV ", "Op. ", "D. ", "Hob. ", "WoO ", "L. ", "S. "];
     match work.rsplit_once(", ") {
         Some((_, last)) if INDEXES.iter().any(|i| last.starts_with(i)) => last.trim().to_string(),
         _ => String::new(),
@@ -1500,8 +1381,7 @@ pub fn catalogue(work: &str) -> String {
 /// `n` as a movement is numbered: I, II, … XX, and plainly past that.
 fn roman(n: i64) -> String {
     const R: [&str; 20] = [
-        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV",
-        "XV", "XVI", "XVII", "XVIII", "XIX", "XX",
+        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX",
     ];
     match usize::try_from(n - 1).ok().and_then(|i| R.get(i)) {
         Some(r) => r.to_string(),
@@ -1528,11 +1408,7 @@ mod tests {
         };
         let mut p = Prints::load(dir.path().join("prints"));
         p.set(print.clone());
-        assert_eq!(
-            p.get(&print.path),
-            Some(print.clone()),
-            "before it is saved"
-        );
+        assert_eq!(p.get(&print.path), Some(print.clone()), "before it is saved");
         p.save(&["abc.png".to_string()].into());
         let p = Prints::load(dir.path().join("prints"));
         assert_eq!(p.get(&print.path), Some(print));
@@ -1547,23 +1423,14 @@ mod tests {
         assert!(is_track(&music, &root.join("music/loose.opus")));
         assert!(!is_track(&music, &root.join("music/Bach/cover.jpg")));
         assert!(!is_track(&music, &root.join("music/Bach/noext")));
-        assert!(
-            !is_track(&music, &root.join("podcasts/ep1.mp3")),
-            "audio, and not a track"
-        );
-        assert!(
-            !is_track(&music, &root.join("musicals/x.mp3")),
-            "a component, not a prefix"
-        );
+        assert!(!is_track(&music, &root.join("podcasts/ep1.mp3")), "audio, and not a track");
+        assert!(!is_track(&music, &root.join("musicals/x.mp3")), "a component, not a prefix");
     }
 
     #[test]
     fn the_log_carries_the_path_under_the_media_root() {
         let root = Path::new("/srv/media");
-        assert_eq!(
-            relative(root, &root.join("music/Bach/air.flac")).as_deref(),
-            Some("music/Bach/air.flac")
-        );
+        assert_eq!(relative(root, &root.join("music/Bach/air.flac")).as_deref(), Some("music/Bach/air.flac"));
         assert_eq!(relative(root, Path::new("/elsewhere/music/a.mp3")), None);
         assert_eq!(relative(root, root), None, "the root itself is not a file");
         assert_eq!(relative(root, &root.join("music/../../etc/passwd")), None);

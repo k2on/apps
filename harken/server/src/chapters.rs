@@ -58,11 +58,7 @@ pub fn chain(spec: &str) -> Vec<Box<dyn Chapterer>> {
 
 /// What the first of `chain` to have any says.
 pub fn first(chain: &[Box<dyn Chapterer>], about: &About, cues: &[CueAt]) -> Vec<ChapterAt> {
-    chain
-        .iter()
-        .map(|c| c.chapters(about, cues))
-        .find(|c| !c.is_empty())
-        .unwrap_or_default()
+    chain.iter().map(|c| c.chapters(about, cues)).find(|c| !c.is_empty()).unwrap_or_default()
 }
 
 fn chapter(start_ms: i64, title: String) -> ChapterAt {
@@ -82,15 +78,10 @@ fn words(text: &str) -> Vec<String> {
         .filter(|w| !STOP.contains(&w.as_str()) && !w.chars().all(|c| c.is_ascii_digit()))
         // A plural said as its singular, where taking the `s` off leaves
         // a word: `repositories` and `class` stay.
-        .map(
-            |w| match ["ies", "ss", "us", "is"].iter().any(|e| w.ends_with(e)) {
-                true => w,
-                false => w
-                    .strip_suffix('s')
-                    .filter(|s| s.len() >= 3)
-                    .map_or(w.clone(), str::to_string),
-            },
-        )
+        .map(|w| match ["ies", "ss", "us", "is"].iter().any(|e| w.ends_with(e)) {
+            true => w,
+            false => w.strip_suffix('s').filter(|s| s.len() >= 3).map_or(w.clone(), str::to_string),
+        })
         .collect()
 }
 
@@ -289,9 +280,7 @@ impl Blocks {
 /// before `until`; else the first at or after `ms`: where a chapter
 /// found by its block starts to the line.
 fn snap(cues: &[CueAt], ms: i64, until: i64, of: &HashSet<String>) -> i64 {
-    let from = cues
-        .iter()
-        .filter(|c| c.start_ms >= ms && c.start_ms < until);
+    let from = cues.iter().filter(|c| c.start_ms >= ms && c.start_ms < until);
     from.clone()
         .find(|c| words(&c.text).iter().any(|w| of.contains(w)))
         .or_else(|| from.clone().next())
@@ -329,10 +318,7 @@ impl Chapterer for Outline {
     }
 
     fn chapters(&self, about: &About, cues: &[CueAt]) -> Vec<ChapterAt> {
-        let topics: Vec<(String, Vec<String>)> = topics(about.description)
-            .into_iter()
-            .filter(|(_, w)| !w.is_empty())
-            .collect();
+        let topics: Vec<(String, Vec<String>)> = topics(about.description).into_iter().filter(|(_, w)| !w.is_empty()).collect();
         let blocks = Blocks::of(cues, Self::SPAN_MS);
         let n = blocks.len();
         if topics.len() < 2 || n < topics.len() {
@@ -346,11 +332,7 @@ impl Chapterer for Outline {
                 *seen_in.entry(w).or_insert(0) += 1;
             }
         }
-        let idf = |w: &str| {
-            seen_in
-                .get(w)
-                .map_or(0.0, |d| ((n as f64 + 1.0) / *d as f64).ln())
-        };
+        let idf = |w: &str| seen_in.get(w).map_or(0.0, |d| ((n as f64 + 1.0) / *d as f64).ln());
         // How much of each topic is said from each block on.
         let score: Vec<Vec<f64>> = topics
             .iter()
@@ -387,13 +369,7 @@ impl Chapterer for Outline {
             }
         }
         // The earliest of equals: a topic starts where it is first said.
-        let mut b = (0..n).fold(0, |m, x| {
-            if best[t_n - 1][x] > best[t_n - 1][m] {
-                x
-            } else {
-                m
-            }
-        });
+        let mut b = (0..n).fold(0, |m, x| if best[t_n - 1][x] > best[t_n - 1][m] { x } else { m });
         let mut picked = vec![0usize; t_n];
         for t in (0..t_n).rev() {
             picked[t] = b;
@@ -501,21 +477,16 @@ impl Chapterer for Tiling {
             })
             .collect();
         let mean = depth.iter().sum::<f64>() / depth.len() as f64;
-        let sd =
-            (depth.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / depth.len() as f64).sqrt();
+        let sd = (depth.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / depth.len() as f64).sqrt();
         // The deepest first, each far enough from those taken and from
         // either end, as many as the length allows.
-        let mut gaps: Vec<usize> = (0..depth.len())
-            .filter(|&i| depth[i] > mean + sd / 2.0)
-            .collect();
+        let mut gaps: Vec<usize> = (0..depth.len()).filter(|&i| depth[i] > mean + sd / 2.0).collect();
         gaps.sort_by(|a, b| depth[*b].total_cmp(&depth[*a]));
         let most = ((end as f64 / 3_600_000.0) * self.per_hour as f64).ceil() as usize;
         let mut cuts: Vec<i64> = vec![];
         for g in gaps {
             let at = blocks.starts[g + 1];
-            let clear = at >= self.shortest_ms
-                && end - at >= self.shortest_ms
-                && cuts.iter().all(|c| (c - at).abs() >= self.shortest_ms);
+            let clear = at >= self.shortest_ms && end - at >= self.shortest_ms && cuts.iter().all(|c| (c - at).abs() >= self.shortest_ms);
             if clear && cuts.len() < most {
                 cuts.push(at);
             }
@@ -544,11 +515,7 @@ impl Chapterer for Tiling {
             .enumerate()
             .map(|(i, (s, (title, of)))| {
                 let until = starts.get(i + 1).copied().unwrap_or(i64::MAX);
-                let at = if i == 0 {
-                    0
-                } else {
-                    snap(cues, *s, until, &of)
-                };
+                let at = if i == 0 { 0 } else { snap(cues, *s, until, &of) };
                 chapter(at, title)
             })
             .collect()
@@ -575,11 +542,7 @@ fn distinctive(parts: &[Vec<String>]) -> Vec<(String, HashSet<String>)> {
             let mut ranked: Vec<(&str, f64)> = tf.iter().map(|(w, n)| (*w, n * idf(w))).collect();
             ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(b.0)));
             let top: Vec<&str> = ranked.iter().take(3).map(|(w, _)| *w).collect();
-            let title = top
-                .iter()
-                .map(|w| capital(w))
-                .collect::<Vec<_>>()
-                .join(", ");
+            let title = top.iter().map(|w| capital(w)).collect::<Vec<_>>().join(", ");
             (title, top.into_iter().map(str::to_string).collect())
         })
         .collect()
@@ -587,9 +550,7 @@ fn distinctive(parts: &[Vec<String>]) -> Vec<(String, HashSet<String>)> {
 
 fn capital(w: &str) -> String {
     let mut c = w.chars();
-    c.next()
-        .map(|f| f.to_uppercase().chain(c).collect())
-        .unwrap_or_default()
+    c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -613,16 +574,10 @@ mod tests {
     }
 
     fn at(chapters: &[ChapterAt]) -> Vec<(i64, &str)> {
-        chapters
-            .iter()
-            .map(|c| (c.start_ms / 1000, c.title.as_str()))
-            .collect()
+        chapters.iter().map(|c| (c.start_ms / 1000, c.title.as_str())).collect()
     }
 
-    const NOTHING: About = About {
-        title: "",
-        description: "",
-    };
+    const NOTHING: About = About { title: "", description: "" };
 
     /// Two subjects one after the other are two chapters, cut where the
     /// one gives way to the other, each titled by its own words.
@@ -630,36 +585,16 @@ mod tests {
     #[test]
     fn tiling_cuts_where_the_words_change() {
         let mut cues = said(0, 15, &["kernel", "driver", "module", "compile"]);
-        cues.extend(said(
-            15 * 60_000,
-            15,
-            &["garden", "tomato", "soil", "water"],
-        ));
+        cues.extend(said(15 * 60_000, 15, &["garden", "tomato", "soil", "water"]));
         let made = Tiling::default().chapters(&NOTHING, &cues);
         assert_eq!(made.len(), 2, "{:?}", at(&made));
         assert_eq!(made[0].start_ms, 0);
-        assert!(
-            (made[1].start_ms - 15 * 60_000).abs() <= 20_000,
-            "{:?}",
-            at(&made)
-        );
-        assert!(
-            made[0].title.contains("Kernel") || made[0].title.contains("Driver"),
-            "{}",
-            made[0].title
-        );
-        assert!(
-            made[1].title.contains("Garden") || made[1].title.contains("Tomato"),
-            "{}",
-            made[1].title
-        );
+        assert!((made[1].start_ms - 15 * 60_000).abs() <= 20_000, "{:?}", at(&made));
+        assert!(made[0].title.contains("Kernel") || made[0].title.contains("Driver"), "{}", made[0].title);
+        assert!(made[1].title.contains("Garden") || made[1].title.contains("Tomato"), "{}", made[1].title);
         // An episode of one subject, or a short one, has none.
-        assert!(Tiling::default()
-            .chapters(&NOTHING, &said(0, 30, &["kernel", "driver"]))
-            .is_empty());
-        assert!(Tiling::default()
-            .chapters(&NOTHING, &said(0, 5, &["a"]))
-            .is_empty());
+        assert!(Tiling::default().chapters(&NOTHING, &said(0, 30, &["kernel", "driver"])).is_empty());
+        assert!(Tiling::default().chapters(&NOTHING, &said(0, 5, &["a"])).is_empty());
     }
 
     /// A description's list is its chapters, each where its words are

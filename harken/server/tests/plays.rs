@@ -61,26 +61,17 @@ fn a_play_made_offline_reaches_every_device_when_it_comes_back() {
     phone.connect(&server.url(), &token);
     let mut laptop = signed_in(&server, "max");
     let mut ana = signed_in(&server, "ana");
-    pump_until(&mut [&mut phone, &mut laptop, &mut ana], 10, |ps| {
-        ps.iter_mut().all(|p| p.linked())
-    });
+    pump_until(&mut [&mut phone, &mut laptop, &mut ana], 10, |ps| ps.iter_mut().all(|p| p.linked()));
 
     phone.disconnect();
     pump_until(&mut [&mut phone], 10, |ps| !ps[0].linked());
     let from = "album/Water Music";
-    phone.mutate(
-        "listening.record_play",
-        &played(&track("Hornpipe", 1), from),
-    );
+    phone.mutate("listening.record_play", &played(&track("Hornpipe", 1), from));
     // A clock that moves between them, so newest is a fact and not a tie
     // broken by an id.
     std::thread::sleep(std::time::Duration::from_millis(5));
     phone.mutate("listening.record_play", &played(&track("Bourrée", 2), from));
-    assert_eq!(
-        titles(&phone, "recently_played"),
-        ["Bourrée", "Hornpipe"],
-        "offline, at once"
-    );
+    assert_eq!(titles(&phone, "recently_played"), ["Bourrée", "Hornpipe"], "offline, at once");
     assert_eq!(titles(&phone, "last_played"), ["Bourrée"]);
     for _ in 0..40 {
         laptop.pump();
@@ -99,24 +90,11 @@ fn a_play_made_offline_reaches_every_device_when_it_comes_back() {
     });
     assert_eq!(titles(&laptop, "recently_played"), ["Bourrée", "Hornpipe"]);
     assert_eq!(titles(&laptop, "last_played"), ["Bourrée"]);
-    assert_eq!(
-        titles(&phone, "recently_played"),
-        ["Bourrée", "Hornpipe"],
-        "confirmed as it was made"
-    );
-    let row = laptop
-        .query::<Vec<Play>>("listening.last_played", &())
-        .unwrap()[0]
-        .clone();
+    assert_eq!(titles(&phone, "recently_played"), ["Bourrée", "Hornpipe"], "confirmed as it was made");
+    let row = laptop.query::<Vec<Play>>("listening.last_played", &()).unwrap()[0].clone();
     assert_eq!(row.from, from);
-    assert_eq!(
-        row.track, "00000000-0000-0000-0000-000000000002",
-        "the id as text"
-    );
-    assert!(
-        titles(&ana, "recently_played").is_empty(),
-        "somebody else's plays"
-    );
+    assert_eq!(row.track, "00000000-0000-0000-0000-000000000002", "the id as text");
+    assert!(titles(&ana, "recently_played").is_empty(), "somebody else's plays");
     assert!(titles(&ana, "last_played").is_empty());
     rt.block_on(server.stop());
 }

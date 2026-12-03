@@ -48,10 +48,7 @@ fn grown() -> Schema {
     };
     let mut s = harken();
     s.tables.push(Table {
-        columns: vec![
-            col("playlist_id", Type::Id("playlist".into())),
-            col("tag", Type::Text),
-        ],
+        columns: vec![col("playlist_id", Type::Id("playlist".into())), col("tag", Type::Text)],
         key: 2,
         refs: vec![Ref {
             column: 0,
@@ -64,11 +61,7 @@ fn grown() -> Schema {
 
 /// `schema` with `note`, an `Option<Text>`, appended to `playlist_item`.
 fn with_note(mut s: Schema) -> Schema {
-    let t = s
-        .tables
-        .iter_mut()
-        .find(|t| t.name == "playlist_item")
-        .unwrap();
+    let t = s.tables.iter_mut().find(|t| t.name == "playlist_item").unwrap();
     t.columns.push(Column {
         name: "note".into(),
         ty: Type::Option(Box::new(Type::Text)),
@@ -91,11 +84,7 @@ fn a_schema_follows_another_by_its_prefix() {
     assert_eq!(compat(&h, &h), Ok(()));
     assert_eq!(compat(&h, &grown()), Ok(()));
     assert_eq!(refused(compat(&grown(), &h)), "a table was removed");
-    assert_eq!(
-        compat(&h, &with_note(harken())),
-        Ok(()),
-        "an Option appended follows"
-    );
+    assert_eq!(compat(&h, &with_note(harken())), Ok(()), "an Option appended follows");
 }
 
 /// **What is not additive is refused**: a column reordered, retyped, or
@@ -133,10 +122,7 @@ fn what_is_not_additive_is_refused() {
 
 const NO_PLAYLIST: Id = [0; 16];
 fn media(p: &mut PeerProc) -> Vec<Id> {
-    ids_of(
-        &p.query("library", vec![("playlist_id", id(NO_PLAYLIST))]),
-        "id",
-    )
+    ids_of(&p.query("library", vec![("playlist_id", id(NO_PLAYLIST))]), "id")
 }
 
 fn playlist(p: &mut PeerProc, name: &str) -> Id {
@@ -146,10 +132,7 @@ fn playlist(p: &mut PeerProc, name: &str) -> Id {
 }
 
 fn add(p: &mut PeerProc, list: Id, m: Id) {
-    p.author(
-        "add_to_playlist",
-        vec![("playlist_id", id(list)), ("media_id", id(m))],
-    );
+    p.author("add_to_playlist", vec![("playlist_id", id(list)), ("media_id", id(m))]);
 }
 
 fn create(p: &mut PeerProc, name: &str) {
@@ -180,11 +163,7 @@ pub struct Old {
 /// The pinned revisions `checks.versions` hands over, `HARKEN_OLD_1_*`
 /// upward until one is missing.
 pub fn olds() -> Vec<Old> {
-    let var = |n: usize, k: &str| {
-        std::env::var(format!("HARKEN_OLD_{n}_{k}"))
-            .ok()
-            .filter(|v| !v.is_empty())
-    };
+    let var = |n: usize, k: &str| std::env::var(format!("HARKEN_OLD_{n}_{k}")).ok().filter(|v| !v.is_empty());
     (1..)
         .map_while(|n| {
             Some(Old {
@@ -235,10 +214,7 @@ fn version_1_an_old_peer_and_a_new_server() {
         create(&mut b, "New");
         add(&mut c, old, m[5]);
         let took = f.converged(&mut [&mut a, &mut b, &mut c]).took;
-        measured(
-            &format!("v1 {} old peer beside new ones, to converged", o.name),
-            t.elapsed(),
-        );
+        measured(&format!("v1 {} old peer beside new ones, to converged", o.name), t.elapsed());
         measured(&format!("v1 {} …the last settle", o.name), took);
     }
 }
@@ -261,11 +237,7 @@ fn version_4_a_server_upgraded_in_place() {
         let before = head(&f);
         let t = Instant::now();
         f.server.upgrade(vec![]);
-        assert_eq!(
-            head(&f),
-            before,
-            "the log keeps its head through the upgrade"
-        );
+        assert_eq!(head(&f), before, "the log keeps its head through the upgrade");
         let kept = playlist(&mut a, "Kept");
         let m = media(&mut b);
         add(&mut a, kept, m[0]);
@@ -274,10 +246,7 @@ fn version_4_a_server_upgraded_in_place() {
         for p in [&mut a, &mut b] {
             assert_eq!(p.status().denied, None, "{} was turned away", p.name);
         }
-        measured(
-            &format!("v4 {} upgrade in place, to converged", o.name),
-            t.elapsed(),
-        );
+        measured(&format!("v4 {} upgrade in place, to converged", o.name), t.elapsed());
         measured(&format!("v4 {} …the last settle", o.name), took);
     }
 }
@@ -306,12 +275,6 @@ fn version_5_a_client_upgraded_in_place() {
         a.bin = None;
         a.start();
         f.converged(&mut [&mut a, &mut b]);
-        measured(
-            &format!(
-                "v5 {} pending kept through the upgrade, to converged",
-                o.name
-            ),
-            t.elapsed(),
-        );
+        measured(&format!("v5 {} pending kept through the upgrade, to converged", o.name), t.elapsed());
     }
 }

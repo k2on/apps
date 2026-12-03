@@ -73,14 +73,8 @@ const BACKDROP: &[&str] = &["backdrop", "fanart"];
 /// a picture extracted under its hash is named with.
 pub fn routes(media: &Path, art: &Path, catalogue: &Path, feeds: &Path) -> Router {
     Router::new()
-        .nest_service(
-            &format!("/media/{}", crate::feeds::DIR),
-            ServeDir::new(feeds),
-        )
-        .nest_service(
-            &format!("/media/{}", crate::catalogue::DIR),
-            ServeDir::new(catalogue),
-        )
+        .nest_service(&format!("/media/{}", crate::feeds::DIR), ServeDir::new(feeds))
+        .nest_service(&format!("/media/{}", crate::catalogue::DIR), ServeDir::new(catalogue))
         .nest_service(&format!("/media/{ART}"), ServeDir::new(art))
         .nest_service(&format!("/media/{COVER}/:version"), ServeDir::new(media))
         .nest_service("/media", ServeDir::new(media))
@@ -94,10 +88,7 @@ pub fn is_image(path: &Path) -> bool {
 }
 
 fn stem(path: &Path) -> String {
-    path.file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase()
+    path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_ascii_lowercase()
 }
 
 /// `CD1`, `cd 2`, `Disc 1`, `disk2`: a directory that is one disc of a
@@ -172,20 +163,12 @@ pub struct Found {
 impl Found {
     /// The pictures' prints, as one string a track's fingerprint holds.
     pub fn print(&self) -> String {
-        let p = |i: &Option<Image>| {
-            i.as_ref()
-                .map_or(String::new(), |i| format!("{}@{}", i.rel, i.print))
-        };
+        let p = |i: &Option<Image>| i.as_ref().map_or(String::new(), |i| format!("{}@{}", i.rel, i.print));
         match &self.backdrop {
             // As it was before there were backdrops, so a print kept then
             // has not moved for a track that has none.
             None => format!("{}|{}", p(&self.album), p(&self.artist)),
-            Some(_) => format!(
-                "{}|{}|{}",
-                p(&self.album),
-                p(&self.artist),
-                p(&self.backdrop)
-            ),
+            Some(_) => format!("{}|{}|{}", p(&self.album), p(&self.artist), p(&self.backdrop)),
         }
     }
 }
@@ -274,18 +257,13 @@ impl Covers {
                 true => dir.parent().unwrap_or(dir).to_path_buf(),
                 false => dir.to_path_buf(),
             };
-            found.album = self
-                .cover_in(dir)
-                .or_else(|| match record.as_path() != dir {
-                    true => self.cover_in(&record),
-                    false => None,
-                });
+            found.album = self.cover_in(dir).or_else(|| match record.as_path() != dir {
+                true => self.cover_in(&record),
+                false => None,
+            });
             found.artist = self.named(&record, &["artist"]);
             found.backdrop = self.named(&record, BACKDROP);
-            if let Some(above) = record
-                .parent()
-                .filter(|a| a.starts_with(&self.music) && *a != self.music)
-            {
+            if let Some(above) = record.parent().filter(|a| a.starts_with(&self.music) && *a != self.music) {
                 let above = above.to_path_buf();
                 if found.artist.is_none() {
                     found.artist = self.named(&above, &["artist"]);
@@ -293,11 +271,7 @@ impl Covers {
                 if found.backdrop.is_none() {
                     found.backdrop = self.named(&above, BACKDROP);
                 }
-                let name = above
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or("")
-                    .to_string();
+                let name = above.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
                 found.above = self.named(&above, &["folder"]).map(|i| (name, i));
             }
         }
@@ -309,13 +283,10 @@ impl Covers {
     /// around it.
     pub fn beside(&mut self, dir: &Path, artist: &str) -> Found {
         let d = self.dir(dir);
-        let named =
-            |n: &str| !artist.trim().is_empty() && n.trim().eq_ignore_ascii_case(artist.trim());
+        let named = |n: &str| !artist.trim().is_empty() && n.trim().eq_ignore_ascii_case(artist.trim());
         Found {
             album: d.album,
-            artist: d
-                .artist
-                .or_else(|| d.above.filter(|(n, _)| named(n)).map(|(_, i)| i)),
+            artist: d.artist.or_else(|| d.above.filter(|(n, _)| named(n)).map(|(_, i)| i)),
             backdrop: d.backdrop,
         }
     }
@@ -335,18 +306,13 @@ impl Covers {
         if !path.exists() {
             // Beside and renamed in, so a fetch never reads half a picture,
             // and two scanners writing one picture each write all of it.
-            let tmp = self
-                .art
-                .join(format!(".{name}.{}.partial", std::process::id()));
+            let tmp = self.art.join(format!(".{name}.{}.partial", std::process::id()));
             let written = std::fs::create_dir_all(&self.art)
                 .and_then(|()| std::fs::write(&tmp, bytes))
                 .and_then(|()| std::fs::rename(&tmp, &path));
             if let Err(e) = written {
                 let _ = std::fs::remove_file(&tmp);
-                eprintln!(
-                    "harken-server: library: cannot keep a cover in {}: {e}",
-                    self.art.display()
-                );
+                eprintln!("harken-server: library: cannot keep a cover in {}: {e}", self.art.display());
                 return None;
             }
         }
@@ -360,8 +326,7 @@ impl Covers {
 pub fn embedded(tagged: &lofty::file::TaggedFile) -> Option<Vec<u8>> {
     use lofty::file::TaggedFileExt;
     use lofty::picture::PictureType;
-    let pictures: Vec<&lofty::picture::Picture> =
-        tagged.tags().iter().flat_map(|t| t.pictures()).collect();
+    let pictures: Vec<&lofty::picture::Picture> = tagged.tags().iter().flat_map(|t| t.pictures()).collect();
     pictures
         .iter()
         .find(|p| p.pic_type() == PictureType::CoverFront)
@@ -414,11 +379,7 @@ mod tests {
         assert_eq!(sniff(&[0xFF, 0xD8, 0xFF, 0xE0]), Some("jpg"));
         assert_eq!(sniff(b"\x89PNG\r\n\x1a\nrest"), Some("png"));
         assert_eq!(sniff(b"RIFF\0\0\0\0WEBPVP8 "), Some("webp"));
-        assert_eq!(
-            sniff(b"RIFF\0\0\0\0WAVEfmt "),
-            None,
-            "a WAV is not a picture"
-        );
+        assert_eq!(sniff(b"RIFF\0\0\0\0WAVEfmt "), None, "a WAV is not a picture");
         assert_eq!(sniff(b"<svg"), None);
         assert_eq!(sniff(b""), None);
     }
@@ -458,20 +419,14 @@ mod tests {
             Some("music/Bach/Goldberg/Folder.JPG".into()),
             "folder before front, any case"
         );
-        assert_eq!(
-            rel(bach.artist),
-            Some("music/Bach/Goldberg/artist.jpg".into())
-        );
+        assert_eq!(rel(bach.artist), Some("music/Bach/Goldberg/artist.jpg".into()));
         let satie = c.beside(&only, "Erik Satie");
         assert_eq!(
             rel(satie.album),
             Some("music/Satie/Gymnopedies/scan 1.webp".into()),
             "the only picture not the artist's"
         );
-        assert_eq!(
-            rel(satie.artist),
-            Some("music/Satie/Gymnopedies/artist.png".into())
-        );
+        assert_eq!(rel(satie.artist), Some("music/Satie/Gymnopedies/artist.png".into()));
         let partitas = c.beside(&cd, "Bach");
         assert_eq!(
             rel(partitas.album),
@@ -483,57 +438,24 @@ mod tests {
             Some("music/Bach/folder.jpg".into()),
             "the folder named for the artist"
         );
-        assert_eq!(
-            rel(c.beside(&cd, "Glenn Gould").artist),
-            None,
-            "and nobody else's"
-        );
-        assert_eq!(
-            c.beside(&two, "x"),
-            Found::default(),
-            "two pictures and no name is no cover"
-        );
-        assert_eq!(
-            c.beside(&music, "x"),
-            Found::default(),
-            "loose files are no record"
-        );
+        assert_eq!(rel(c.beside(&cd, "Glenn Gould").artist), None, "and nobody else's");
+        assert_eq!(c.beside(&two, "x"), Found::default(), "two pictures and no name is no cover");
+        assert_eq!(c.beside(&music, "x"), Found::default(), "loose files are no record");
     }
 
     #[test]
     fn a_picture_inside_a_file_is_written_once_by_its_hash() {
         let root = tempfile::tempdir().unwrap();
         let art = root.path().join("data/art");
-        let mut c = Covers::new(
-            root.path(),
-            &root.path().join("music"),
-            &art,
-            Default::default(),
-        );
+        let mut c = Covers::new(root.path(), &root.path().join("music"), &art, Default::default());
         let png = b"\x89PNG\r\n\x1a\none picture".to_vec();
         let v = c.extract(&png).unwrap();
         assert_eq!(v, format!(".art/{}.png", hex(&Sha256::digest(&png))));
-        assert_eq!(
-            std::fs::read(art.join(v.strip_prefix(".art/").unwrap())).unwrap(),
-            png
-        );
+        assert_eq!(std::fs::read(art.join(v.strip_prefix(".art/").unwrap())).unwrap(), png);
         assert_eq!(c.extract(&png).unwrap(), v);
-        let mut again = Covers::new(
-            root.path(),
-            &root.path().join("music"),
-            &art,
-            Default::default(),
-        );
-        assert_eq!(
-            again.extract(&png).unwrap(),
-            v,
-            "another look finds it written"
-        );
-        assert_eq!(
-            std::fs::read_dir(&art).unwrap().count(),
-            1,
-            "one file, and no partial left"
-        );
+        let mut again = Covers::new(root.path(), &root.path().join("music"), &art, Default::default());
+        assert_eq!(again.extract(&png).unwrap(), v, "another look finds it written");
+        assert_eq!(std::fs::read_dir(&art).unwrap().count(), 1, "one file, and no partial left");
         assert_eq!(c.extract(b"not a picture"), None);
     }
 }

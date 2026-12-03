@@ -21,9 +21,7 @@ use std::time::Duration;
 use ark::format::Encode;
 
 use crate::domain::keys::show_key;
-use crate::domain::{
-    AddEpisode, AddShow, ChapterAt, FeedRead, PersonOn, SetChapters, SetPeople, Subscription,
-};
+use crate::domain::{AddEpisode, AddShow, ChapterAt, FeedRead, PersonOn, SetChapters, SetPeople, Subscription};
 use crate::sync::{self, Call, Plan, Source, Want};
 
 /// Where under `/media` the downloads are served.
@@ -62,11 +60,7 @@ impl Source for Follow {
 
     /// Every feed followed, a plan each, gated on it still being followed.
     fn read(&mut self) -> (Vec<Plan>, usize) {
-        let subscriptions = self
-            .subscriptions
-            .lock()
-            .map(|s| s.clone())
-            .unwrap_or_default();
+        let subscriptions = self.subscriptions.lock().map(|s| s.clone()).unwrap_or_default();
         let agent = sync::agent();
         let mut failed = 0;
         let plans = subscriptions
@@ -108,12 +102,7 @@ fn call(name: &'static str, what: &str, input: &impl Encode) -> Call {
 
 /// One feed read: what it is, its show and its newest episodes as the
 /// subscription keeps them, their pictures downloaded into `dir`.
-pub fn plan(
-    agent: &ureq::Agent,
-    subscription: &Subscription,
-    dir: &Path,
-    failed: &mut usize,
-) -> Result<Plan, String> {
+pub fn plan(agent: &ureq::Agent, subscription: &Subscription, dir: &Path, failed: &mut usize) -> Result<Plan, String> {
     let url = &subscription.url;
     let xml = sync::text(agent, url)?;
     let channel = parse(&xml).map_err(|e| format!("{url}: {e}"))?;
@@ -121,8 +110,7 @@ pub fn plan(
         return Err(format!("{url}: the feed has no title"));
     }
     let kind = &subscription.kind;
-    let picture =
-        |u: &str, failed: &mut usize| sync::picture(agent, u, DIR, dir, failed).unwrap_or_default();
+    let picture = |u: &str, failed: &mut usize| sync::picture(agent, u, DIR, dir, failed).unwrap_or_default();
     let read = FeedRead {
         url: url.clone(),
         title: channel.title.clone(),
@@ -138,10 +126,7 @@ pub fn plan(
         feed: url.clone(),
         link: channel.link.clone(),
     };
-    let mut calls = vec![
-        call("library.feed_read", url, &read),
-        call("library.add_show", &channel.title, &show),
-    ];
+    let mut calls = vec![call("library.feed_read", url, &read), call("library.add_show", &channel.title, &show)];
     let id = show_key(kind, &channel.title);
     let take = match subscription.keep {
         n if n <= 0 => channel.items.len(),
@@ -156,11 +141,7 @@ pub fn plan(
         };
         let episode = AddEpisode {
             show: id.clone(),
-            title: if item.title.is_empty() {
-                item.guid.clone()
-            } else {
-                item.title.clone()
-            },
+            title: if item.title.is_empty() { item.guid.clone() } else { item.title.clone() },
             duration_ms: item.duration_ms,
             file: want.file.clone(),
             guid: item.guid.clone(),
@@ -248,10 +229,7 @@ pub struct Item {
 /// Read a feed's RSS. Its items newest first, those with no audio left out.
 pub fn parse(xml: &str) -> Result<Channel, String> {
     let doc = roxmltree::Document::parse(xml).map_err(|e| format!("not RSS: {e}"))?;
-    let channel = doc
-        .descendants()
-        .find(|n| n.has_tag_name("channel"))
-        .ok_or("not RSS: no <channel>")?;
+    let channel = doc.descendants().find(|n| n.has_tag_name("channel")).ok_or("not RSS: no <channel>")?;
     let text = |n: roxmltree::Node, name: &str, ns: Option<&str>| {
         n.children()
             .find(|c| c.tag_name().name() == name && c.tag_name().namespace() == ns)
@@ -286,18 +264,13 @@ pub fn parse(xml: &str) -> Result<Channel, String> {
         .filter_map(|i| {
             let enclosure = i.children().find(|c| c.has_tag_name("enclosure"))?;
             let url = enclosure.attribute("url")?.trim().to_string();
-            let audio = enclosure
-                .attribute("type")
-                .is_none_or(|t| t.starts_with("audio") || t.is_empty());
+            let audio = enclosure.attribute("type").is_none_or(|t| t.starts_with("audio") || t.is_empty());
             (audio && !url.is_empty()).then(|| Item {
                 title: text(i, "title", None),
                 guid: or(text(i, "guid", None), url.clone()),
                 published_ms: rfc2822(&text(i, "pubDate", None)).unwrap_or(0),
                 duration_ms: duration(&text(i, "duration", Some(ITUNES))),
-                description: plain(&or(
-                    text(i, "summary", Some(ITUNES)),
-                    text(i, "description", None),
-                )),
+                description: plain(&or(text(i, "summary", Some(ITUNES)), text(i, "description", None))),
                 art: itunes_image(i),
                 season: text(i, "season", Some(ITUNES)).parse().unwrap_or(0),
                 number: text(i, "episode", Some(ITUNES)).parse().unwrap_or(0),
@@ -316,14 +289,8 @@ pub fn parse(xml: &str) -> Result<Channel, String> {
     items.sort_by_key(|i| std::cmp::Reverse(i.published_ms));
     Ok(Channel {
         title: text(channel, "title", None),
-        author: or(
-            text(channel, "author", Some(ITUNES)),
-            text(channel, "managingEditor", None),
-        ),
-        description: plain(&or(
-            text(channel, "summary", Some(ITUNES)),
-            text(channel, "description", None),
-        )),
+        author: or(text(channel, "author", Some(ITUNES)), text(channel, "managingEditor", None)),
+        description: plain(&or(text(channel, "summary", Some(ITUNES)), text(channel, "description", None))),
         art: or(itunes_image(channel), rss_image),
         link: text(channel, "link", None),
         people: people(channel),
@@ -356,9 +323,7 @@ fn people(node: roxmltree::Node) -> Vec<PersonOn> {
 
 fn capitalised(s: &str) -> String {
     let mut c = s.chars();
-    c.next()
-        .map(|f| f.to_uppercase().chain(c).collect())
-        .unwrap_or_default()
+    c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
 /// An item's Podlove Simple Chapters, in order.
@@ -399,9 +364,7 @@ fn json_chapters(agent: &ureq::Agent, url: &str, dir: &Path, failed: &mut usize)
             return vec![];
         }
     }
-    std::fs::read_to_string(&want.path)
-        .map(|j| chapters_of(&j))
-        .unwrap_or_default()
+    std::fs::read_to_string(&want.path).map(|j| chapters_of(&j)).unwrap_or_default()
 }
 
 /// A JSON chapters file (`{"chapters": [{"startTime", "title", "url",
@@ -467,11 +430,9 @@ pub fn rfc2822(s: &str) -> Option<i64> {
     let mut parts = s.split_whitespace();
     let day: i64 = parts.next()?.parse().ok()?;
     let month = parts.next()?.get(..3)?.to_ascii_lowercase();
-    let month = [
-        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
-    ]
-    .iter()
-    .position(|m| *m == month)? as i64
+    let month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+        .iter()
+        .position(|m| *m == month)? as i64
         + 1;
     let mut year: i64 = parts.next()?.parse().ok()?;
     if year < 100 {
@@ -479,11 +440,7 @@ pub fn rfc2822(s: &str) -> Option<i64> {
     }
     let time = parts.next().unwrap_or("00:00:00");
     let mut hms = time.split(':').map(|p| p.parse::<i64>().ok());
-    let (h, m, sec) = (
-        hms.next()??,
-        hms.next()??,
-        hms.next().flatten().unwrap_or(0),
-    );
+    let (h, m, sec) = (hms.next()??, hms.next()??, hms.next().flatten().unwrap_or(0));
     let offset_min = match parts.next().unwrap_or("+0000") {
         z if z.len() == 5 && (z.starts_with('+') || z.starts_with('-')) => {
             let n: i64 = z[1..].parse().ok()?;
@@ -537,8 +494,7 @@ pub fn plain(html: &str) -> String {
                 let closing = t.starts_with('/');
                 out.push_str(match name.as_str() {
                     "li" if !closing => "\n• ",
-                    "li" | "p" | "br" | "div" | "ol" | "ul" | "h1" | "h2" | "h3" | "h4" | "h5"
-                    | "h6" => "\n",
+                    "li" | "p" | "br" | "div" | "ol" | "ul" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => "\n",
                     _ => " ",
                 });
                 tag = None;
@@ -616,16 +572,9 @@ mod tests {
         assert_eq!(c.description, "Real chats with brilliant Nixers");
         assert_eq!(c.art, "https://img/show.jpg");
         let titles: Vec<&str> = c.items.iter().map(|i| i.title.as_str()).collect();
-        assert_eq!(
-            titles,
-            ["Nix Freaks 51", "Nix Freaks 50"],
-            "the video is left out"
-        );
+        assert_eq!(titles, ["Nix Freaks 51", "Nix Freaks 50"], "the video is left out");
         assert_eq!(c.items[0].duration_ms, 125_000);
-        assert_eq!(
-            c.items[0].guid, "https://media/51.mp3",
-            "no guid: the audio's URL"
-        );
+        assert_eq!(c.items[0].guid, "https://media/51.mp3", "no guid: the audio's URL");
         assert_eq!(c.items[0].description, "Wild & spontaneous");
         assert_eq!(c.items[1].duration_ms, 3_723_000);
         assert_eq!((c.items[1].guid.as_str(), c.items[1].number), ("ep-50", 50));
@@ -645,29 +594,13 @@ mod tests {
         </channel></rss>"#;
         let c = parse(rss).unwrap();
         let a = c.items.iter().find(|i| i.title == "A").unwrap();
-        let read: Vec<(i64, &str, &str)> = a
-            .chapters
-            .iter()
-            .map(|c| (c.start_ms, c.title.as_str(), c.url.as_str()))
-            .collect();
+        let read: Vec<(i64, &str, &str)> = a.chapters.iter().map(|c| (c.start_ms, c.title.as_str(), c.url.as_str())).collect();
         assert_eq!(read, [(0, "Intro", "https://x"), (62_500, "News", "")]);
         let b = c.items.iter().find(|i| i.title == "B").unwrap();
-        assert_eq!(
-            (b.chapters.len(), b.chapters_url.as_str()),
-            (0, "https://m/b.json")
-        );
+        assert_eq!((b.chapters.len(), b.chapters_url.as_str()), (0, "https://m/b.json"));
         let json = r#"{"version":"1.2.0","chapters":[{"startTime":95.5,"title":"Two","img":"https://i"},{"startTime":0,"title":"One"},{"startTime":40,"title":"Hidden","toc":false}]}"#;
-        let read: Vec<(i64, String, String)> = chapters_of(json)
-            .into_iter()
-            .map(|c| (c.start_ms, c.title, c.image))
-            .collect();
-        assert_eq!(
-            read,
-            [
-                (0, "One".into(), "".into()),
-                (95_500, "Two".into(), "https://i".into())
-            ]
-        );
+        let read: Vec<(i64, String, String)> = chapters_of(json).into_iter().map(|c| (c.start_ms, c.title, c.image)).collect();
+        assert_eq!(read, [(0, "One".into(), "".into()), (95_500, "Two".into(), "https://i".into())]);
         assert!(chapters_of("not json").is_empty());
     }
 
@@ -686,24 +619,14 @@ mod tests {
         </channel></rss>"#;
         let c = parse(rss).unwrap();
         let who = |people: &[PersonOn]| -> Vec<(String, String, String)> {
-            people
-                .iter()
-                .map(|p| (p.name.clone(), p.role.clone(), p.art.clone()))
-                .collect()
+            people.iter().map(|p| (p.name.clone(), p.role.clone(), p.art.clone())).collect()
         };
-        assert_eq!(
-            who(&c.people),
-            [("Shahar \"Dawn\" Or".into(), "Host".into(), "".into())]
-        );
+        assert_eq!(who(&c.people), [("Shahar \"Dawn\" Or".into(), "Host".into(), "".into())]);
         let a = c.items.iter().find(|i| i.title == "A").unwrap();
         assert_eq!(
             who(&a.people),
             [
-                (
-                    "Shahar \"Dawn\" Or".into(),
-                    "Host".into(),
-                    "https://i/h.jpg".into()
-                ),
+                ("Shahar \"Dawn\" Or".into(), "Host".into(), "https://i/h.jpg".into()),
                 ("Jacek Galowicz".into(), "Guest".into(), "".into())
             ]
         );
@@ -715,14 +638,8 @@ mod tests {
     #[test]
     fn a_pub_date_is_milliseconds_since_1970() {
         assert_eq!(rfc2822("Thu, 01 Jan 1970 00:00:00 +0000"), Some(0));
-        assert_eq!(
-            rfc2822("Sun, 25 Oct 2026 16:01:48 +0000"),
-            Some(1_792_944_108_000)
-        );
-        assert_eq!(
-            rfc2822("Sun, 25 Oct 2026 17:01:48 +0100"),
-            Some(1_792_944_108_000)
-        );
+        assert_eq!(rfc2822("Sun, 25 Oct 2026 16:01:48 +0000"), Some(1_792_944_108_000));
+        assert_eq!(rfc2822("Sun, 25 Oct 2026 17:01:48 +0100"), Some(1_792_944_108_000));
         assert_eq!(rfc2822("25 Oct 2026 11:01:48 EST"), Some(1_792_944_108_000));
         assert_eq!(rfc2822("yesterday"), None);
     }

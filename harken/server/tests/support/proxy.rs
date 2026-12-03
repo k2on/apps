@@ -251,16 +251,9 @@ impl Proxy {
     /// [`Proxy::last_payload`] of the last of the recent frames whose
     /// payload `want` picks: what [`Proxy::replay_where`] would send again.
     pub fn last_payload_where(&self, want: impl Fn(&[u8]) -> bool) -> Option<Vec<u8>> {
-        let c = self
-            .conns()
-            .into_iter()
-            .rev()
-            .find(|c| !c.tainted.load(Ordering::SeqCst))?;
+        let c = self.conns().into_iter().rev().find(|c| !c.tainted.load(Ordering::SeqCst))?;
         let last = c.last.lock().unwrap();
-        last.iter()
-            .rev()
-            .find(|(_, p)| want(p))
-            .map(|(_, p)| p.clone())
+        last.iter().rev().find(|(_, p)| want(p)).map(|(_, p)| p.clone())
     }
 
     /// Send the client's last binary frame on the newest connection to the
@@ -272,26 +265,14 @@ impl Proxy {
     /// [`Proxy::replay_last`] of the last of the recent frames whose
     /// payload `want` picks.
     pub fn replay_where(&self, want: impl Fn(&[u8]) -> bool) -> bool {
-        let Some(c) = self
-            .conns()
-            .into_iter()
-            .rev()
-            .find(|c| !c.tainted.load(Ordering::SeqCst))
-        else {
+        let Some(c) = self.conns().into_iter().rev().find(|c| !c.tainted.load(Ordering::SeqCst)) else {
             return false;
         };
         let Some(server) = &c.server else {
             return false;
         };
         let _whole = c.to_server.lock().unwrap();
-        let frame = c
-            .last
-            .lock()
-            .unwrap()
-            .iter()
-            .rev()
-            .find(|(_, p)| want(p))
-            .map(|(f, _)| f.clone());
+        let frame = c.last.lock().unwrap().iter().rev().find(|(_, p)| want(p)).map(|(f, _)| f.clone());
         match frame {
             Some(f) => (&*server).write_all(&f).is_ok(),
             None => false,
@@ -304,12 +285,7 @@ impl Proxy {
     /// whole, on the newest connection — a frame the client never sent.
     /// What a falsification uses to show a check would see one.
     pub fn inject(&self, payload: &[u8]) -> bool {
-        let Some(c) = self
-            .conns()
-            .into_iter()
-            .rev()
-            .find(|c| !c.tainted.load(Ordering::SeqCst))
-        else {
+        let Some(c) = self.conns().into_iter().rev().find(|c| !c.tainted.load(Ordering::SeqCst)) else {
             return false;
         };
         let Some(server) = &c.server else {
@@ -387,11 +363,7 @@ fn open(shared: &Arc<Shared>, client: TcpStream) {
     for up in [true, false] {
         let (shared, conn) = (shared.clone(), conn.clone());
         let _ = std::thread::Builder::new()
-            .name(format!(
-                "proxy-conn-{}-{}",
-                conn.id,
-                if up { "up" } else { "down" }
-            ))
+            .name(format!("proxy-conn-{}-{}", conn.id, if up { "up" } else { "down" }))
             .spawn(move || forward(&shared, &conn, up));
     }
 }
@@ -425,11 +397,7 @@ fn gate(shared: &Shared, conn: &Conn) -> Gate {
                     st.mode = Mode::Pass;
                     continue;
                 }
-                st = shared
-                    .changed
-                    .wait_timeout(st, (until - now).min(SLICE))
-                    .unwrap()
-                    .0;
+                st = shared.changed.wait_timeout(st, (until - now).min(SLICE)).unwrap().0;
             }
         }
     }
@@ -461,14 +429,7 @@ fn forward(shared: &Shared, conn: &Conn, up: bool) {
                 return;
             }
             Ok(n) => n,
-            Err(e)
-                if matches!(
-                    e.kind(),
-                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
-                ) =>
-            {
-                continue
-            }
+            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted) => continue,
             Err(_) => {
                 if !conn.tainted.load(Ordering::SeqCst) {
                     conn.cut();
@@ -584,11 +545,7 @@ impl Frames {
             Phase::Head => {
                 let end = self.buf.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
                 let head = String::from_utf8_lossy(&self.buf[..end]).to_ascii_lowercase();
-                self.phase = if head.contains("upgrade: websocket") {
-                    Phase::Ws
-                } else {
-                    Phase::Raw
-                };
+                self.phase = if head.contains("upgrade: websocket") { Phase::Ws } else { Phase::Raw };
                 return Some(Unit {
                     bytes: self.buf.drain(..end).collect(),
                     binary: None,
@@ -620,10 +577,7 @@ impl Frames {
                 if b.len() < 10 {
                     return None;
                 }
-                (
-                    u64::from_be_bytes(b[2..10].try_into().unwrap()) as usize,
-                    10,
-                )
+                (u64::from_be_bytes(b[2..10].try_into().unwrap()) as usize, 10)
             }
             n => (n as usize, 2),
         };
@@ -689,19 +643,13 @@ mod tests {
         assert_eq!(units[1].binary.as_deref(), Some(&b"hi"[..]));
         assert_eq!(units[2].binary.as_deref(), Some(&big[..]));
         assert!(units[3].binary.is_none(), "a ping is not a binary frame");
-        assert_eq!(
-            units.iter().map(|u| u.bytes.len()).sum::<usize>(),
-            wire.len()
-        );
+        assert_eq!(units.iter().map(|u| u.bytes.len()).sum::<usize>(), wire.len());
 
         // A request that is not an upgrade has a body, and it is not frames.
         let mut f = Frames::default();
         f.push(b"POST /auth/exchange HTTP/1.1\r\nContent-Length: 4\r\n\r\n{\"c\"");
         assert!(f.next_unit().is_some());
-        assert_eq!(
-            f.next_unit().map(|u| u.bytes).as_deref(),
-            Some(&b"{\"c\""[..])
-        );
+        assert_eq!(f.next_unit().map(|u| u.bytes).as_deref(), Some(&b"{\"c\""[..]));
         assert!(f.next_unit().is_none());
     }
 }
