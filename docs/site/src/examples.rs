@@ -604,9 +604,9 @@ fn sidebar_(c: Canvas) -> Picture {
             press: (),
         })
         .collect();
-    let bar = container(sidebar::view(items, cursor, focused, sidebar::WIDTH, 8.0, "example-sidebar")).height(300);
+    let bar = container(sidebar::view(items, cursor, focused, sidebar::width(), 8.0, "example-sidebar")).height(300);
     let page = container(text("The page for Collections").size(13)).padding(16);
-    c.paint(match room < sidebar::WIDTH + 160.0 {
+    c.paint(match room < sidebar::width() + 160.0 {
         true => column![bar, page].into(),
         false => row![bar, page].into(),
     })
