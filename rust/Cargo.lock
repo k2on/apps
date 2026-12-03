@@ -523,6 +523,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ark-theme"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ark-ui-gen"
 version = "0.1.0"
 dependencies = [
