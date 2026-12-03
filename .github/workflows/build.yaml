@@ -66,6 +66,7 @@ on:
       - "revelation/**"
       - "ui/**"
       - "modules/**"
+      - "themes/**"
       - "rust/**"
       - "nix/**"
       - "flake.nix"

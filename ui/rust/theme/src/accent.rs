@@ -9,7 +9,7 @@
 //! one that reads on every dark ground.
 
 use crate::rgb::Oklch;
-use crate::{Colors, Rgb, Side, Squares};
+use crate::{Colors, Rgb, Side, Squares, Tokens};
 
 /// WCAG 2's ratio text needs on its ground.
 pub(crate) const TEXT: f32 = 4.5;
@@ -72,15 +72,17 @@ fn legible(from: Oklch, toward: f32, grounds: &[Rgb], floor: f32) -> Rgb {
 }
 
 impl Accent {
-    /// The accent worked out from `color`, over the neutrals in `colors`.
-    pub fn of(color: Rgb, colors: &Colors) -> Accent {
+    /// The accent worked out from `color` over `tokens`' neutrals: the
+    /// way a theme works an accent out unless it says otherwise.
+    pub fn derive(color: Rgb, tokens: &Tokens) -> Accent {
+        let colors = &tokens.colors;
         let given = color.oklch();
         let hue = |l: f32, c: f32| Oklch {
             l,
             c: c.min(given.c),
             h: given.h,
         };
-        let wash = crate::defaults::WASH;
+        let wash = tokens.wash;
 
         let side = |s: &Side, dark: bool| -> AccentSide {
             let grounds = grounds(s, wash.over(s, dark));
@@ -117,7 +119,7 @@ impl Accent {
 
         let light = side(&colors.light, false);
         let dark = side(&colors.dark, true);
-        let neutral = crate::defaults::SQUARES;
+        let neutral = tokens.squares;
         let pair = |a: (f32, f32), b: (f32, f32)| [hue(a.0, a.1).rgb(), hue(b.0, b.1).rgb()];
         let squares = Squares {
             light: [pair((0.88, 0.07), (0.76, 0.10)), pair((0.90, 0.035), (0.80, 0.06)), neutral.light[0]],

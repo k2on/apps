@@ -80,7 +80,7 @@
       channelsOf = pkgs: import ./nix/channels.nix { inherit lib pkgs self; };
       arkApps = [ "harken" "money" "revelation" ];
 
-      rustDirs = [ "rust" "ui/rust" "modules" ] ++ lib.concatMap (app: map (p: "${app}/${p}") [ "Cargo.toml" "rustfmt.toml" "src" "tests" "server" ]) [ "harken" "money" ];
+      rustDirs = [ "rust" "ui/rust" "modules" "themes" ] ++ lib.concatMap (app: map (p: "${app}/${p}") [ "Cargo.toml" "rustfmt.toml" "src" "tests" "server" ]) [ "harken" "money" ];
       # The wasm-bindgen CLI must be the exact version of the `wasm-bindgen`
       # crate the workspace locked, or the glue it writes does not match the
       # module's imports and the page fails at load with a name nobody

@@ -1,0 +1,10 @@
+[package]
+name = "ark-theme-standard"
+workspace = "../../rust"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "The standard theme: a white page and a charcoal one, greys that are grey, the system blue until an app gives its accent. Data only, as every theme is (ark-theme)."
+
+[dependencies]
+ark-theme = { path = "../../ui/rust/theme" }

@@ -7,92 +7,92 @@ crate::tokens! {
     /// How everything moves (ui/docs/motion.md): every spring, fade, flick and press.
     Motion {
         /// The one stiffness every move rides: a page, the player, a sheet, a row.
-        stiffness: f32 = 700.0,
+        stiffness: f32,
         /// The damping of a move nothing threw: arrives and stops.
-        r#move: f32 = 1.0,
+        r#move: f32,
         /// The damping of a move a flick threw: its momentum spending itself.
-        momentum: f32 = 0.8,
+        momentum: f32,
         /// The damping of how large a thing is and what of it shows: never past its size.
-        size: f32 = 1.0,
+        size: f32,
         /// The stiffness of a fade, a hover, and the stand-in when motion is reduced.
-        fade_stiffness: f32 = 2500.0,
+        fade_stiffness: f32,
         /// Where a 0..1 progress counts as there.
-        rest: f32 = 0.0005,
+        rest: f32,
         /// Where a move in pixels counts as there.
-        rest_px: f32 = 0.5,
+        rest_px: f32,
         /// The most a settle may take, in milliseconds.
-        cap_ms: u64 = 450,
+        cap_ms: u64,
         /// A release at least this fast, a second, was a flick.
-        flick: f32 = 500.0,
+        flick: f32,
         /// How much of its speed a projected release keeps each millisecond.
-        deceleration: f32 = 0.998,
+        deceleration: f32,
         /// The same, for a release that decides an act: a skip, going back.
-        snappy: f32 = 0.99,
+        snappy: f32,
         /// A sideways swipe at least this share of what was swiped, where it was going, skips.
-        skip: f32 = 0.25,
+        skip: f32,
         /// The most a back gesture's preview comes, as a share of what it previews.
-        preview: f32 = 0.1,
+        preview: f32,
         /// How much of the gesture brings the preview 63% of the way.
-        give: f32 = 0.12,
+        give: f32,
         /// How small a pressed cover or chip gives.
-        press: f32 = 0.97,
+        press: f32,
         /// The least a thing scales from when it enters.
-        enter_scale: f32 = 0.95,
+        enter_scale: f32,
         /// How hard a drag past its edge pulls back: Apple's rubber band's constant.
-        rubber_band: f32 = 0.55,
+        rubber_band: f32,
         /// How large a row held to be dragged grows.
-        lift: f32 = 1.02,
+        lift: f32,
         /// How far open a dialog is when the page under it is all the way dimmed.
-        dim_lead: f32 = 0.75,
+        dim_lead: f32,
         /// The most a pinched photo grows, as a multiple of the size it is fitted at.
-        zoom_max: f32 = 4.0,
+        zoom_max: f32,
         /// What a double tap zooms a photo to.
-        zoom_tap: f32 = 2.5,
+        zoom_tap: f32,
         /// How far a page or a step slides as it comes or goes, as a share of its width.
-        shift: f32 = 0.2,
+        shift: f32,
         /// How small a cover is drawn while what it plays is paused.
-        paused_scale: f32 = 0.9,
+        paused_scale: f32,
         /// How far a thing that comes in where it stays rises as it comes: a nudge.
-        rise: f32 = 8.0,
+        rise: f32,
         /// How hard a scroll past its end is pulled: Gecko's resistance, 1/this of a pixel at the edge.
-        band_resistance: f32 = 16.0,
+        band_resistance: f32,
         /// How many of Gecko's pixels of pull one trackpad pixel is.
-        band_gain: f32 = 4.0,
+        band_gain: f32,
         /// The most one move draws a band further, in pixels.
-        band_step: f32 = 8.0,
+        band_step: f32,
         /// The stiffness a band springs back on: Firefox's overscroll spring.
-        band_stiffness: f32 = 200.0,
+        band_stiffness: f32,
         /// The damping a band springs back with: a touch over critically damped.
-        band_damping: f32 = 1.1,
+        band_damping: f32,
         /// The share of a release's speed a band springs back set off at.
-        band_throw: f32 = 0.5,
+        band_throw: f32,
         /// The fastest a band springs back set off, a second.
-        band_fling_max: f32 = 10000.0,
+        band_fling_max: f32,
         /// Within this of the edge, in pixels, a band has sprung back.
-        band_rest: f32 = 1.0,
+        band_rest: f32,
         /// A coast slower than this, a second, has stopped.
-        coast_stop: f32 = 10.0,
+        coast_stop: f32,
         /// A release slower than this, a second, does not coast.
-        coast_min: f32 = 125.0,
+        coast_min: f32,
         /// How far back a release's speed is read from its moves, in milliseconds.
-        velocity_ms: u64 = 100,
+        velocity_ms: u64,
         /// A pause this long between a drag's moves, in milliseconds, means it had stopped.
-        velocity_gap_ms: u64 = 40,
+        velocity_gap_ms: u64,
         /// With no word from the system, a trackpad still this long has been let go, in milliseconds.
-        lift_ms: u64 = 50,
+        lift_ms: u64,
         /// The same, while it is pulled past an end, in milliseconds.
-        band_lift_ms: u64 = 800,
+        band_lift_ms: u64,
         /// A lift seen only by its stillness, slower than this share of the gesture's fastest, has run down by itself: no coast after it.
-        coast_spent: f32 = 0.25,
+        coast_spent: f32,
         /// A move's response, Apple's period of the spring: 2π/√stiffness, in seconds. Worked out, never given ([`Motion::settle`]).
         #[serde(default)]
-        response: f32 = 0.237482,
+        response: f32,
         /// A fade's response.
         #[serde(default)]
-        fade_response: f32 = 0.125664,
+        fade_response: f32,
         /// A band's response as it springs back.
         #[serde(default)]
-        band_response: f32 = 0.444288,
+        band_response: f32,
     }
 }
 

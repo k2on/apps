@@ -1,30 +1,24 @@
-//! The theme every Ark app is drawn in, as data: no code is written from
-//! here. ark-ui-gen reads a [`Theme`] and writes it out for Swift, Kotlin,
-//! CSS and Pebble; the desktop (arkui) and the web (arkui-web) read it as
-//! it is.
-//!
-//! An app's theme is the default one given the app's accent:
-//!
-//! ```
-//! use ark_theme::{Rgb, Role, Theme};
-//!
-//! let money = Theme::default().accent(Rgb(0x17734A));
-//! assert_eq!(money.colors.light.get(Role::Accent), Rgb(0x17734A));
-//! ```
+//! What a theme is: the vocabulary every Ark theme is written in, and the
+//! [`Theme`] trait each implements. No theme lives here, and nothing is
+//! written from here: the standard theme is its own crate
+//! (themes/standard), any other a crate beside it, and ark-ui-gen writes
+//! a theme's [`Tokens`] out for Swift, Kotlin, CSS and Pebble while the
+//! desktop (arkui) and the web (arkui-web) read them as they are.
 //!
 //! Every colour is a [`Role`]: what it is for (text, a container, the
-//! accent), never a hue. The accent's five roles are worked out from the one
-//! colour an app gives, legible on both sides ([`accent`]).
+//! accent), never a hue. An app gives its theme one colour, its accent, and
+//! the theme works the accent's five roles out from it ([`Theme::accent`]).
+//! [`contrast`] is the rule every theme's colours are held to.
 
 mod accent;
-mod defaults;
+pub mod contrast;
 mod layout;
 mod motion;
 mod pebble;
 mod rgb;
 mod role;
 
-pub use accent::Accent;
+pub use accent::{Accent, AccentSide};
 pub use layout::Layout;
 pub use motion::Motion;
 pub use pebble::Pebble;
@@ -33,24 +27,13 @@ pub use role::{Role, Side};
 
 use serde::{Deserialize, Serialize};
 
-/// A struct of values each with its default, and `DEFAULT` holding them.
+/// A struct of values: what a theme gives a value for, each with its sentence.
 macro_rules! tokens {
-    ($(#[$doc:meta])* $name:ident { $($(#[$fdoc:meta])* $field:ident: $ty:ty = $value:expr,)* }) => {
+    ($(#[$doc:meta])* $name:ident { $($(#[$fdoc:meta])* $field:ident: $ty:ty,)* }) => {
         $(#[$doc])*
         #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
         pub struct $name {
             $($(#[$fdoc])* pub $field: $ty,)*
-        }
-
-        impl $name {
-            /// The theme's own.
-            pub const DEFAULT: Self = Self { $($field: $value,)* };
-        }
-
-        impl Default for $name {
-            fn default() -> Self {
-                Self::DEFAULT
-            }
         }
     };
 }
@@ -106,9 +89,11 @@ pub struct Squares {
     pub dark: [[Rgb; 2]; 3],
 }
 
-/// Everything a theme says: what every Ark app is drawn in.
+/// Every value a theme gives, as it gives them: what an app is drawn in.
+/// The generator writes these out for Swift, Kotlin, CSS and Pebble, and
+/// a dynamic theme is set from their JSON.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Theme {
+pub struct Tokens {
     /// Every colour, by its role, for each side.
     pub colors: Colors,
     /// A chart's colours, the largest part first, for each side.
@@ -125,23 +110,10 @@ pub struct Theme {
     pub pebble: Pebble,
 }
 
-impl Theme {
-    /// The default theme: white and charcoal with grey greys, the shared
-    /// signals and chart, and the system blue as its accent.
-    pub const DEFAULT: Theme = Theme {
-        colors: defaults::COLORS,
-        chart: defaults::CHART,
-        wash: defaults::WASH,
-        squares: defaults::SQUARES,
-        layout: Layout::DEFAULT,
-        motion: Motion::DEFAULT,
-        pebble: Pebble::DEFAULT,
-    };
-
-    /// This theme in an app's accent: its five accent roles on both sides
-    /// and its squares, worked out from the one colour ([`Accent::of`]).
-    pub fn accent(mut self, color: Rgb) -> Theme {
-        let accent = Accent::of(color, &self.colors);
+impl Tokens {
+    /// These tokens in an app's accent, worked out as `theme` works an accent out.
+    pub fn accent(mut self, theme: &(impl Theme + ?Sized), color: Rgb) -> Tokens {
+        let accent = theme.accent(color, &self);
         accent.apply(&mut self.colors);
         self.squares = accent.squares;
         self
@@ -152,28 +124,68 @@ impl Theme {
         &self.chart[dark as usize]
     }
 
-    /// A theme from its JSON (`Theme`'s own serialisation): every value is
+    /// Tokens from their JSON (`Tokens`' own serialisation): every value is
     /// checked, and the springs' responses worked out from their stiffness.
-    pub fn from_json(json: &str) -> Result<Theme, Refused> {
-        let mut t: Theme = serde_json::from_str(json).map_err(Refused::Json)?;
+    pub fn from_json(json: &str) -> Result<Tokens, Refused> {
+        let mut t: Tokens = serde_json::from_str(json).map_err(Refused::Json)?;
         t.motion.settle().map_err(Refused::Value)?;
         t.layout.check().map_err(Refused::Value)?;
         Ok(t)
     }
 
-    /// The theme as JSON, as [`Theme::from_json`] reads it.
+    /// The tokens as JSON, as [`Tokens::from_json`] reads them.
     pub fn json(&self) -> String {
-        serde_json::to_string_pretty(self).expect("a theme is always JSON")
+        serde_json::to_string_pretty(self).expect("tokens are always JSON")
     }
 }
 
-impl Default for Theme {
-    fn default() -> Self {
-        Self::DEFAULT
+/// A theme: what every Ark app may be drawn in. The standard one is
+/// `ark_theme_standard::Standard` (themes/standard); another is a crate
+/// beside it that gives its own [`Tokens`], usually the standard's with
+/// what differs changed:
+///
+/// ```ignore
+/// pub struct Square;
+///
+/// impl Theme for Square {
+///     fn name(&self) -> &'static str {
+///         "square"
+///     }
+///
+///     fn tokens(&self) -> Tokens {
+///         let mut t = Standard.tokens();
+///         t.layout.corner = 0.0;
+///         t.layout.card_corner = 0.0;
+///         t
+///     }
+/// }
+/// ```
+///
+/// A theme writes nothing: ark-ui-gen writes its tokens out, and the
+/// desktop and the web read them as they are.
+pub trait Theme {
+    /// Its name, kebab-case: what an app names it by.
+    fn name(&self) -> &'static str;
+
+    /// Every value it gives, in its own accent (an app's replaces it).
+    fn tokens(&self) -> Tokens;
+
+    /// An app's accent in this theme, worked out from the one colour the
+    /// app gives over these tokens' neutrals. By default the hue is kept
+    /// and the lightness moved only as far as the contrast rule needs
+    /// ([`Accent::derive`]); a theme that draws its accent otherwise (one
+    /// colour only, say) says so here.
+    fn accent(&self, color: Rgb, tokens: &Tokens) -> Accent {
+        Accent::derive(color, tokens)
+    }
+
+    /// Its tokens in an app's accent: what the app is drawn in.
+    fn with_accent(&self, color: Rgb) -> Tokens {
+        self.tokens().accent(self, color)
     }
 }
 
-/// Why a theme could not be read.
+/// Why tokens could not be read.
 #[derive(Debug)]
 pub enum Refused {
     /// Not a theme's JSON.
@@ -185,7 +197,7 @@ pub enum Refused {
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Refused::Json(e) => write!(f, "not a theme: {e}"),
+            Refused::Json(e) => write!(f, "not a theme's tokens: {e}"),
             Refused::Value(why) => f.write_str(why),
         }
     }

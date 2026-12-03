@@ -1,9 +1,6 @@
-//! The default theme's colours: a white page and a charcoal one, greys that
-//! are grey (no tint, so the one colour on a screen is the app's accent),
-//! the signals every app shares, and the system blue as the accent until an
-//! app gives its own ([`crate::Theme::accent`]).
+//! The standard theme's colours.
 
-use crate::{Colors, Rgb, Side, Squares, Wash};
+use ark_theme::{Colors, Rgb, Side, Squares, Wash};
 
 pub(crate) const COLORS: Colors = Colors {
     light: Side {

@@ -267,6 +267,16 @@ rec {
       # File a bug if you depend on any for non-debug work!
       debug = internal.debugCrate { inherit packageId; };
     };
+    "ark-theme-standard" = rec {
+      packageId = "ark-theme-standard";
+      build = internal.buildRustCrateWithFeatures {
+        packageId = "ark-theme-standard";
+      };
+
+      # Debug support which might change between releases.
+      # File a bug if you depend on any for non-debug work!
+      debug = internal.debugCrate { inherit packageId; };
+    };
     "ark-ui-gen" = rec {
       packageId = "ark-ui-gen";
       build = internal.buildRustCrateWithFeatures {
@@ -2247,6 +2257,20 @@ rec {
             name = "serde_json";
             packageId = "serde_json";
             features = [ "raw_value" ];
+          }
+        ];
+
+      };
+      "ark-theme-standard" = rec {
+        crateName = "ark-theme-standard";
+        version = "0.1.0";
+        edition = "2021";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ../themes/standard; };
+        libName = "ark_theme_standard";
+        dependencies = [
+          {
+            name = "ark-theme";
+            packageId = "ark-theme";
           }
         ];
 
