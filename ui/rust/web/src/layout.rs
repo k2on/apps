@@ -194,6 +194,7 @@ fn ink(i: &Ink) -> String {
         Ink::Tint(t) => format!("ark-ink-tint {}", Tint::named(&t.get()).class()),
         Ink::Figure(t) => format!("ark-ink-figure {}", Tint::named(&t.get()).class()),
         Ink::OnPaper => "ark-ink-on-paper".into(),
+        Ink::OnAccent => "ark-ink-on-accent".into(),
     }
 }
 

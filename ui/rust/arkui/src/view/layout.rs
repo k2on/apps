@@ -334,6 +334,7 @@ fn surface(s: Surface, th: &Theme) -> Color {
         Surface::Raised => of(th).background.strong.color,
         // Paper is white on either side.
         Surface::Paper => crate::tokens::light::PAPER,
+        Surface::Accent => of(th).primary.base.color,
     }
 }
 
@@ -347,6 +348,7 @@ fn colour(i: Ink) -> impl Fn(&Theme) -> Color + Copy + 'static {
         Ink::Tint(v) => (3, tint(v)),
         Ink::Figure(v) => (4, tint(v)),
         Ink::OnPaper => (5, Tint::Neutral),
+        Ink::OnAccent => (6, Tint::Accent),
     };
     move |th: &Theme| {
         let p = of(th);
@@ -354,6 +356,7 @@ fn colour(i: Ink) -> impl Fn(&Theme) -> Color + Copy + 'static {
             (1, _) => p.background.base.text.scale_alpha(crate::style::dim_alpha()),
             (2, _) => p.primary.base.color,
             (5, _) => crate::tokens::light::ON_PAPER,
+            (6, _) => p.primary.base.text,
             (3, t) => t.color(th),
             (4, Tint::Neutral) | (0, _) => p.background.base.text,
             (_, t) => t.color(th),

@@ -85,7 +85,8 @@ pub use layout::{
 };
 pub use native::{
     adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, qr_picture, sparkline, spinner, when, when_some,
-    wide_button, ButtonBuilder, ButtonRole, ButtonStyle, OverlayKind,
+    wide_button, ButtonBuilder, ButtonConfiguration, ButtonRole, ButtonStyle, Custom, CustomButtonStyle, HeldLook, IntoButtonStyle, OverlayKind,
+    PlainButtonStyle,
 };
 
 /// A value a view reads: plain data.
@@ -3160,14 +3161,17 @@ impl<M: 'static> View<M> {
     /// its own).
     pub fn map<N: 'static>(self, f: impl Fn(M) -> N + 'static) -> View<N> {
         let f: Rc<dyn Fn(M) -> N> = Rc::new(f);
-        self.map_rc(&f)
+        self.map_rc(&f, None)
     }
 
-    fn map_rc<N: 'static>(self, f: &Rc<dyn Fn(M) -> N>) -> View<N> {
-        let b = |v: Box<View<M>>| Box::new(v.map_rc(f));
+    /// Mapped by `f`; and, while `h` is held, every button with no style
+    /// of its own handed to `h` ([`Layout::button_style`] with a custom
+    /// style: what holds a button says how it looks).
+    pub(crate) fn map_rc<N: 'static>(self, f: &Rc<dyn Fn(M) -> N>, h: Hook<'_, N>) -> View<N> {
+        let b = |v: Box<View<M>>| Box::new(v.map_rc(f, h));
         match self {
             View::Empty => View::Empty,
-            View::List(vs) => View::List(vs.into_iter().map(|v| v.map_rc(f)).collect()),
+            View::List(vs) => View::List(vs.into_iter().map(|v| v.map_rc(f, h)).collect()),
             View::Each { list, item, body } => View::Each { list, item, body: b(body) },
             View::When { cond, yes, no } => View::When {
                 cond,
@@ -3180,11 +3184,18 @@ impl<M: 'static> View<M> {
                 yes: b(yes),
                 no: b(no),
             },
-            View::Part(p) => View::Part(p.map_rc(f)),
-            View::Layout(l) => View::Layout(Box::new(l.map_rc(f))),
+            View::Part(p) => match (p.map_rc(f, h), h) {
+                (button @ Part::Button { style: None, .. }, Some(h)) => h(button),
+                (p, _) => View::Part(p),
+            },
+            View::Layout(l) => View::Layout(Box::new(l.map_rc(f, h))),
         }
     }
 }
+
+/// What a custom button style held by a layout does to each button inside
+/// with no style of its own ([`View::map_rc`]).
+pub(crate) type Hook<'a, M> = Option<&'a dyn Fn(Part<M>) -> View<M>>;
 
 fn input<T: 'static, M: 'static, N: 'static>(i: Input<T, M>, f: &Rc<dyn Fn(M) -> N>) -> Input<T, N> {
     let f = f.clone();
@@ -3192,8 +3203,8 @@ fn input<T: 'static, M: 'static, N: 'static>(i: Input<T, M>, f: &Rc<dyn Fn(M) ->
 }
 
 impl<M: 'static> Part<M> {
-    fn map_rc<N: 'static>(self, f: &Rc<dyn Fn(M) -> N>) -> Part<N> {
-        let b = |v: Box<View<M>>| Box::new(v.map_rc(f));
+    fn map_rc<N: 'static>(self, f: &Rc<dyn Fn(M) -> N>, h: Hook<'_, N>) -> Part<N> {
+        let b = |v: Box<View<M>>| Box::new(v.map_rc(f, h));
         match self {
             Part::Page {
                 title,
@@ -3505,8 +3516,8 @@ impl<M: 'static> Part<M> {
                 account: b(account),
                 accessory: accessory.map(|a| {
                     Box::new(Accessory {
-                        bar: a.bar.map_rc(f),
-                        full: a.full.map_rc(f),
+                        bar: a.bar.map_rc(f, h),
+                        full: a.full.map_rc(f, h),
                         showing: a.showing,
                         expanded: a.expanded,
                         open: f(a.open),

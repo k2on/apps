@@ -219,6 +219,8 @@ pub enum Ink {
     Figure(Val<String>),
     /// What is printed on paper ([`Surface::Paper`]), whatever the appearance.
     OnPaper,
+    /// What is written on the accent ([`Surface::Accent`]).
+    OnAccent,
 }
 
 /// What is behind a primitive: one of the theme's containers.
@@ -231,6 +233,8 @@ pub enum Surface {
     /// A slip of paper (`paper`): white whatever the appearance, a
     /// receipt as it was printed.
     Paper,
+    /// The app's accent (`accent`): what a filled button is filled in.
+    Accent,
 }
 
 impl Surface {
@@ -239,6 +243,7 @@ impl Surface {
             Surface::Card => "card",
             Surface::Raised => "raised",
             Surface::Paper => "paper",
+            Surface::Accent => "accent",
         }
     }
 }
@@ -612,9 +617,20 @@ pub trait Modify: Sized {
     fn grow(self) -> Self {
         self.modify(Modifier::Grow)
     }
-    /// Every button it holds with no style of its own drawn in `s`.
-    fn button_style(self, s: crate::view::ButtonStyle) -> Self {
-        self.modify(Modifier::ButtonStyle(s))
+}
+
+impl<M> Layout<M> {
+    /// Every button it holds with no style of its own drawn in `s`
+    /// (SwiftUI's `.buttonStyle` on a container): the platform's
+    /// ([`crate::view::ButtonStyle`]), held by each toolkit as its
+    /// environment; or your own ([`crate::view::CustomButtonStyle`]),
+    /// drawn into each such button here, so every toolkit draws the same
+    /// primitives. A style held nearer a button is the one it takes.
+    pub fn button_style<S: crate::view::IntoButtonStyle>(self, s: S) -> Self
+    where
+        S::Look: crate::view::HeldLook<M>,
+    {
+        crate::view::HeldLook::hold(s.into_look(), self)
     }
 }
 
@@ -668,8 +684,13 @@ pub use meter::meter;
 // * Mapping
 
 impl<M: 'static> Layout<M> {
-    pub(super) fn map_rc<N: 'static>(self, f: &std::rc::Rc<dyn Fn(M) -> N>) -> Layout<N> {
-        let b = |v: Box<View<M>>| Box::new(v.map_rc(f));
+    pub(super) fn map_rc<N: 'static>(self, f: &std::rc::Rc<dyn Fn(M) -> N>, h: crate::view::Hook<'_, N>) -> Layout<N> {
+        // A style held nearer than the hook's is the one its buttons take.
+        let h = match self.mods.iter().any(|m| matches!(m, Modifier::ButtonStyle(_))) {
+            true => None,
+            false => h,
+        };
+        let b = |v: Box<View<M>>| Box::new(v.map_rc(f, h));
         Layout {
             prim: match self.prim {
                 Prim::Stack {

@@ -69,6 +69,10 @@ public object ArkInk {
     /** What is printed on paper: dark whatever the appearance. */
     public val onPaper: Color = Tokens.Light.onPaper
 
+    /** What is written on the accent. */
+    public val onAccent: Color
+        @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onPrimary
+
     /** A figure in a tint a view names; neutral is the words' colour. */
     @Composable
     public fun figure(name: String): Color = tintNamed(name).let { if (it == Tint.Neutral) ink else tintInk(it) }
@@ -82,6 +86,9 @@ public object ArkSurface {
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.surfaceContainerHigh
     /** A slip of paper: white whatever the appearance. */
     public val paper: Color = Tokens.Light.paper
+    /** The app's accent: what a filled button is filled in. */
+    public val accent: Color
+        @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.primary
 }
 
 /** A primitive's corners (`Corner`): `card-corner` and `corner`. */

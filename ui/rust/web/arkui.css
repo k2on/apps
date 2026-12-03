@@ -558,7 +558,9 @@ button.ark-sidebar-heading:hover, button.ark-sidebar-heading.ark-on { color: var
 .ark-surface-card { background: var(--ark-container-low); }
 /* Paper (a receipt as printed): white, its words dark, whatever the appearance. */
 .ark-surface-paper { background: var(--ark-paper); }
+.ark-surface-accent { background: var(--ark-accent); }
 .ark-ink-on-paper { color: var(--ark-on-paper); }
+.ark-ink-on-accent { color: var(--ark-on-accent); }
 .ark-type-mono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: var(--ark-type-mono); }
 .ark-bold { font-weight: 700; }
 .ark-surface-raised { background: var(--ark-container-high); }

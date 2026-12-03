@@ -321,6 +321,7 @@ fn ink(i: &Ink) -> String {
         Ink::Tint(t) => format!("ArkInk.tint({})", value(&lit(t), "null")),
         Ink::Figure(t) => format!("ArkInk.figure({})", value(&lit(t), "null")),
         Ink::OnPaper => "ArkInk.onPaper".into(),
+        Ink::OnAccent => "ArkInk.onAccent".into(),
     }
 }
 
@@ -365,6 +366,7 @@ fn chain(mods: &[Modifier]) -> Option<String> {
             Modifier::Background(Surface::Card) => "background(ArkSurface.card)".into(),
             Modifier::Background(Surface::Raised) => "background(ArkSurface.raised)".into(),
             Modifier::Background(Surface::Paper) => "background(ArkSurface.paper)".into(),
+            Modifier::Background(Surface::Accent) => "background(ArkSurface.accent)".into(),
             Modifier::Wash(t) => format!(
                 "background(ArkInk.tint({}).copy(alpha = LayoutTokens.WASH_OPACITY))",
                 value(&lit(t), "null")

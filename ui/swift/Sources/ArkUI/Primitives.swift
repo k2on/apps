@@ -50,6 +50,8 @@ public enum ArkSurface {
     public static var raised: Color { .containerHigh }
     /// A slip of paper: white whatever the appearance.
     public static var paper: Color { .paper }
+    /// The app's accent: what a filled button is filled in.
+    public static var accent: Color { .accent }
 }
 
 /// A primitive's corners (`Corner`): `card-corner` and `corner`.

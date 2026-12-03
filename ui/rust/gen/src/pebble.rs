@@ -488,9 +488,10 @@ impl Em<'_> {
                 Modifier::Background(s) => {
                     let id = self.id();
                     let color = match s {
-                        Surface::Card => "CONTAINER_LOW",
-                        Surface::Raised => "CONTAINER_HIGH",
-                        Surface::Paper => "PAPER",
+                        Surface::Card => "CONTAINER_LOW".to_string(),
+                        Surface::Raised => "CONTAINER_HIGH".to_string(),
+                        Surface::Paper => "PAPER".to_string(),
+                        Surface::Accent => format!("{}_ACCENT", screaming(self.s.accent)),
                     };
                     self.build.push(format!("ui.rect({id}, {}, {color}, {corner});", f.frame()));
                 }
@@ -686,6 +687,7 @@ impl Em<'_> {
             Ink::Tint(t) => self.tint(t, "words"),
             Ink::Figure(t) => self.tint(t, "figure"),
             Ink::OnPaper => "ON_PAPER".into(),
+            Ink::OnAccent => format!("{}_ON_ACCENT", screaming(self.s.accent)),
         }
     }
 
