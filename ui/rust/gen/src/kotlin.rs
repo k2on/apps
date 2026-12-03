@@ -166,7 +166,9 @@ fn prim<M: Debug>(o: &mut Out, l: &Layout<M>, ty: &str, axis: Option<Axis>) {
                 args.push(format!("{arrangement} = Arrangement.spacedBy({})", space(*s)));
             }
             args.push(format!("{} = {}", alignment.0, alignment.1));
-            o.block(format!("{name}({}) {{", args.join(", ")), "}", |o| node(o, content, ty, Some(*along)));
+            o.block(format!("{name}({}) {{", args.join(", ")), "}", |o| {
+                styled(o, &l.mods, |o| node(o, content, ty, Some(*along)))
+            });
         }
         Prim::Spacer { min } => {
             // What is left: a weight, in a row's or a column's scope only;
@@ -192,7 +194,9 @@ fn prim<M: Debug>(o: &mut Out, l: &Layout<M>, ty: &str, axis: Option<Axis>) {
                 Some(c) => format!("{c}.{scroll}(rememberScrollState())"),
                 None => format!("Modifier.{scroll}(rememberScrollState())"),
             };
-            o.block(format!("{name}({m}) {{"), "}", |o| node(o, content, ty, Some(inner)));
+            o.block(format!("{name}({m}) {{"), "}", |o| {
+                styled(o, &l.mods, |o| node(o, content, ty, Some(inner)))
+            });
         }
         Prim::Text(w) => {
             let mut args = vec![
@@ -320,6 +324,20 @@ fn ink(i: &Ink) -> String {
     }
 }
 
+/// A stack's content, in the button style its modifiers say
+/// ([`Modifier::ButtonStyle`]): inside `ProvideArkButtonStyle`, a
+/// `CompositionLocal`, within the stack's own block, so its scope (a row's
+/// `weight`) is still the content's. As it is, with none.
+fn styled(o: &mut Out, mods: &[Modifier], content: impl FnOnce(&mut Out)) {
+    match mods.iter().rev().find_map(|m| match m {
+        Modifier::ButtonStyle(b) => Some(*b),
+        _ => None,
+    }) {
+        Some(b) => o.block(format!("ProvideArkButtonStyle(ArkButtonStyle.{}) {{", pascal(b.case())), "}", content),
+        None => content(o),
+    }
+}
+
 /// The modifiers as one `Modifier` chain, outermost first: SwiftUI wraps a
 /// view in each of its modifiers in turn, so its last is Compose's first.
 fn chain(mods: &[Modifier]) -> Option<String> {
@@ -362,8 +380,14 @@ fn chain(mods: &[Modifier]) -> Option<String> {
             Modifier::Square => "aspectRatio(1f)".into(),
             // A row's: Compose measures a weight after the rest.
             Modifier::Grow => "weight(1f)".into(),
+            // Not a link: what it holds is drawn inside a provider (`styled`).
+            Modifier::ButtonStyle(_) => String::new(),
         })
+        .filter(|l| !l.is_empty())
         .collect();
+    if links.is_empty() {
+        return None;
+    }
     Some(format!("Modifier.{}", links.join(".")))
 }
 

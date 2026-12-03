@@ -497,6 +497,8 @@ impl Em<'_> {
                 // Everything is as wide as it is given; a screen reader is
                 // not the watch's.
                 Modifier::FillWidth(_) | Modifier::FillHeight | Modifier::Grow | Modifier::Combine => {}
+                // The watch draws no button of ark's.
+                Modifier::ButtonStyle(_) => {}
                 m => panic!("Pebble has no {m:?} yet (ui/docs/pebble.md)"),
             }
         }

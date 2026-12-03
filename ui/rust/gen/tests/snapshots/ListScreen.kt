@@ -75,10 +75,10 @@ fun ListScreen(screen: ListHolder) {
                     Row(modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
                         Spacer(Modifier.weight(1f))
                         ArkId("list.dismiss") {
-                            ArkButton("Cancel", look = ButtonLook.Plain, enabled = true, busy = false, onTap = { screen.send(ListMsg.Dismiss) })
+                            ArkButton("Cancel", role = ArkButtonRole.Cancel, style = ArkButtonStyle.Borderless, enabled = true, busy = false, onTap = { screen.send(ListMsg.Dismiss) })
                         }
                         ArkId("list.save") {
-                            ArkButton("Add", look = ButtonLook.Prominent, enabled = draft.canSave, busy = false, onTap = { screen.send(ListMsg.Save) })
+                            ArkButton("Add", style = ArkButtonStyle.BorderedProminent, enabled = draft.canSave, busy = false, onTap = { screen.send(ListMsg.Save) })
                         }
                     }
                 }

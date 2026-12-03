@@ -7,22 +7,24 @@ use super::{shape, Element};
 use crate::text::text;
 use crate::{glyphs, icon, style};
 
-/// A button (`Part::Button`): its glyph and its title, in the accent's
-/// words (`Plain`), a capsule on the card's ground (`Bordered`), filled in
-/// the accent (`Prominent`) or in the danger colour's words
-/// (`Destructive`); as wide as its column while `wide`; a spinner's glyph
+/// A button (`Part::Button`): its glyph and its title, in its style — the
+/// accent's words (`Borderless`, and `Automatic`), a capsule on the card's
+/// ground (`Bordered`), filled in the accent (`BorderedProminent`) — or,
+/// whatever its style, in the danger colour's words when its role is
+/// destructive; as wide as its column while `wide`; a spinner's glyph
 /// before its title and no press while `busy`.
 pub(super) fn ark_button<M: Clone + 'static>(
     title: String,
     glyph: Option<String>,
-    look: ark_app::view::ButtonLook,
+    role: Option<ark_app::view::ButtonRole>,
+    style: ark_app::view::ButtonStyle,
     wide: bool,
     enabled: bool,
     busy: bool,
     tap: M,
 ) -> Element<'static, M> {
     use crate::layout_tokens::{space_l, space_m, space_s, type_body};
-    use ark_app::view::ButtonLook;
+    use ark_app::view::{ButtonRole, ButtonStyle};
     let mark = match busy {
         true => Some(shape("refresh-cw")),
         false => glyph.and_then(|g| glyphs::named(&g)),
@@ -37,11 +39,11 @@ pub(super) fn ark_button<M: Clone + 'static>(
         false => label.into(),
     };
     let b = button(label).padding([if wide { space_m() } else { space_s() }, space_l()]);
-    let b = match look {
-        ButtonLook::Plain => b.style(style::action),
-        ButtonLook::Bordered => b.style(style::wide(false)),
-        ButtonLook::Prominent => b.style(style::wide(true)),
-        ButtonLook::Destructive => b.style(style::destructive),
+    let b = match (role, style.resolved()) {
+        (Some(ButtonRole::Destructive), _) => b.style(style::destructive),
+        (_, ButtonStyle::Bordered) => b.style(style::wide(false)),
+        (_, ButtonStyle::BorderedProminent) => b.style(style::wide(true)),
+        _ => b.style(style::action),
     };
     b.width(if wide { Length::Fill } else { Length::Shrink })
         .on_press_maybe((enabled && !busy).then_some(tap))

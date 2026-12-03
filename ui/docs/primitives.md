@@ -171,11 +171,19 @@ last over the whole window, the scrim (`scrim`, at `scrim-opacity`) over
 the sidebar too. An overlay over another (a receipt typed over its
 transaction) is the one drawn while it is up.
 
-A button is one control, `button(title, look, tap)` (`Part::Button`):
-`.glyph(g)`, `.wide()`, `.enabled(on)`, `.busy(on)`; `ButtonLook::Plain`
-(Cancel, Done), `Bordered`, `Prominent` (the one thing to do) and
-`Destructive`. `form_button`, `capsule_button` and `wide_button` are
-shorthands for it.
+A button is one control, `button(title, tap)` (`Part::Button`), styled
+on SwiftUI's model: `.role(ButtonRole::Destructive | Cancel)` says what
+it does, `.button_style(ButtonStyle::…)` how it looks (`Automatic`,
+`Borderless`, `Bordered`, `BorderedProminent`, the one thing to do), and
+`.glyph(g)`, `.wide()`, `.enabled(on)`, `.busy(on)` the rest. A style
+can also be set on a stack or scroll with the `.button_style(s)`
+modifier: every button inside without its own takes it (SwiftUI's
+environment, `.arkButtonStyle`; a `ProvideArkButtonStyle`
+CompositionLocal in Compose; the drawing's held style on iced and the
+web). A button's own style wins, then the nearest held one, then
+`Automatic`, which is `Borderless`. A destructive role draws in the
+platform's destructive colour whatever the style. `form_button`,
+`capsule_button` and `wide_button` are shorthands for it.
 
 `when(cond, yes)`, `either(cond, yes, no)` and `when_some(opt, item,
 yes)` are a component's own `if`, `if … else` and `if let` over what it
@@ -217,7 +225,7 @@ emphasis inside one line, which `text` has not).
 | `list_row`, `meter_row`, `table_row`, `data_table` | presses, menus, the disclosure chevron, the table that becomes a list |
 | `overlay` (`Part::Overlay`): only how something goes over the window | the system's sheet (detents, a swipe down, back), the window's dimming at `scrim-opacity`, Esc and a press outside |
 | `form` (`Part::Form`), `form_section`, the fields, pickers, `switch_row`, `date_field` | the keyboard, focus, the system's pickers, the iPhone's grouped `Form` |
-| `button` (`Part::Button`, every look: plain, bordered, prominent, destructive; wide; busy) | the platform's button and its press: glass, Material's buttons |
+| `button` (`Part::Button`, every style: borderless, bordered, prominent; a destructive or cancel role; wide; busy; a held style) | the platform's button and its press: glass, Material's buttons |
 | `spinner` (`Part::Spinner`), `meter` (`Part::Meter`) | the platform's activity indicator and progress bar, said as busy and as a share |
 | `tabs`, `toolbar`, `split`, `push`, `inspector`, `searchable` | navigation |
 | `photo`, `zoom_photo`, `scrubber`, `hairline`, `volume`, the charts | gestures, a clock, decoding, drawing |
@@ -230,7 +238,7 @@ emphasis inside one line, which `text` has not).
 | `header_card` (money-app's `parts`) | a `card_section` holding a centred `vstack` (tile, title stack, figure, line, caption), then its actions as rows |
 | `goal_progress` (money-app's `parts`) | a leading `vstack` of a `meter` and a quiet footnote, at the row's inset |
 | `empty_state` (new) | a centred `vstack` of a quiet glyph and a title stack |
-| `dialog_face`, and so `form_sheet`, `prompt`, `confirmation_dialog`, `alert` | an `overlay` holding a `vstack` of its title, its body (a `form` of fields, or a quiet sentence) and an `hstack` of its buttons at the trailing end: Cancel (plain) and the confirming one (prominent, or destructive), or Done, or OK |
+| `dialog_face`, and so `form_sheet`, `prompt`, `confirmation_dialog`, `alert` | an `overlay` holding a `vstack` of its title, its body (a `form` of fields, or a quiet sentence) and an `hstack` of its buttons at the trailing end: Cancel (a cancel role, borderless) and the confirming one (prominent, or a destructive role, bordered), or Done, or OK |
 | `tile` | a `glyph` in its tint, `.side(Measure::Tile)`, `.wash(tint)`, `.corner(Small)` |
 | `status_badge` | a one-line `text` in its tint, padded, `.wash(tint)`, `.corner(Circle)` (a capsule) |
 | `status_line` | a centred `vstack` of the problem in the error colour and an `hstack` of a `spinner` (while busy) and the quiet words, each by `when`/`when_some` |

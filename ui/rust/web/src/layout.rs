@@ -19,6 +19,16 @@ pub(crate) fn layout<M: Clone + std::fmt::Debug + 'static>(l: Layout<M>) -> Opti
     if !l.shown() {
         return None;
     }
+    // Every button it holds without a style of its own drawn in its button
+    // style (`Modifier::ButtonStyle`), while what it holds is drawn.
+    let style = l.mods.iter().rev().find_map(|m| match m {
+        Modifier::ButtonStyle(b) => Some(*b),
+        _ => None,
+    });
+    crate::button::in_style(style, || drawn(l))
+}
+
+fn drawn<M: Clone + std::fmt::Debug + 'static>(l: Layout<M>) -> Option<AnyView> {
     let mut class = vec![];
     let mut group = false;
     for m in &l.mods {
@@ -38,6 +48,8 @@ pub(crate) fn layout<M: Clone + std::fmt::Debug + 'static>(l: Layout<M>) -> Opti
             Modifier::Side(m) => class.push(format!("ark-side-{}", m.token())),
             Modifier::Square => class.push("ark-square".into()),
             Modifier::Grow => class.push("ark-grow".into()),
+            // Said to what it holds as it is drawn (`layout`).
+            Modifier::ButtonStyle(_) => {}
         }
     }
     let role = group.then_some("group");

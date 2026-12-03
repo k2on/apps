@@ -114,9 +114,9 @@ struct MediaView: View {
             }
                 .listRowInsets(EdgeInsets())
             HStack(alignment: .center, spacing: Space.m) {
-                ArkButton("Play", look: .prominent, wide: true, enabled: true, busy: false, onTap: { screen.send(.play) })
+                ArkButton("Play", style: .borderedProminent, wide: true, enabled: true, busy: false, onTap: { screen.send(.play) })
                     .accessibilityIdentifier("list.play")
-                ArkButton("Shuffle", look: .bordered, wide: true, enabled: true, busy: false, onTap: { screen.send(.shuffle) })
+                ArkButton("Shuffle", style: .bordered, wide: true, enabled: true, busy: false, onTap: { screen.send(.shuffle) })
                     .accessibilityIdentifier("list.shuffle")
                 Pressable(p.playLabel, press: .give, onTap: { screen.send(.toggle) }) {
                     Image(systemName: ArkGlyphs.sf(p.playGlyph))
@@ -126,7 +126,10 @@ struct MediaView: View {
                         .listRowInsets(EdgeInsets())
                 }
                     .accessibilityIdentifier("list.toggle")
+                ArkButton("Remove", role: .destructive, enabled: true, busy: false, onTap: { screen.send(.toggle) })
+                    .accessibilityIdentifier("list.toggle")
             }
+                .arkButtonStyle(.bordered)
                 .listRowInsets(EdgeInsets())
             ClockScrubber(p.atMs, since: p.sinceMs, playing: p.playing, length: p.lengthMs, onSeek: { screen.send(.seek(atMs: $0)) })
             ClockHairline(p.atMs, since: p.sinceMs, playing: p.playing, length: p.lengthMs)

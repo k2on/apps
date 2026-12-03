@@ -42,9 +42,9 @@ struct ListView: View {
                             }
                             HStack(alignment: .center, spacing: Space.s) {
                                 Spacer(minLength: 0)
-                                ArkButton("Cancel", look: .plain, enabled: true, busy: false, onTap: { screen.send(.dismiss) })
+                                ArkButton("Cancel", role: .cancel, style: .borderless, enabled: true, busy: false, onTap: { screen.send(.dismiss) })
                                     .accessibilityIdentifier("list.dismiss")
-                                ArkButton("Add", look: .prominent, enabled: draft.canSave, busy: false, onTap: { screen.send(.save) })
+                                ArkButton("Add", style: .borderedProminent, enabled: draft.canSave, busy: false, onTap: { screen.send(.save) })
                                     .accessibilityIdentifier("list.save")
                             }
                                 .frame(maxWidth: .infinity, alignment: .center)

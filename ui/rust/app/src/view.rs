@@ -85,7 +85,7 @@ pub use layout::{
 };
 pub use native::{
     adaptive, button, capsule_button, either, form, form_button, lift_overlays, mark, overlay, qr_picture, sparkline, spinner, when, when_some,
-    wide_button, ButtonBuilder, ButtonLook, OverlayKind,
+    wide_button, ButtonBuilder, ButtonRole, ButtonStyle, OverlayKind,
 };
 
 /// A value a view reads: plain data.
@@ -710,7 +710,10 @@ pub enum Part<M> {
     Button {
         title: Val<String>,
         glyph: Option<Val<String>>,
-        look: ButtonLook,
+        /// What it does, which its style draws.
+        role: Option<ButtonRole>,
+        /// Its own style; none, what holds it says ([`ButtonStyle`]).
+        style: Option<ButtonStyle>,
         wide: bool,
         enabled: Val<bool>,
         busy: Val<bool>,
@@ -2973,7 +2976,8 @@ impl<M> Part<M> {
             Part::Button {
                 title,
                 glyph,
-                look,
+                role,
+                style,
                 wide,
                 enabled,
                 busy,
@@ -2983,13 +2987,24 @@ impl<M> Part<M> {
                 if let Some(g) = glyph {
                     args.push(("glyph", G::Val(lit(g))));
                 }
-                args.push((
-                    "look",
-                    G::Case {
-                        of: "ButtonLook",
-                        case: look.case(),
-                    },
-                ));
+                if let Some(r) = role {
+                    args.push((
+                        "role",
+                        G::Case {
+                            of: "ArkButtonRole",
+                            case: r.case(),
+                        },
+                    ));
+                }
+                if let Some(s) = style {
+                    args.push((
+                        "style",
+                        G::Case {
+                            of: "ArkButtonStyle",
+                            case: s.case(),
+                        },
+                    ));
+                }
                 if *wide {
                     args.push(("wide", G::Val("true".into())));
                 }
@@ -3459,7 +3474,8 @@ impl<M: 'static> Part<M> {
             Part::Button {
                 title,
                 glyph,
-                look,
+                role,
+                style,
                 wide,
                 enabled,
                 busy,
@@ -3467,7 +3483,8 @@ impl<M: 'static> Part<M> {
             } => Part::Button {
                 title,
                 glyph,
-                look,
+                role,
+                style,
                 wide,
                 enabled,
                 busy,

@@ -47,11 +47,13 @@ impl<M: Clone> From<SheetBuilder<M>> for View<M> {
     fn from(b: SheetBuilder<M>) -> View<M> {
         let actions: View<M> = match b.confirm {
             Some(Confirm { title, enabled, tap }) => (
-                button("Cancel", ButtonLook::Plain, b.dismiss.clone()),
-                button(title, ButtonLook::Prominent, tap).enabled(enabled),
+                button("Cancel", b.dismiss.clone())
+                    .role(ButtonRole::Cancel)
+                    .button_style(ButtonStyle::Borderless),
+                button(title, tap).button_style(ButtonStyle::BorderedProminent).enabled(enabled),
             )
                 .into(),
-            None => button("Done", ButtonLook::Prominent, b.dismiss.clone()).into(),
+            None => button("Done", b.dismiss.clone()).button_style(ButtonStyle::BorderedProminent).into(),
         };
         overlay(OverlayKind::Sheet, b.dismiss, dialog_face(b.title, form(b.content), actions))
     }

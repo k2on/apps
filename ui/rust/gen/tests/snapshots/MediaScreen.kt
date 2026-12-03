@@ -108,15 +108,20 @@ fun MediaScreen(screen: MediaHolder) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
-            ArkId("list.play") {
-                ArkButton("Play", look = ButtonLook.Prominent, wide = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Play) })
-            }
-            ArkId("list.shuffle") {
-                ArkButton("Shuffle", look = ButtonLook.Bordered, wide = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Shuffle) })
-            }
-            ArkId("list.toggle") {
-                Pressable(p.playLabel, press = PressKind.Give, onTap = { screen.send(ListMsg.Toggle) }) {
-                    ArkGlyph(p.playGlyph, ArkType.LargeTitle, color = ArkInk.ink)
+            ProvideArkButtonStyle(ArkButtonStyle.Bordered) {
+                ArkId("list.play") {
+                    ArkButton("Play", style = ArkButtonStyle.BorderedProminent, wide = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Play) })
+                }
+                ArkId("list.shuffle") {
+                    ArkButton("Shuffle", style = ArkButtonStyle.Bordered, wide = true, enabled = true, busy = false, onTap = { screen.send(ListMsg.Shuffle) })
+                }
+                ArkId("list.toggle") {
+                    Pressable(p.playLabel, press = PressKind.Give, onTap = { screen.send(ListMsg.Toggle) }) {
+                        ArkGlyph(p.playGlyph, ArkType.LargeTitle, color = ArkInk.ink)
+                    }
+                }
+                ArkId("list.toggle") {
+                    ArkButton("Remove", role = ArkButtonRole.Destructive, enabled = true, busy = false, onTap = { screen.send(ListMsg.Toggle) })
                 }
             }
         }

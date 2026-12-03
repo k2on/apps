@@ -37,10 +37,20 @@ impl<M: Clone> From<Confirming<M>> for View<M> {
     /// A dialog's face (`dialog_face`): the question, what it means, and
     /// Cancel then each action, a destructive one in the error colour.
     fn from(c: Confirming<M>) -> View<M> {
-        let mut actions: Vec<View<M>> = vec![button("Cancel", ButtonLook::Plain, c.cancel.clone()).into()];
+        let mut actions: Vec<View<M>> = vec![button("Cancel", c.cancel.clone())
+            .role(ButtonRole::Cancel)
+            .button_style(ButtonStyle::Borderless)
+            .into()];
         actions.extend(c.actions.into_iter().map(|a| {
-            let look = if a.destructive { ButtonLook::Destructive } else { ButtonLook::Prominent };
-            button(a.title, look, a.tap).into()
+            // A destructive action outlined in the error colour, any other
+            // filled in the accent.
+            match a.destructive {
+                true => button(a.title, a.tap)
+                    .role(ButtonRole::Destructive)
+                    .button_style(ButtonStyle::Bordered)
+                    .into(),
+                false => button(a.title, a.tap).button_style(ButtonStyle::BorderedProminent).into(),
+            }
         }));
         overlay(
             OverlayKind::Dialog,

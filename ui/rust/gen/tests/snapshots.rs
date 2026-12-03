@@ -291,8 +291,11 @@ pub fn media(p: &MediaPage) -> View<ListMsg> {
             wide_button("Play", true, true, false, ListMsg::Play),
             wide_button("Shuffle", false, true, false, ListMsg::Shuffle),
             pressable(p.play_label, ListMsg::Toggle, glyph(p.play_glyph).style(TextStyle::LargeTitle)),
+            // No style of its own: the row's, held in the environment.
+            button("Remove", ListMsg::Toggle).role(ButtonRole::Destructive),
         ))
-        .spacing(Space::M),
+        .spacing(Space::M)
+        .button_style(ButtonStyle::Bordered),
         scrubber(p.at_ms, p.since_ms, p.playing, p.length_ms, |at_ms| ListMsg::Seek { at_ms }),
         hairline(p.at_ms, p.since_ms, p.playing, p.length_ms),
         volume("Volume", p.level, p.muted, |level| ListMsg::Volume { level }, ListMsg::Mute),

@@ -14,7 +14,7 @@ mod spinner;
 mod when;
 
 pub use adaptive::adaptive;
-pub use button::{button, capsule_button, form_button, wide_button, ButtonBuilder, ButtonLook};
+pub use button::{button, capsule_button, form_button, wide_button, ButtonBuilder, ButtonRole, ButtonStyle};
 pub use form::form;
 pub use mark::mark;
 pub use overlay::{lift_overlays, overlay, OverlayKind};

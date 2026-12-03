@@ -201,12 +201,22 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(v: View<M>) -> Option<AnyView> {
         Part::Button {
             title,
             glyph: g,
-            look,
+            role,
+            style,
             wide,
             enabled,
             busy,
             tap,
-        } => button(&title.get(), g.map(|g| g.get()).as_deref(), look, wide, enabled.get(), busy.get(), tap),
+        } => button(
+            &title.get(),
+            g.map(|g| g.get()).as_deref(),
+            role,
+            style,
+            wide,
+            enabled.get(),
+            busy.get(),
+            tap,
+        ),
         // A first run's page (welcome.rs's look): centred, its mark on a
         // tile in the accent, the title large, the sentence quiet.
         Part::FirstRunPage {

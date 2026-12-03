@@ -24,6 +24,22 @@ pub(super) fn layout<M: Clone + 'static>(l: Layout<M>, axis: Option<Axis>) -> Op
     if !l.shown() {
         return None;
     }
+    // Its button style (`Modifier::ButtonStyle`) is what every button it
+    // holds without its own is drawn in, while what it holds is drawn: the
+    // environment, as SwiftUI's.
+    let style = l.mods.iter().rev().find_map(|m| match m {
+        Modifier::ButtonStyle(b) => Some(*b),
+        _ => None,
+    });
+    let before = style.map(|s| super::BUTTON_STYLE.with(|c| c.replace(s)));
+    let el = drawn(l, axis);
+    if let Some(b) = before {
+        super::BUTTON_STYLE.with(|c| c.set(b));
+    }
+    el
+}
+
+fn drawn<M: Clone + 'static>(l: Layout<M>, axis: Option<Axis>) -> Option<Element<'static, M>> {
     let el: Element<'static, M> = match l.prim {
         Prim::Stack {
             axis: along,
@@ -243,6 +259,8 @@ fn modified<M: 'static>(mut el: Element<'static, M>, mods: &[Modifier]) -> Eleme
             Modifier::Square => container(el).width(tokens::art_shelf()).height(tokens::art_shelf()).clip(true).into(),
             // A row lays out what fills after what shrinks to its own.
             Modifier::Grow => container(el).width(Length::Fill).clip(true).into(),
+            // Said to what it holds as it was drawn (`layout`).
+            Modifier::ButtonStyle(_) => el,
         };
         i += 1;
     }

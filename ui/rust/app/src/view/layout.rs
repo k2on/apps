@@ -318,6 +318,10 @@ pub enum Modifier {
     /// filling frame at a lower `layoutPriority`, iced's `Length::Fill`,
     /// CSS's `flex: 1 1 0` with no least width.
     Grow,
+    /// Every button it holds that has no style of its own drawn in this one
+    /// (SwiftUI's `.buttonStyle`, set in its environment): a stack's
+    /// content. A button's own style, or a nearer holder's, wins.
+    ButtonStyle(crate::view::ButtonStyle),
 }
 
 // * The primitives
@@ -607,6 +611,10 @@ pub trait Modify: Sized {
     /// In a row, what is left of it once the rest have their own.
     fn grow(self) -> Self {
         self.modify(Modifier::Grow)
+    }
+    /// Every button it holds with no style of its own drawn in `s`.
+    fn button_style(self, s: crate::view::ButtonStyle) -> Self {
+        self.modify(Modifier::ButtonStyle(s))
     }
 }
 

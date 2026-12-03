@@ -284,6 +284,9 @@ fn ink(i: &Ink) -> String {
 
 fn modifier(m: &Modifier) -> String {
     match m {
+        // In SwiftUI's environment, as `.buttonStyle` is: every ArkButton
+        // inside without its own.
+        Modifier::ButtonStyle(b) => format!(".arkButtonStyle(.{})", b.case()),
         Modifier::Padding(Edges::All, s) => format!(".padding({})", space(*s)),
         Modifier::Padding(e, s) => {
             let edges = match e {

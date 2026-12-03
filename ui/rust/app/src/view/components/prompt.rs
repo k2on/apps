@@ -19,7 +19,10 @@ pub fn prompt<M: Clone + 'static>(
         dialog_face(
             title,
             form(name_field(title, text, Val::Is(None), typed)),
-            (button("Cancel", ButtonLook::Plain, cancel), button(confirm, ButtonLook::Prominent, ok)),
+            (
+                button("Cancel", cancel).role(ButtonRole::Cancel).button_style(ButtonStyle::Borderless),
+                button(confirm, ok).button_style(ButtonStyle::BorderedProminent),
+            ),
         ),
     )
 }

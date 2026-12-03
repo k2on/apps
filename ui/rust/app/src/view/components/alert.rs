@@ -11,7 +11,7 @@ pub fn alert<M: Clone>(title: impl Into<Val<String>>, message: impl Into<Val<Str
         dialog_face(
             title,
             text(message).ink(Ink::Quiet).if_any().fill_width_at(Align::Start),
-            button("OK", ButtonLook::Prominent, ok),
+            button("OK", ok).button_style(ButtonStyle::BorderedProminent),
         ),
     )
 }

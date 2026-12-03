@@ -31,6 +31,9 @@ thread_local! {
     /// Whether the window being drawn is a regular width (`Part::Adaptive`):
     /// said by `shell` from its frame before it draws what it hosts.
     static WIDE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+    /// The style a button with none of its own is drawn in
+    /// (`Modifier::ButtonStyle`): set by what holds it while it is drawn.
+    static BUTTON_STYLE: std::cell::Cell<ark_app::view::ButtonStyle> = const { std::cell::Cell::new(ark_app::view::ButtonStyle::Automatic) };
 }
 
 pub mod cursor;
@@ -274,12 +277,16 @@ fn part<M: Clone + 'static>(v: View<M>) -> Option<Element<'static, M>> {
         Part::Button {
             title,
             glyph,
-            look,
+            role,
+            style,
             wide,
             enabled,
             busy,
             tap,
-        } => ark_button(title.get(), glyph.map(|g| g.get()), look, wide, enabled.get(), busy.get(), tap),
+        } => {
+            let style = style.unwrap_or_else(|| BUTTON_STYLE.with(|c| c.get()));
+            ark_button(title.get(), glyph.map(|g| g.get()), role, style, wide, enabled.get(), busy.get(), tap)
+        }
         Part::Adaptive { regular, compact } => match WIDE.with(|w| w.get()) {
             true => column(nodes(*regular)).into(),
             false => column(nodes(*compact)).into(),
