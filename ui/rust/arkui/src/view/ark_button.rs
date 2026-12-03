@@ -13,6 +13,7 @@ use crate::{glyphs, icon, style};
 /// whatever its style, in the danger colour's words when its role is
 /// destructive; as wide as its column while `wide`; a spinner's glyph
 /// before its title and no press while `busy`.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn ark_button<M: Clone + 'static>(
     title: String,
     glyph: Option<String>,
