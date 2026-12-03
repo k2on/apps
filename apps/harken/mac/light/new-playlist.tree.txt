@@ -1,0 +1,4 @@
+[text] library.text:new-playlist — New Playlist (modal)
+[field] library.name — Name (types) (modal)
+[button] library.dismiss — Cancel (taps) (modal)
+[button] library.text:make-playlist — Make Playlist (modal)

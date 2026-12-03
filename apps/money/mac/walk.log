@@ -1,0 +1,68 @@
+  the first screen: ready in 4140 ms, 4 frames, the longest 1257 ms apart; spent on: the shell read again 2x 56 ms, RegisterApp's page 2x 10 ms, BudgetApp's page 2x 1 ms; held by: 2831 ms nothing waited for, drawing
+  budget light: ready in 293 ms, 2 frames, the longest 155 ms apart; spent on: ; held by: 
+budget light: 1 steps 188 ms [{"await":"tab:budget"} 11 ms + ready 165 ms], picture 1867 ms
+  category after {"tap":"budget.row:dining-out"}: ready in 1896 ms, 3 frames, the longest 106 ms apart; spent on: the shell read again 2x 19 ms, RegisterApp's page 2x 4 ms, TransactionsApp's page 2x 4 ms; held by: 1686 ms the app moved | 1787 ms nothing waited for, drawing
+category light: 1 steps 1907 ms [{"tap":"budget.row:dining-out"} 3 ms + ready 1903 ms], picture 1801 ms
+  accounts after {"tap":"shell.inspector:category-details"}: ready in 1482 ms, 3 frames, the longest 64 ms apart; spent on: the shell read again 2x 10 ms, RegisterApp's page 2x 4 ms, ShellApp's page 3x 1 ms; held by: 1360 ms the app moved | 1409 ms nothing waited for, drawing
+  accounts after {"tap":"tab:accounts"}: ready in 2826 ms, 3 frames, the longest 119 ms apart; spent on: the shell read again 1x 15 ms, BudgetApp's page 1x 4 ms, InsightsApp's page 1x 3 ms; held by: 2677 ms the app moved | 2796 ms nothing waited for, drawing
+accounts light: 2 steps 4386 ms [{"tap":"shell.inspector:category-details"} 3 ms + ready 1492 ms; {"tap":"tab:accounts"} 41 ms + ready 2843 ms], picture 1997 ms
+  account after {"tap":"tab:accounts\/checking"}: ready in 1240 ms, 3 frames, the longest 44 ms apart; spent on: the shell read again 1x 4 ms, BudgetApp's page 1x 0 ms, AccountsApp's page 1x 0 ms; held by: 1162 ms the app moved | 1194 ms nothing waited for, drawing
+account light: 1 steps 1248 ms [{"tap":"tab:accounts\/checking"} 4 ms + ready 1243 ms], picture 1628 ms
+  review after {"tap":"tab:transactions"}: ready in 2471 ms, 3 frames, the longest 132 ms apart; spent on: the shell read again 1x 23 ms, RegisterApp's page 1x 18 ms, TransactionsApp's page 1x 1 ms; held by: 2264 ms the app moved | 2336 ms nothing waited for, drawing
+  review light: ready in 268 ms, 2 frames, the longest 145 ms apart; spent on: ; held by: 
+review light: 1 steps 2485 ms [{"tap":"tab:transactions"} 3 ms + ready 2480 ms], picture 1776 ms
+  transaction after {"tap":"transactions.show:all"}: ready in 526 ms, 3 frames, the longest 99 ms apart; spent on: the shell read again 1x 3 ms, RegisterApp's page 1x 1 ms, AccountsApp's page 1x 0 ms; held by: 376 ms the app moved | 421 ms nothing waited for, drawing
+  transaction after {"tap":"shell.inspector:transaction-details"}: ready in 701 ms, 3 frames, the longest 119 ms apart; spent on: the shell read again 2x 7 ms, RegisterApp's page 2x 4 ms, AccountsApp's page 2x 0 ms; held by: 467 ms the app moved | 587 ms nothing waited for, drawing
+  transaction after {"tap":"transactions.row:target"}: ready in 803 ms, 3 frames, the longest 150 ms apart; spent on: the shell read again 1x 7 ms, RegisterApp's page 1x 4 ms, BudgetApp's page 1x 1 ms; held by: 618 ms the app moved | 652 ms nothing waited for, drawing
+  transaction light: ready in 281 ms, 2 frames, the longest 133 ms apart; spent on: ; held by: 
+transaction light: 3 steps 2090 ms [{"tap":"transactions.show:all"} 2 ms + ready 533 ms; {"tap":"shell.inspector:transaction-details"} 13 ms + ready 708 ms; {"tap":"transactions.row:target"} 18 ms + ready 808 ms], picture 1884 ms
+  add-transaction after {"tap":"shell.inspector:transaction-details"}: ready in 923 ms, 3 frames, the longest 36 ms apart; spent on: the shell read again 2x 9 ms, RegisterApp's page 2x 4 ms, AccountsApp's page 2x 0 ms; held by: 860 ms the app moved | 896 ms nothing waited for, drawing
+  add-transaction after {"tap":"shell.new-transaction"}: ready in 2739 ms, 3 frames, the longest 1008 ms apart; spent on: the shell read again 1x 8 ms, RegisterApp's page 1x 4 ms, BudgetApp's page 1x 1 ms; held by: 1533 ms the app moved | 1721 ms nothing waited for, drawing
+  add-transaction after {"type":"120+35.50"}: ready in 585 ms, 3 frames, the longest 165 ms apart; spent on: the shell read again 1x 9 ms, RegisterApp's page 1x 3 ms, TransactionsApp's page 1x 2 ms; held by: 389 ms the app moved | 419 ms nothing waited for, drawing
+add-transaction light: 4 steps 4440 ms [{"tap":"shell.inspector:transaction-details"} 3 ms + ready 933 ms; {"tap":"shell.new-transaction"} 2 ms + ready 2763 ms; {"tap":"sheets.typed"} 20 ms + ready 99 ms; {"type":"120+35.50"} 2 ms + ready 589 ms], picture 2063 ms
+  insights after {"tap":"sheets.dismiss"}: ready in 649 ms, 3 frames, the longest 31 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 1 ms, the app read again 1x 0 ms; held by: 582 ms the app moved | 612 ms nothing waited for, drawing
+  insights after {"tap":"tab:insights"}: ready in 1006 ms, 3 frames, the longest 137 ms apart; spent on: the shell read again 1x 3 ms, RegisterApp's page 1x 1 ms, the app read again 1x 0 ms; held by: 836 ms the app moved | 867 ms nothing waited for, drawing
+  insights light: ready in 256 ms, 2 frames, the longest 116 ms apart; spent on: ; held by: 
+insights light: 2 steps 1679 ms [{"tap":"sheets.dismiss"} 4 ms + ready 661 ms; {"tap":"tab:insights"} 2 ms + ready 1009 ms], picture 2056 ms
+  auto-assign-menu after {"tap":"tab:budget"}: ready in 1328 ms, 3 frames, the longest 1020 ms apart; spent on: the shell read again 1x 5 ms, RegisterApp's page 1x 2 ms, BudgetApp's page 1x 1 ms; held by: 262 ms the app moved | 304 ms nothing waited for, drawing
+  auto-assign-menu after {"tap":"budget.auto-assign"}: ready in 755 ms, 3 frames, the longest 84 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 2 ms, the app read again 1x 0 ms; held by: 607 ms the app moved | 692 ms nothing waited for, drawing
+auto-assign-menu light: 2 steps 2113 ms [{"tap":"tab:budget"} 3 ms + ready 1337 ms; {"tap":"budget.auto-assign"} 2 ms + ready 768 ms], picture 1648 ms
+  settings after {"tap":"budget.cancel-auto"}: ready in 1026 ms, 3 frames, the longest 27 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 2 ms, the app read again 1x 0 ms; held by: 970 ms the app moved | 996 ms nothing waited for, drawing
+  settings after {"tap":"shell.account"}: ready in 1272 ms, 3 frames, the longest 603 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 1 ms, BudgetApp's page 1x 1 ms; held by: 453 ms the app moved | 1057 ms nothing waited for, drawing
+settings light: 2 steps 2338 ms [{"tap":"budget.cancel-auto"} 4 ms + ready 1036 ms; {"tap":"shell.account"} 11 ms + ready 1278 ms], picture 1830 ms
+the walk light: 41534 ms
+  reset, dark: ready in 3205 ms, 4 frames, the longest 1624 ms apart; spent on: the shell read again 1x 30 ms, RegisterApp's page 1x 23 ms, TransactionsApp's page 1x 2 ms; held by: 1178 ms the app moved | 1187 ms nothing waited for, drawing
+reset and dark: 3269 ms
+  budget after {"await":"tab:budget"}: ready in 219 ms, 2 frames, the longest 133 ms apart; spent on: ; held by: 
+budget dark: 1 steps 234 ms [{"await":"tab:budget"} 2 ms + ready 231 ms], picture 1803 ms
+  category after {"tap":"budget.row:dining-out"}: ready in 1227 ms, 3 frames, the longest 37 ms apart; spent on: the shell read again 2x 18 ms, RegisterApp's page 2x 5 ms, TransactionsApp's page 2x 3 ms; held by: 1177 ms the app moved | 1215 ms nothing waited for, drawing
+category dark: 1 steps 1266 ms [{"tap":"budget.row:dining-out"} 8 ms + ready 1239 ms], picture 2035 ms
+  accounts after {"tap":"shell.inspector:category-details"}: ready in 1245 ms, 3 frames, the longest 141 ms apart; spent on: the shell read again 2x 21 ms, BudgetApp's page 2x 9 ms, RegisterApp's page 2x 6 ms; held by: 1096 ms the app moved | 1100 ms nothing waited for, drawing
+  accounts after {"tap":"tab:accounts"}: ready in 1017 ms, 3 frames, the longest 73 ms apart; spent on: the shell read again 1x 6 ms, RegisterApp's page 1x 2 ms, BudgetApp's page 1x 1 ms; held by: 903 ms the app moved | 941 ms nothing waited for, drawing
+accounts dark: 2 steps 2323 ms [{"tap":"shell.inspector:category-details"} 2 ms + ready 1254 ms; {"tap":"tab:accounts"} 9 ms + ready 1037 ms], picture 1709 ms
+  account after {"tap":"tab:accounts\/checking"}: ready in 1030 ms, 3 frames, the longest 143 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 1 ms, TransactionsApp's page 1x 1 ms; held by: 873 ms the app moved | 883 ms nothing waited for, drawing
+account dark: 1 steps 1049 ms [{"tap":"tab:accounts\/checking"} 13 ms + ready 1033 ms], picture 1460 ms
+  review after {"tap":"tab:transactions"}: ready in 1142 ms, 3 frames, the longest 155 ms apart; spent on: the shell read again 1x 3 ms, RegisterApp's page 1x 1 ms, TransactionsApp's page 1x 0 ms; held by: 931 ms the app moved | 984 ms nothing waited for, drawing
+  review dark: ready in 254 ms, 2 frames, the longest 117 ms apart; spent on: ; held by: 
+review dark: 1 steps 1147 ms [{"tap":"tab:transactions"} 1 ms + ready 1145 ms], picture 1880 ms
+  transaction after {"tap":"transactions.show:all"}: ready in 439 ms, 3 frames, the longest 103 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 1 ms, TransactionsApp's page 1x 0 ms; held by: 253 ms the app moved | 357 ms nothing waited for, drawing
+  transaction after {"tap":"shell.inspector:transaction-details"}: ready in 780 ms, 3 frames, the longest 54 ms apart; spent on: the shell read again 2x 10 ms, RegisterApp's page 2x 4 ms, TransactionsApp's page 2x 0 ms; held by: 710 ms the app moved | 764 ms nothing waited for, drawing
+  transaction after {"tap":"transactions.row:target"}: ready in 603 ms, 3 frames, the longest 75 ms apart; spent on: the shell read again 1x 3 ms, RegisterApp's page 1x 1 ms, TransactionsApp's page 1x 0 ms; held by: 485 ms the app moved | 524 ms nothing waited for, drawing
+transaction dark: 3 steps 1850 ms [{"tap":"transactions.show:all"} 3 ms + ready 442 ms; {"tap":"shell.inspector:transaction-details"} 2 ms + ready 785 ms; {"tap":"transactions.row:target"} 5 ms + ready 608 ms], picture 2067 ms
+  add-transaction after {"tap":"shell.inspector:transaction-details"}: ready in 1564 ms, 3 frames, the longest 83 ms apart; spent on: the shell read again 2x 47 ms, ShellApp's page 3x 18 ms, TransactionsApp's page 2x 12 ms; held by: 1429 ms the app moved | 1473 ms nothing waited for, drawing
+  add-transaction after {"tap":"shell.new-transaction"}: ready in 1375 ms, 3 frames, the longest 223 ms apart; spent on: the shell read again 1x 10 ms, RegisterApp's page 1x 7 ms, BudgetApp's page 1x 1 ms; held by: 1094 ms the app moved | 1318 ms nothing waited for, drawing
+  add-transaction after {"tap":"sheets.typed"}: ready in 345 ms, 2 frames, the longest 175 ms apart; spent on: ; held by: 
+  add-transaction after {"type":"120+35.50"}: ready in 442 ms, 3 frames, the longest 339 ms apart; spent on: the app read again 1x 60 ms, the shell read again 1x 5 ms, RegisterApp's page 1x 3 ms; held by: 18 ms the app moved | 358 ms nothing waited for, drawing
+add-transaction dark: 4 steps 3989 ms [{"tap":"shell.inspector:transaction-details"} 23 ms + ready 1580 ms; {"tap":"shell.new-transaction"} 6 ms + ready 1379 ms; {"tap":"sheets.typed"} 2 ms + ready 356 ms; {"type":"120+35.50"} 51 ms + ready 539 ms], picture 1794 ms
+  insights after {"tap":"sheets.dismiss"}: ready in 877 ms, 3 frames, the longest 129 ms apart; spent on: the shell read again 1x 6 ms, TransactionsApp's page 1x 1 ms, RegisterApp's page 1x 1 ms; held by: 716 ms the app moved | 846 ms nothing waited for, drawing
+  insights after {"tap":"tab:insights"}: ready in 1025 ms, 3 frames, the longest 119 ms apart; spent on: the shell read again 1x 5 ms, RegisterApp's page 1x 2 ms, WelcomeApp's page 1x 0 ms; held by: 802 ms the app moved | 922 ms nothing waited for, drawing
+  insights dark: ready in 265 ms, 2 frames, the longest 129 ms apart; spent on: ; held by: 
+insights dark: 2 steps 1934 ms [{"tap":"sheets.dismiss"} 2 ms + ready 880 ms; {"tap":"tab:insights"} 16 ms + ready 1029 ms], picture 2045 ms
+  auto-assign-menu after {"tap":"tab:budget"}: ready in 1284 ms, 3 frames, the longest 128 ms apart; spent on: the shell read again 1x 12 ms, RegisterApp's page 1x 6 ms, BudgetApp's page 1x 4 ms; held by: 1140 ms the app moved | 1152 ms nothing waited for, drawing
+  auto-assign-menu after {"tap":"budget.auto-assign"}: ready in 667 ms, 3 frames, the longest 94 ms apart; spent on: the shell read again 1x 4 ms, RegisterApp's page 1x 2 ms, WelcomeApp's page 1x 0 ms; held by: 481 ms the app moved | 571 ms nothing waited for, drawing
+auto-assign-menu dark: 2 steps 1998 ms [{"tap":"tab:budget"} 2 ms + ready 1289 ms; {"tap":"budget.auto-assign"} 2 ms + ready 670 ms], picture 1548 ms
+  settings after {"tap":"budget.cancel-auto"}: ready in 684 ms, 3 frames, the longest 97 ms apart; spent on: the shell read again 1x 7 ms, RegisterApp's page 1x 5 ms, WelcomeApp's page 1x 0 ms; held by: 576 ms the app moved | 585 ms nothing waited for, drawing
+  settings after {"tap":"shell.account"}: ready in 817 ms, 3 frames, the longest 315 ms apart; spent on: the shell read again 1x 3 ms, RegisterApp's page 1x 1 ms, AccountsApp's page 1x 0 ms; held by: 424 ms the app moved | 739 ms nothing waited for, drawing
+settings dark: 2 steps 1513 ms [{"tap":"budget.cancel-auto"} 2 ms + ready 687 ms; {"tap":"shell.account"} 1 ms + ready 820 ms], picture 1678 ms
+the walk dark: 38682 ms
+done

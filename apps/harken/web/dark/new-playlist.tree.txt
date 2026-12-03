@@ -1,0 +1,25 @@
+[text] library.text:new-playlist — New Playlist (modal)
+[field] library.name — Name (types) (modal)
+[button] library.dismiss — Cancel (taps) (modal)
+[button] library.text:make-playlist — Make Playlist (modal)
+
+
+Home
+Library
+Search
+A
+Library
+Playlists
+Albums
+Artists
+Songs
+Podcasts
+Sermons
+New Playlist
+Favorites
+Piano
+Water Music
+New Playlist
+Name
+Cancel
+Make Playlist

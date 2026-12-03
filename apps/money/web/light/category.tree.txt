@@ -1,0 +1,309 @@
+[tab] tab:budget — Budget (taps)
+[text] shell.text:december-2026 — December 2026
+[button] shell.previous-month — Previous Month (taps)
+[button] shell.next-month — Next Month (taps)
+[button] shell.auto-assign — Auto-Assign (taps)
+[button] shell.new-transaction — New Transaction (taps)
+[button] shell.new-category — New Category (taps)
+[button] shell.new-group — New Group (taps)
+[button] shell.toggle-hidden — Show Hidden Categories (taps)
+[button] shell.inspector:category-details — Category Details (taps)
+[text] budget.text:december-2026 — December 2026
+[text] budget.text:ready-to-assign — Ready to Assign
+[text] budget.text:1-284-50 — $1,284.50
+[text] budget.text:3-underfunded — 3 underfunded
+[button] budget.auto-assign — Auto-Assign (taps)
+[button] budget.toggle:credit-card-payments — Credit Card Payments (taps; menu: hide-group)
+[row] budget.row:chase-sapphire — Chase Sapphire (taps; menu: assign, move, hide-category)
+[text] budget.text:chase-sapphire — Chase Sapphire
+[text] budget.text:covered — Covered
+[text] budget.text:owed-2-041-38 — Owed $2,041.38
+[text] budget.text:0-00 — $0.00
+[text] budget.text:153-44 — $153.44
+[text] budget.text:2-041-38 — $2,041.38
+[button] budget.toggle:bills — Bills (taps; menu: new-category, rename-group, hide-group, group-down, delete-group)
+[row] budget.row:rent — 🏠 Rent (taps; menu: assign, move, target, hide-category, category-down, delete-category)
+[text] budget.text:rent — 🏠 Rent
+[text] budget.text:1-850-00 — $1,850.00
+[text] budget.text:1-850-00 — -$1,850.00
+[text] budget.text:0-00 — $0.00
+[row] budget.row:electric — ⚡️ Electric (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:electric — ⚡️ Electric
+[text] budget.text:120-00 — $120.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:143-73 — $143.73
+[row] budget.row:water — 💧 Water (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:water — 💧 Water
+[text] budget.text:45-00 — $45.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:54-62 — $54.62
+[row] budget.row:internet — 🌐 Internet (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:internet — 🌐 Internet
+[text] budget.text:70-00 — $70.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:70-00 — $70.00
+[row] budget.row:phone — 📱 Phone (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:phone — 📱 Phone
+[text] budget.text:85-00 — $85.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:85-00 — $85.00
+[row] budget.row:insurance — ☂️ Insurance (taps; menu: assign, move, target, hide-category, category-up, delete-category)
+[text] budget.text:insurance — ☂️ Insurance
+[text] budget.text:160-00 — $160.00
+[text] budget.text:160-00 — -$160.00
+[text] budget.text:0-00 — $0.00
+[button] budget.toggle:everyday — Everyday (taps; menu: new-category, rename-group, hide-group, group-up, group-down, delete-group)
+[row] budget.row:groceries — 🛒 Groceries (taps; menu: assign, move, target, hide-category, category-down, delete-category)
+[text] budget.text:groceries — 🛒 Groceries
+[text] budget.text:650-00 — $650.00
+[text] budget.text:135-46 — -$135.46
+[text] budget.text:514-54 — $514.54
+[row] budget.row:dining-out — 🍜 Dining Out (taps; menu: assign, meet-target, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:dining-out — 🍜 Dining Out
+[text] budget.text:80-00-more-needed-this-month — $80.00 more needed this month
+[text] budget.text:120-00 — $120.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:120-00 — $120.00
+[row] budget.row:gas-transit — 🚆 Gas & Transit (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:gas-transit — 🚆 Gas & Transit
+[text] budget.text:180-00 — $180.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:238-04 — $238.04
+[row] budget.row:household — 🧺 Household (taps; menu: assign, move, target, hide-category, category-up, delete-category)
+[text] budget.text:household — 🧺 Household
+[text] budget.text:80-00 — $80.00
+[text] budget.text:17-98 — -$17.98
+[text] budget.text:62-02 — $62.02
+[button] budget.toggle:quality-of-life — Quality of Life (taps; menu: new-category, rename-group, hide-group, group-up, group-down, delete-group)
+[row] budget.row:entertainment — 🎟️ Entertainment (taps; menu: assign, move, target, hide-category, category-down, delete-category)
+[text] budget.text:entertainment — 🎟️ Entertainment
+[text] budget.text:60-00 — $60.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:65-28 — $65.28
+[row] budget.row:subscriptions — 📺 Subscriptions (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:subscriptions — 📺 Subscriptions
+[text] budget.text:45-00 — $45.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:71-00 — $71.00
+[row] budget.row:clothing — 👕 Clothing (taps; menu: assign, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:clothing — 👕 Clothing
+[text] budget.text:75-00 — $75.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:75-00 — $75.00
+[row] budget.row:health — 🩺 Health (taps; menu: assign, move, target, hide-category, category-up, delete-category)
+[text] budget.text:health — 🩺 Health
+[text] budget.text:60-00 — $60.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:125-41 — $125.41
+[button] budget.toggle:savings-goals — Savings Goals (taps; menu: new-category, rename-group, hide-group, group-up, delete-group)
+[row] budget.row:emergency-fund — 🛟 Emergency Fund (taps; menu: assign, move, target, hide-category, category-down, delete-category)
+[text] budget.text:emergency-fund — 🛟 Emergency Fund
+[text] budget.text:445-50 — $445.50
+[text] budget.text:0-00 — $0.00
+[text] budget.text:17-458-47 — $17,458.47
+[row] budget.row:vacation — 🏖️ Vacation (taps; menu: assign, meet-target, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:vacation — 🏖️ Vacation
+[text] budget.text:250-00-more-needed-this-month — $250.00 more needed this month
+[text] budget.text:0-00 — $0.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:500-00 — $500.00
+[row] budget.row:gifts — 🎁 Gifts (taps; menu: assign, meet-target, move, target, hide-category, category-up, category-down, delete-category)
+[text] budget.text:gifts — 🎁 Gifts
+[text] budget.text:50-00-more-needed-this-month — $50.00 more needed this month
+[text] budget.text:0-00 — $0.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:100-00 — $100.00
+[row] budget.row:car-maintenance — 🔧 Car Maintenance (taps; menu: assign, move, target, hide-category, category-up, delete-category)
+[text] budget.text:car-maintenance — 🔧 Car Maintenance
+[text] budget.text:60-00 — $60.00
+[text] budget.text:0-00 — $0.00
+[text] budget.text:90-01 — $90.01
+[text] shell.text:dining-out — Dining Out
+[text] shell.text:120-00 — $120.00
+[text] shell.text:80-00-more-needed-this-month — $80.00 more needed this month
+[text] shell.text:everyday — Everyday
+[row] shell.row:assign-80-00 — Assign $80.00 (taps)
+[text] shell.text:december-2026 — December 2026
+[row] shell.row:carried-over — Carried Over
+[row] shell.row:assigned — Assigned
+[row] shell.row:activity — Activity
+[row] shell.row:available — Available
+[text] shell.text:goal — Goal
+[row] shell.row:goal — Goal
+[row] shell.row:target — Target
+[text] shell.text:60-of-200-00-assigned-this-month — 60% of $200.00 assigned this month.
+[text] shell.text:activity — Activity
+[row] shell.row:no-transactions-this-month — No transactions this month.
+[row] shell.row:show-all-in-transactions — Show All in Transactions (taps)
+[tab] tab:accounts — Accounts (taps)
+[tab] tab:transactions — Transactions (taps)
+[tab] tab:insights — Insights (taps)
+[tab] tab:accounts/checking — Checking (taps)
+[tab] tab:accounts/savings — Savings (taps)
+[tab] tab:accounts/cash — Cash (taps)
+[tab] tab:accounts/chase-sapphire — Chase Sapphire (taps)
+[tab] tab:accounts/mortgage — Mortgage (taps)
+[tab] tab:accounts/retirement — Retirement (taps)
+[row] household.row:alex — Alex (taps)
+[button] shell.account — Account (taps)
+
+
+Budget
+Accounts
+Transactions
+1
+Insights
+Budget Accounts
+Checking
+Savings
+Cash
+Chase Sapphire
+1
+Tracking Accounts
+Mortgage
+Retirement
+Alex
+December 2026
+Ready to Assign
+$1,284.50
+3 underfunded
+Auto-Assign
+Credit Card Payments
+Assigned
+$0.00
+Activity
+$153.44
+Available
+$2,041.38
+Chase Sapphire
+Covered
+Owed $2,041.38
+$0.00
+$153.44
+$2,041.38
+Bills
+Assigned
+$2,330.00
+Activity
+-$2,010.00
+Available
+$353.35
+🏠 Rent
+$1,850.00
+-$1,850.00
+$0.00
+⚡️ Electric
+$120.00
+$0.00
+$143.73
+💧 Water
+$45.00
+$0.00
+$54.62
+🌐 Internet
+$70.00
+$0.00
+$70.00
+📱 Phone
+$85.00
+$0.00
+$85.00
+☂️ Insurance
+$160.00
+-$160.00
+$0.00
+Everyday
+Assigned
+$1,030.00
+Activity
+-$153.44
+Available
+$934.60
+🛒 Groceries
+$650.00
+-$135.46
+$514.54
+🍜 Dining Out
+$80.00 more needed this month
+$120.00
+$0.00
+$120.00
+🚆 Gas & Transit
+$180.00
+$0.00
+$238.04
+🧺 Household
+$80.00
+-$17.98
+$62.02
+Quality of Life
+Assigned
+$240.00
+Activity
+$0.00
+Available
+$336.69
+🎟️ Entertainment
+$60.00
+$0.00
+$65.28
+📺 Subscriptions
+$45.00
+$0.00
+$71.00
+👕 Clothing
+$75.00
+$0.00
+$75.00
+🩺 Health
+$60.00
+$0.00
+$125.41
+Savings Goals
+Assigned
+$505.50
+Activity
+$0.00
+Available
+$18,148.48
+🛟 Emergency Fund
+$445.50
+$0.00
+$17,458.47
+🏖️ Vacation
+$250.00 more needed this month
+$0.00
+$0.00
+$500.00
+🎁 Gifts
+$50.00 more needed this month
+$0.00
+$0.00
+$100.00
+🔧 Car Maintenance
+$60.00
+$0.00
+$90.01
+Dining Out
+$120.00
+$80.00 more needed this month
+Everyday
+Assign $80.00
+December 2026
+Carried Over
+$0.00
+Assigned
+$120.00
+Activity
+$0.00
+Available
+$120.00
+Goal
+Goal
+Monthly Amount
+Target
+$200.00
+60% of $200.00 assigned this month.
+Activity
+No transactions this month.
+Show All in Transactions
