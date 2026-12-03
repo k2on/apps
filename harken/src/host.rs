@@ -80,6 +80,7 @@ impl HostedApp for Harken {
     type Route = Route;
     type Request = HarkenRequest;
     const KEEPS: &'static str = "your library";
+    const ACCENT: Option<ark_app::host::Rgb> = Some(ark_app::host::Rgb(0xE9BB45));
 
     fn welcome(scan: bool, demo: bool) -> ark_app::welcome::WelcomeCopy {
         crate::welcome::copy(scan, demo)

@@ -85,7 +85,7 @@ pub const WATCH: pebble::Screen = pebble::Screen {
     source: "ui/pebble/host/demo/view/src/lib.rs",
     uses: &["now_playing::{playback, show, up_next, Act, SHOWN}", "ark_kernel::{Clock, NOW, STATUS}"],
     // harken's.
-    accent: "gold",
+    accent: Some(ark_theme::Rgb(0xE9BB45)),
     // What `wifi` and `play` may name.
     glyphs: &["wifi", "wifi-off", "refresh-cw", "play", "pause"],
 };

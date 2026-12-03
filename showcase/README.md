@@ -5,6 +5,13 @@ captures (`docs/site`, `.github/workflows/screens.yaml`). Neither has any
 app's code in it, nor ArkDB's kernel: each is the shared components and a
 screen that draws one shot of them by name.
 
+Both compile ArkUI against the standard theme's tokens, which are written
+first and never committed (an app's are written by its prebuild):
+
+```
+cargo run --manifest-path rust/Cargo.toml -p ark-ui-gen --bin ark-theme -- library showcase/.theme
+```
+
 - `android/` — a Gradle project compiling arkui (`ui/kotlin`, the
   sources harken and money compile too) and `Showcase.kt`. `gradle -p showcase/android
   :app:assembleDebug`; open a shot with

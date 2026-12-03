@@ -95,12 +95,12 @@ class ShowcaseActivity : ComponentActivity() {
     }
 }
 
-/** ark-ui's own look: the shared theme in nobody's accent (`Accent.Blue`), and its neutral squares. */
+/** ark-ui's own look: the shared theme in nobody's accent (`Accent.Standard`), and its neutral squares. */
 @Composable
 private fun Neutral(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     CompositionLocalProvider(LocalArkTheme provides ArkTheme(if (dark) ArkTheme.NeutralDark else ArkTheme.NeutralLight)) {
-        MaterialTheme(colorScheme = arkuiScheme(Accent.Blue, dark)) {
+        MaterialTheme(colorScheme = arkuiScheme(Accent.Standard, dark)) {
             Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) { content() }
         }
     }

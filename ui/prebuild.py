@@ -2,7 +2,7 @@
 # An Ark app's native projects, generated (ui/docs/app.md, "Generated, Not
 # Committed"): nothing native of an app is committed; this writes it from
 #
-#   <app>/app.toml            its configuration: name, id, accent,
+#   <app>/app.toml            its configuration: name, id,
 #                             platforms, what it asks of each platform itself
 #   its crates' Cargo.toml    its app crate, domain and demo, its modules
 #   its manifest              what its crate declares (`ark_app::app!`): its
@@ -13,8 +13,11 @@
 #                             background modes; permissions, services,
 #                             Maven dependencies)
 #   <app>/icon.svg            its icon
-#   ui/theme.json             its accent's colours (`nix run .#update-theme`)
-#   the generated views       ark-ui-gen's SwiftUI and Compose of its #[view]s
+#   the generated views       ark-ui-gen's SwiftUI and Compose of its #[view]s,
+#                             and its theme: the tokens ArkUI is compiled
+#                             against (theme/) and its accent in the theme
+#                             (AppAccent.swift, AppAccent.kt, accent.json),
+#                             worked out from its crate's `HostedApp::ACCENT`
 #
 #   prebuild.py write <app> [--views DIR] [--icon-png FILE] [--bundle-prefix P] [--root ROOT]
 #   prebuild.py files <app>    what it writes, one a line
@@ -46,24 +49,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
 
-def theme_tokens():
-    """The standard theme's tokens, the colour each named accent was given
-    and each one's colours: ui/theme.json, which `nix run .#update-theme`
-    writes from the theme (themes/standard)."""
-    with open(os.path.join(HERE, "theme.json")) as f:
+def app_colors(views):
+    """The app's colours in its theme, both sides (`{"light": {role:
+    "#RRGGBB"}, "dark": …}`): the accent.json its generator wrote beside its
+    views (`<id>-gen write`), the theme having worked its accent out from
+    the one colour its crate gives (`HostedApp::ACCENT`); the theme's own
+    for an app with no crate (`ark-theme views`)."""
+    if not views:
+        sys.exit("prebuild.py: no --views (its generator's `write`), where the app's colours in its theme are written")
+    with open(os.path.join(views, "accent.json")) as f:
         return json.load(f)
-
-
-def accent_colors(name):
-    """A named accent's colours, `{"light": {role: "#RRGGBB"}, "dark": …}`."""
-    return theme_tokens()["accents"][name]
-
-
-def desktop_accent(a):
-    """The desktop's accent: the colour the app's named accent was given,
-    as Rust (`None`: the theme's own)."""
-    given = theme_tokens()["given"][a["accent"]]
-    return "None" if given is None else f"Some(arkui::tokens::Rgb(0x{given.lstrip('#').upper()}))"
 
 
 def colorset(colors):
@@ -589,10 +584,10 @@ def apple_project(root, a, prefix):
             "SWIFT_VERSION": "5.0",
             "SWIFT_STRICT_CONCURRENCY": "minimal",
         }},
-        # ArkUI for SwiftUI, every Ark app's (ui/swift); for an app that takes
-        # the dynamic theme, the same sources as a package of its own built
-        # with it (`swift_dynamic_package`). Under nix it is linked prebuilt.
-        "packages": {"ArkUI": {"path": "ArkUI" if dynamic_theme(root, a) else f"{TO_REPO}/ui/swift"}},
+        # ArkUI for SwiftUI, every Ark app's (ui/swift), as a package of its
+        # own with the theme's tokens (`write_swift_package`). Under nix it
+        # is linked prebuilt.
+        "packages": {"ArkUI": {"path": "ArkUI"}},
         "targets": targets,
         "schemes": {product: {
             "build": {"targets": {product: "all"}},
@@ -602,10 +597,10 @@ def apple_project(root, a, prefix):
     return f"# {HEADER.format(app=app)}" + yaml(project) + "\n"
 
 
-def asset_catalog(a, out, icon_png):
+def asset_catalog(a, out, icon_png, views):
     files = {
         "Contents.json": json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n",
-        "AccentColor.colorset/Contents.json": colorset(accent_colors(a["accent"])),
+        "AccentColor.colorset/Contents.json": colorset(app_colors(views)),
         "AppIcon.appiconset/Contents.json": json.dumps({
             "images": [{"filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"},
                        {"filename": "icon-1024.png", "idiom": "mac", "scale": "1x", "size": "512x512"}],
@@ -696,8 +691,11 @@ def android_gradle(root, a, ffi_lib_name):
     # Under nix both are linked as its jars instead (`arkuiLib`, below).
     # Its tokens the static theme's, or the dynamic one's for an app that
     # takes it (`dynamic_theme`, ui/docs/theme.md).
+    # The tokens are the theme's, as its generator wrote them (`theme/kotlin`,
+    # copied beside the project's generated sources).
     theme_dir = "dynamic" if dynamic_theme(root, a) else "static"
-    arkui_dirs = [f'"{TO_REPO}/ui/kotlin/shots"'] + ([f'"{TO_REPO}/ui/kotlin/src"', f'"{TO_REPO}/ui/kotlin/{theme_dir}"'] if ark else [])
+    dynamic_dir = [f'"{TO_REPO}/ui/kotlin/dynamic"'] if theme_dir == "dynamic" else []
+    arkui_dirs = [f'"{TO_REPO}/ui/kotlin/shots"'] + ([f'"{TO_REPO}/ui/kotlin/src"', '"theme/common"', f'"theme/{theme_dir}"'] + dynamic_dir if ark else [])
     # The app library (ui/kotlin/app) for an app on it, the same way: its jar
     # under nix (`arkAppLib`), its sources otherwise.
     app_dirs = [f'"{TO_REPO}/ui/kotlin/app"'] if ark_entry(a) else []
@@ -996,11 +994,11 @@ def android_manifest(root, a):
     return "\n".join(lines) + "\n"
 
 
-def android_resources(root, a, out):
+def android_resources(root, a, out, views):
     """strings, the splash's colours from the theme, the adaptive icon, the
     themed icon and the mark from icon.svg."""
-    accent = accent_colors(a["accent"])
-    ground = {s: theme_tokens()["standard"]["colors"][s]["background"] for s in ("light", "dark")}
+    accent = app_colors(views)
+    ground = {s: accent[s]["background"] for s in ("light", "dark")}
     head = f"<!-- {HEADER.format(app=a['dir'])} -->"
     files = {
         "values/strings.xml": f'<?xml version="1.0" encoding="utf-8"?>\n{head}\n<resources>\n    <string name="app_name">{a["name"]}</string>\n</resources>\n',
@@ -1143,8 +1141,8 @@ def swift_devices(root, a):
     lines = []
     for n, ph in devices(root, a):
         if "swift" in ph:
-            # `{accent}`: app.toml's accent, as the theme's palettes name it.
-            lines.append(f"        process.{ph['register']}(device: {ph['swift'].replace('{accent}', a['accent'])})")
+            # `{accent}`: the app's accent, as its generator wrote it (`AccentSet.app`, `Squares.app`).
+            lines.append(f"        process.{ph['register']}(device: {ph['swift'].replace('{accent}', 'app')})")
         elif "kotlin" not in ph:
             lines.append(f"        process.{ph['register']}()")
     if not lines:
@@ -1245,7 +1243,7 @@ struct {product}App: App {{
 {delegate}    @StateObject private var app: ArkApp<{host}>
 
     init() {{
-        Accent.use(.{a['accent']})
+        Accent.use(.app)
 {hooks}{swift_theme(root, a)}{swift_devices(root, a)}        _app = StateObject(wrappedValue: ArkApp({host}(launch: .current(scan: QrScanner.available), store: {store})))
     }}
 
@@ -1258,18 +1256,18 @@ extension {host}: ArkAppHost {{}}
 """
 
 
-def write_swift_dynamic_package(a, out):
-    """ArkUI for SwiftUI as a package of an app that takes the dynamic
-    theme (ui/docs/theme.md): ui/swift's sources, linked, built with
-    `ARK_DYNAMIC_THEME`, under ArkUI's names, so the app's Xcode project
-    imports it as any other app imports ui/swift's."""
+def write_swift_package(a, out, views, dynamic):
+    """ArkUI for SwiftUI as a package of the app's, so its Xcode project
+    imports it as `ArkUI` (ui/docs/theme.md): each of ui/swift's sources
+    linked, beside the theme's tokens its generator wrote (`theme/swift`),
+    and built with `ARK_DYNAMIC_THEME` for an app that takes the dynamic
+    theme. Under nix ArkUI is linked prebuilt instead."""
+    setting = ', swiftSettings: [.define("ARK_DYNAMIC_THEME")]' if dynamic else ""
     write_file(os.path.join(out, "Package.swift"), f"""// swift-tools-version: 5.9
 // {HEADER.format(app=a["dir"])}
-// ArkUI for SwiftUI (ui/swift) built with the dynamic theme, for an app that
-// takes it (ui/docs/theme.md): its sources, linked, with `ARK_DYNAMIC_THEME`.
+// ArkUI for SwiftUI (ui/swift), its sources linked, with the theme's tokens
+// beside them{' and the dynamic theme (`ARK_DYNAMIC_THEME`)' if dynamic else ''}.
 import PackageDescription
-
-let dynamic: [SwiftSetting] = [.define("ARK_DYNAMIC_THEME")]
 
 let package = Package(
     name: "ArkUI",
@@ -1279,15 +1277,21 @@ let package = Package(
         .library(name: "ArkUI", targets: ["ArkUI"]),
     ],
     targets: [
-        .target(name: "ArkUICore", path: "Sources/ArkUICore", swiftSettings: dynamic),
-        .target(name: "ArkUI", dependencies: ["ArkUICore"], path: "Sources/ArkUI", swiftSettings: dynamic),
+        .target(name: "ArkUICore", path: "Sources/ArkUICore"{setting}),
+        .target(name: "ArkUI", dependencies: ["ArkUICore"], path: "Sources/ArkUI"{setting}),
     ]
 )
 """)
-    link = os.path.join(out, "Sources")
-    if os.path.islink(link) or os.path.exists(link):
-        os.remove(link)
-    os.symlink(os.path.relpath(os.path.join(REPO, "ui", "swift", "Sources"), out), link)
+    for module in ("ArkUICore", "ArkUI"):
+        to = os.path.join(out, "Sources", module)
+        shutil.rmtree(to, ignore_errors=True)
+        os.makedirs(to)
+        # From ios/ArkUI/Sources/<module>/ to the repository, as the app's
+        # .native/ios/ will sit in it.
+        up = f"../../../{TO_REPO}/ui/swift/Sources/{module}"
+        for f in sorted(glob.glob(os.path.join(REPO, "ui", "swift", "Sources", module, "*.swift"))):
+            os.symlink(f"{up}/{os.path.basename(f)}", os.path.join(to, os.path.basename(f)))
+        copy_views(os.path.join(views, "theme", "swift", module), "swift", to)
 
 
 def swift_theme(root, a):
@@ -1478,7 +1482,6 @@ def swift_shell(root, a):
     made = [f"        {n} = shell.slot {{ {sc['swift']}($0.{n}()) }}" for n, sc in shell_screens(a)]
     cases = [f'        case "{name}": ArkHosted(screens.{screen}) {{ {sv}() }}' for name, (screen, sv, _) in shell_hosted(a)]
     over = sh["over"]
-    accent = a["accent"]
     return f"""// {HEADER.format(app=a['dir'])}
 // {a['name']}'s shell on the app library (ArkApp's `ArkShell`), from its app.toml's
 // `[shell]`: its screens' holders, the names its shell hosts and the scenes
@@ -1535,7 +1538,7 @@ struct ArkScenes: Scene {{
             ArkRoot(app) {{ WelcomeView() }} content: {{
                 ArkShellView(screens.shell) {{ {shell['swift-view']}() }} over: {{ ArkHosted(screens.{over}) {{ {a['screens'][over]['swift-view']}() }} }} settings: {{ {views[sh['settings']]['swift-view']}() }}
             }}
-            .arkWindow(squares: .{accent})
+            .arkWindow(squares: .app)
         }}
         // The size the launch asks for (the Mac's screenshots: 1440×900).
         .launchWindowSize()
@@ -1577,7 +1580,6 @@ def kotlin_shell(root, a):
     slots = [f"    val {n} = shell.slot {{ {sc['kotlin']}(library.{n}()) }}" for n, sc in shell_screens(a)]
     cases = [f'            "{name}" -> ArkHosted({screen}) {{ {kv}(it) }}' for name, (screen, _, kv) in shell_hosted(a)]
     over = sh["over"]
-    accent = a["accent"][:1].upper() + a["accent"][1:]
     hh = field(sh["household"])
     return f"""// {HEADER.format(app=a['dir'])}
 // {a['name']}'s shell on the app library (ark-app-android's `ArkShell`), from its
@@ -1590,7 +1592,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.arkui.Accent
 import dev.arkui.app.ArkApp
 import dev.arkui.app.ArkHosted
 import dev.arkui.app.ArkHousehold
@@ -1647,7 +1648,7 @@ fun ArkAppRoot(app: ArkApp, library: {host}) {{
     val page by welcome.page.collectAsStateWithLifecycle()
     ArkShellRoot(
         screens.shell,
-        Accent.{accent},
+        AppAccent,
         welcome = page.intro != null,
         welcomeScreen = {{ WelcomeScreen(welcome) }},
         main = {{ {shell['kotlin-view']}(it) }},
@@ -1886,7 +1887,7 @@ def arkffi_features(root, a):
 
 # An Ark app's page is generated, never committed, the phones' library's
 # twin: one crate, `<id>-web`, written from app.toml — its name, scheme,
-# accent and version, its part of its host (`[web] app`, else `[ffi]`'s),
+# and version, its part of its host (`[web] app`, else `[ffi]`'s),
 # its domain and demo where it has data (`[ffi]`), its look (`[web] css`,
 # `head`, `files`), how its pages are made (`[web] modes`) and what its
 # export works out first (`[web] prepare`) — over arkui-web's `WebHost`,
@@ -2022,7 +2023,6 @@ impl arkui_web::WebHosted for Web {{
     const NAME: &'static str = {json.dumps(a['name'])};
     const SCHEME: &'static str = {json.dumps(a.get('scheme', a['id']))};
     const VERSION: &'static str = {json.dumps(a.get('version', '0.1'))};
-    const ACCENT: &'static str = {json.dumps(a['accent'])};
     const MARK: &'static str = include_str!("icon.svg");
 {''.join(items)}}}
 
@@ -2141,7 +2141,7 @@ def write_web(root, a, out):
 
 # An Ark app's desktop entry point is generated, never committed, the
 # browser's page's twin: one crate, `<id>-desktop` (its binary the window),
-# written from app.toml (its name, scheme, accent and version, and of
+# written from app.toml (its name, scheme and version, and of
 # `[ffi]` the app's part of its host, its domain and its demo) that runs the
 # part in a window through arkui's `host` (`DesktopHost`), with arkui's
 # feature for the desktop's device of each module its crate depends on whose
@@ -2182,14 +2182,13 @@ def desktop_main(a):
 //! crate's part of its host ({crate}::App) run in a window by arkui's
 //! `DesktopHost`, on its server or (`-demo`) its demo. Never committed.
 
-/// {a['name']} on the desktop: its name, scheme, accent, domain and demo.
+/// {a['name']} on the desktop: its name, scheme, domain and demo.
 struct Desk;
 
 impl arkui::host::Desktop for Desk {{
     type App = {crate}::App;
     const NAME: &'static str = {json.dumps(a['name'])};
     const SCHEME: &'static str = {json.dumps(a.get('scheme', a['id']))};
-    const ACCENT: Option<arkui::tokens::Rgb> = {desktop_accent(a)};
     const VERSION: &'static str = {json.dumps(a.get('version', '0.1'))};
     const MARK: &'static str = include_str!("icon.svg");
 
@@ -2274,7 +2273,7 @@ def write(root, app, views=None, icon_png=None, prefix=BUNDLE_PREFIX, out=None, 
     if apple_targets(a):
         ios = os.path.join(out, "ios")
         write_file(os.path.join(ios, "project.yml"), apple_project(REPO, a, prefix))
-        asset_catalog(a, os.path.join(ios, "Resources", "Assets.xcassets"), icon_png)
+        asset_catalog(a, os.path.join(ios, "Resources", "Assets.xcassets"), icon_png, views)
         if not icon_png and shutil.which("rsvg-convert"):
             png = os.path.join(ios, "Resources", "Assets.xcassets", "AppIcon.appiconset", "icon-1024.png")
             svg = os.path.join(REPO, app, a.get("icon", {}).get("svg", "icon.svg"))
@@ -2282,8 +2281,8 @@ def write(root, app, views=None, icon_png=None, prefix=BUNDLE_PREFIX, out=None, 
             subprocess.run(["rsvg-convert", "-w", "1024", "-h", "1024", "-b", "white", "-o", png, svg], check=True)
         copy_views(views, "swift", os.path.join(ios, "Generated"))
         os.makedirs(os.path.join(ios, "Generated"), exist_ok=True)
-        if dynamic_theme(REPO, a):
-            write_swift_dynamic_package(a, os.path.join(ios, "ArkUI"))
+        if views:
+            write_swift_package(a, os.path.join(ios, "ArkUI"), views, dynamic_theme(REPO, a))
         if ark_entry(a):
             write_file(os.path.join(ios, "Generated", "ArkApp.swift"), swift_main(REPO, a))
             if "shell" in a:
@@ -2302,8 +2301,12 @@ def write(root, app, views=None, icon_png=None, prefix=BUNDLE_PREFIX, out=None, 
         write_file(os.path.join(andr, "gradle.properties"), "org.gradle.jvmargs=-Xmx2g\nandroid.useAndroidX=true\nkotlin.code.style=official\n")
         write_file(os.path.join(andr, "app", "build.gradle.kts"), android_gradle(REPO, a, ffi_lib_name(a)))
         write_file(os.path.join(andr, "app", "src", "main", "AndroidManifest.xml"), android_manifest(REPO, a))
-        android_resources(REPO, a, os.path.join(andr, "app", "src", "main", "res"))
+        android_resources(REPO, a, os.path.join(andr, "app", "src", "main", "res"), views)
         copy_views(views, "kt", os.path.join(andr, "generated"))
+        if views and os.path.isdir(os.path.join(views, "theme", "kotlin")):
+            # The theme's tokens, which ArkUI's sources are compiled against
+            # where it is not linked prebuilt (`arkui_dirs`).
+            shutil.copytree(os.path.join(views, "theme", "kotlin"), os.path.join(andr, "theme"), dirs_exist_ok=True)
         os.makedirs(os.path.join(andr, "generated"), exist_ok=True)
         if ark_entry(a):
             write_file(os.path.join(andr, "generated", "ArkApp.kt"), kotlin_app(REPO, a))
@@ -2381,11 +2384,11 @@ def check(root):
                 problems.append(f"modules/{n}'s port implements the op {op}, which its module.toml's [ops] does not list")
     for app in apps(root):
         a = app_of(root, app)
-        for k in ("name", "id", "accent", "platforms"):
+        for k in ("name", "id", "platforms"):
             if k not in a:
                 problems.append(f"{app}/app.toml says no `{k}`")
-        if a.get("accent") not in theme_tokens()["accents"]:
-            problems.append(f"{app}/app.toml's accent {a.get('accent')} is none of ui/theme.json's accents")
+        if "accent" in a:
+            problems.append(f"{app}/app.toml says an accent: an app's accent is its crate's (`HostedApp::ACCENT`)")
         # An app's modules are its crate's dependencies, and nowhere else.
         if "modules" in a:
             problems.append(f"{app}/app.toml lists modules: an app takes a module on by depending on its crate (ui/docs/app.md, How an App Opts In)")

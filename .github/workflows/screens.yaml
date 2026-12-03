@@ -23,6 +23,10 @@ on:
       - "showcase/**"
       - "ui/swift/**"
       - "ui/kotlin/**"
+      # The theme both are compiled against (`ark-theme library`).
+      - "ui/rust/gen/src/theme/**"
+      - "ui/rust/theme/**"
+      - "themes/**"
       - "docs/site/src/components.rs"
       # Its own scripts, not the app screenshots' beside them; and not the
       # flake, which moves for every reason and whose tools here (ffmpeg,
@@ -103,7 +107,7 @@ jobs:
                 showcase/ios/* | ui/swift/* | .github/screens/ios.sh | .github/screens/ios-tools.sh | \
                   .github/screens/record.swift | .github/screens/timewarp.c | .github/screens/bundle.sh)
                   echo "ios: $f"; ios=true ;;
-                showcase/* | docs/site/src/components.rs | .github/screens/encode.sh | .github/screens/tools.sh | \
+                showcase/* | ui/rust/gen/src/theme/* | ui/rust/theme/* | themes/* | docs/site/src/components.rs | .github/screens/encode.sh | .github/screens/tools.sh | \
                   .github/screens/manifest.py | .github/workflows/screens.yaml)
                   echo "both: $f"; both ;;
               esac
@@ -146,6 +150,7 @@ jobs:
       - name: Start building the showcase
         run: |
           bash .github/screens/meanwhile.sh start showcase bash -c '
+            cargo run -q --manifest-path rust/Cargo.toml -p ark-ui-gen --bin ark-theme -- library showcase/.theme &&
             gradle -p showcase/android :app:assembleDebug &&
             cp showcase/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/showcase.apk"'
 
@@ -287,6 +292,7 @@ jobs:
       - name: Start building the showcase for the simulator
         run: |
           bash .github/screens/meanwhile.sh start showcase bash -c '
+            cargo run -q --manifest-path rust/Cargo.toml -p ark-ui-gen --bin ark-theme -- library showcase/.theme &&
             cd showcase/ios && xcodegen generate &&
             xcodebuild build \
               -project Showcase.xcodeproj -scheme Showcase -configuration Debug \

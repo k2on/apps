@@ -30,9 +30,9 @@ deceleration, press scale, entrance scale) is written once, in the
 standard theme's `motion` (`themes/standard`, a crate implementing
 `ark_theme::Theme`), every gap, corner and measure in its `layout`, every
 colour by its role; Rust (`arkui::motion_tokens`/`layout_tokens`) reads
-the theme as it is, and `nix run .#update-theme` writes it out into
-`MotionTokens`/`LayoutTokens` for Kotlin and Swift and the browser's CSS
-(`checks.theme` fails if they drift). The libraries'
+the theme as it is (the browser's CSS made from it as the page is), and
+each build writes it out into `MotionTokens`/`LayoutTokens` for Kotlin
+and Swift (ark-ui-gen's `theme`; never committed). The libraries'
 `Springs` / `arkui::motion` are built on those tokens, and an app uses
 only the libraries' springs, transitions, press and haptics: no number,
 curve or spring of its own. A primitive, container or control that is
@@ -76,7 +76,7 @@ its page and its desktop window are generated too (`.web/`, `.desktop/`:
 arkui-web's and arkui's hosts over its `Windowed`). app.toml is
 configuration only (name, id, version, accent, platforms, icon, Apple and
 Android settings, web modes, store listing, channels, background,
-keystore). What is said in Rust or Cargo is never said in it again: its
+keystore); an app's accent is its Rust's (`HostedApp::ACCENT`). What is said in Rust or Cargo is never said in it again: its
 domain and demo are its `src/core` and `src/demo` crates, its modules its
 crate's dependencies; ui/prebuild.py reads the declaration as the manifest
 its generator prints (`<id>-gen manifest`), and its check refuses the old

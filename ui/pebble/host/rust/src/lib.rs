@@ -27,7 +27,11 @@ pub mod link;
 pub mod rows;
 pub mod sys;
 pub mod text;
-pub mod tokens;
+/// The theme's tokens for the watch, written as this crate builds
+/// (`build.rs`): never committed.
+pub mod tokens {
+    include!(concat!(env!("OUT_DIR"), "/tokens.rs"));
+}
 pub mod ui;
 
 pub use host::{App, Ctx};

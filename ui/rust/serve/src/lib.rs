@@ -79,7 +79,6 @@ impl Visit {
 /// How the pages look and what they are written with, besides the app.
 #[derive(Clone, Default)]
 pub struct Look {
-    pub accent: String,
     pub css: String,
     /// The `<head>`'s own: the title, the icon, the module's script.
     pub head: String,
@@ -290,7 +289,7 @@ impl<W: WebHosted> Pages<W> {
             base: "/".into(),
             args: self.look.args.clone(),
             width: None,
-            accent: self.look.accent.clone(),
+            accent: arkui_web::host::accent::<W>(),
             css: self.look.css.clone(),
             head: self.look.head.clone(),
             action: route.url(),

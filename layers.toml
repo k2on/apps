@@ -35,7 +35,7 @@ external = ["serde", "serde_json"]
 # What an app is written against: the runtime and its commands, routes as
 # paths, the words numbers and days are written in, the #[view] macro.
 crates = ["ark-app", "ark-module", "ark-router", "ark-router-macros", "ark-format", "arkui-macros"]
-uses = ["kernel", "core"]
+uses = ["kernel", "core", "theme"]
 external = ["proc-macro2", "quote", "syn"]
 
 [layers.modules]

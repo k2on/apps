@@ -1252,6 +1252,10 @@ rec {
             packageId = "ark-module";
           }
           {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+          {
             name = "arkui-macros";
             packageId = "arkui-macros";
           }
@@ -2667,6 +2671,10 @@ rec {
             packageId = "ark-theme";
           }
           {
+            name = "ark-theme-standard";
+            packageId = "ark-theme-standard";
+          }
+          {
             name = "arkui-glyphs";
             packageId = "arkui-glyphs";
           }
@@ -2694,12 +2702,6 @@ rec {
             name = "web-sys";
             packageId = "web-sys";
             features = [ "Window" "Document" "Element" "HtmlElement" "HtmlInputElement" "KeyboardEvent" "MouseEvent" "Event" "EventTarget" "DomRect" "Location" "UrlSearchParams" "MediaQueryList" "CssStyleDeclaration" "Node" "History" "FocusEvent" "PointerEvent" "ScrollIntoViewOptions" "ScrollLogicalPosition" "Navigator" "NodeList" "HtmlDocument" "Storage" ];
-          }
-        ];
-        devDependencies = [
-          {
-            name = "ark-theme-standard";
-            packageId = "ark-theme-standard";
           }
         ];
         features = {

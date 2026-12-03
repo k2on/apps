@@ -9,7 +9,6 @@ are packages of their own, beside this one, under `modules/`.
 ```
 ui/
 ├── README.md         this file: what is where, and the theme
-├── theme.json        the theme's tokens for the Python tools (generated, below)
 ├── prebuild.py       every Ark app's native projects, from its app.toml (ui/docs/app.md)
 ├── docs/
 │   ├── design.md     how every Ark app is designed: Mac-first, then Rust, then its domain
@@ -52,24 +51,22 @@ accent, one colour the theme works the accent's five roles out from
 (`Theme::with_accent`): harken's gold, money's green. Another theme starts
 from the standard one's tokens and changes what differs.
 
-A theme writes nothing. The desktop (arkui) and the browser's Rust read it
-as it is; for what cannot read Rust, ark-ui-gen's `ark-theme` binary
-writes it out:
+A theme writes nothing, and nothing written from it is committed. The
+desktop (arkui) and the browser (arkui-web, its CSS made as the page is,
+`theme_css`) read it as it is; for what cannot read Rust it is written out
+as each build runs, by ark-ui-gen (`theme`):
 
-| Platform | Written out | An app takes its accent with |
+| Platform | Written as it builds | An app's accent |
 | --- | --- | --- |
-| Android (Compose) | `ui/kotlin/src/dev/arkui/Tokens.kt` | `arkuiScheme(Accent.Gold, dark)`, and `Accent.Gold.art(dark)` for the squares |
-| iPhone (SwiftUI) | `ui/swift/Sources/ArkUICore/Tokens.swift`, `ui/swift/Sources/ArkUI/Colors.swift`; each app's `AccentColor.colorset` by ui/prebuild.py | `Accent.use(.gold)` at launch, then `.ink`, `.quiet`, `.accent`… |
-| Desktop (iced) | nothing: arkui reads the theme | `Desktop::ACCENT` (`arkui::theme::Palette::of`) |
-| Browser (arkui-web) | `ui/rust/web/theme.css` (CSS variables, the springs as `linear()`, the size classes' container queries) | `arkui_web::run(app, "gold", css)` (`data-accent`) |
-| Pebble | `ui/pebble/host/rust/src/tokens.rs` | its dark side |
-| The Python tools | `ui/theme.json` | ui/prebuild.py, nix/channel.py |
+| Android (Compose) | ArkUI's tokens (`Tokens.kt`, the layout and motion), compiled into ArkUI; the app's `AppAccent` | `arkuiScheme(AppAccent, dark)`, which the app library's shell does |
+| iPhone (SwiftUI) | ArkUI's tokens (`Tokens.swift`, `Colors.swift`, …), compiled into ArkUICore and ArkUI; the app's `AccentSet.app`, its `AccentColor.colorset` | `Accent.use(.app)` at launch, which its generated `@main` does |
+| Desktop (iced) | nothing: arkui reads the theme | read from its crate |
+| Browser (arkui-web) | nothing: `theme_css` writes the variables, springs and size classes | read from its crate |
+| Pebble | ark-pebble's `tokens`, by its build script | a screen's `accent` |
 
-After editing a theme, from the repository's root:
-
-    nix run .#update-theme
-
-`checks.theme` fails when a written file is not what the theme makes, and
+An app's generator writes ArkUI's tokens and its accent beside its views
+(`<id>-gen write`, ui/docs/app.md); the nix builds of ArkUI and the
+showcase write the tokens alone (`ark-theme library DIR`).
 `ark-theme-standard`'s tests (`checks.rust`) fail when a pair is under its
 ratio, in the theme's own accent and in ten an app might give:
 `cargo test -p ark-theme-standard`.
@@ -114,13 +111,18 @@ WCAG 2's ratio, as `ark_theme::contrast` holds every theme to it:
 Disabled is exempt, as WCAG has it. A colour that is only ever drawn large
 goes in `large`, never in `text`.
 
-### Adding an app's accent
+### An app's accent
 
-1. Add the app's name and its one colour to ark-ui-gen's `theme::ACCENTS`
-   (until an app says its accent in its own Rust), and name it as the
-   app.toml's `accent`.
-2. `nix run .#update-theme`. The theme works the accent out legible on
-   both sides, and its tests hold it to the contrast rule.
-3. Draw the app in it: `arkuiScheme(Accent.<Name>, dark)` on Android,
-   `Accent.use(.<name>)` on the iPhone, `Desktop::ACCENT` on the
-   desktop.
+An app says its one colour in its Rust, on its part of its host:
+
+```rust
+impl HostedApp for Money {
+    const ACCENT: Option<ark_app::host::Rgb> = Some(ark_app::host::Rgb(0x17734A));
+    …
+}
+```
+
+The theme works its five roles and its squares out legible on both sides
+(`Theme::with_accent`), and every target draws it: the generator writes it
+for the phones, the desktop and the browser read it. `None`, the default,
+is the theme's own.

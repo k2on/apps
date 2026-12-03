@@ -1,6 +1,6 @@
 //! ArkUI in the browser: an `ark_app` [`View`] drawn by Leptos over the
 //! real DOM (ui/docs/app.md, "The Layers"), in the theme's CSS
-//! (`theme.css`, written by `nix run .#update-theme` from the standard theme) and ArkUI's
+//! (written from the standard theme in the app's accent as the page is: `theme_css`) and ArkUI's
 //! own (`arkui.css`), as `arkui::view` draws the same view in iced.
 //!
 //! - [`render`] draws a page's view (`#[view]`'s `web(&record)`);
@@ -69,8 +69,7 @@ pub use host::{HostMsg, WebHost, WebHosted};
 pub use parts::render;
 pub use shell::shell;
 
-/// The theme's variables, generated (`nix run .#update-theme`): `nix run .#update-theme`.
-pub const THEME_CSS: &str = include_str!("../theme.css");
+pub mod theme_css;
 /// ArkUI's parts as CSS, over the theme's variables.
 pub const ARKUI_CSS: &str = include_str!("../arkui.css");
 
@@ -606,7 +605,6 @@ pub fn run<W: WebHosted>(app: WebHost<W>) {
     ark_app::theme::host(dynamic::take);
     let doc = web_sys::window().and_then(|w| w.document()).expect("a document");
     if let Some(root) = root_element() {
-        let _ = root.set_attribute("data-accent", W::ACCENT);
         if let Some(t) = query("theme").filter(|t| t == "light" || t == "dark") {
             let _ = root.set_attribute("data-theme", &t);
         }
@@ -620,7 +618,12 @@ pub fn run<W: WebHosted>(app: WebHost<W>) {
         let _ = root.set_attribute("data-motion", motion);
     }
     if let (Some(head), Ok(style)) = (doc.head(), doc.create_element("style")) {
-        style.set_text_content(Some(&format!("{THEME_CSS}\n{ARKUI_CSS}\n{}\n{}", writing::WRITING_CSS, W::CSS)));
+        style.set_text_content(Some(&format!(
+            "{}\n{ARKUI_CSS}\n{}\n{}",
+            theme_css::css(host::accent::<W>()),
+            writing::WRITING_CSS,
+            W::CSS
+        )));
         let _ = head.append_child(&style);
     }
     let app = install(app);
@@ -879,7 +882,8 @@ pub struct Written {
     /// The width it is drawn at, or none for every width at once
     /// (`page::Band`): the browser's first draw is the same.
     pub width: Option<f64>,
-    pub accent: String,
+    /// The app's accent (`None`: the theme's own).
+    pub accent: Option<ark_app::host::Rgb>,
     pub css: String,
     /// The app's own `<head>`: its title, its icon, its script.
     pub head: String,
@@ -912,15 +916,15 @@ pub fn document(w: &Written, view: &str) -> String {
         .map(|(k, v)| format!("<input type=\"hidden\" name=\"{}\" value=\"{}\">", e(k), e(v)))
         .collect();
     format!(
-        "<!doctype html>\n<html lang=\"en\" data-accent=\"{accent}\"{theme} data-motion=\"{motion}\" data-ark-mode=\"{mode}\" \
+        "<!doctype html>\n<html lang=\"en\"{theme} data-motion=\"{motion}\" data-ark-mode=\"{mode}\" \
          data-ark-base=\"{base}\" data-ark-width=\"{width}\" data-ark-args=\"{args}\">\n<head>\n<meta charset=\"utf-8\">\n\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n\
-         <style id=\"ark-style\">{THEME_CSS}\n{ARKUI_CSS}\n{writing}\n{css}</style>\n{head}\n</head>\n<body>\n\
+         <style id=\"ark-style\">{theme_css}\n{ARKUI_CSS}\n{writing}\n{css}</style>\n{head}\n</head>\n<body>\n\
          <form id=\"ark-go\" method=\"get\"></form>\n\
          <form id=\"ark-act\" method=\"post\" action=\"{action}\"><button name=\"ark\" value=\"\" hidden></button>\
          <input type=\"hidden\" name=\"route\" value=\"{route}\">{hidden}</form>\n\
          {notice}<div id=\"ark-root\">{view}</div>\n</body>\n</html>\n",
-        accent = e(&w.accent),
+        theme_css = theme_css::css(w.accent),
         motion = if reduced { "reduced" } else { "full" },
         mode = w.mode.word(),
         base = e(&w.base),

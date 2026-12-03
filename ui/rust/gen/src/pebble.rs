@@ -44,6 +44,8 @@ use ark_app::view::{
     Align, Axis, Edges, Ink, Keyed, Layout, Let, Modifier, Part, Prim, Recording, Section, Source, Space, Surface, TextStyle, Val, View,
 };
 
+use ark_theme::Role;
+
 use crate::{Arg, Msg};
 
 /// What the emitter needs to know of a watch's screen besides its view.
@@ -55,8 +57,9 @@ pub struct Screen {
     /// sources and the functions the view's `let`s name, as the view
     /// imports them (`now_playing::{show, Act}`).
     pub uses: &'static [&'static str],
-    /// The app's accent (the standard theme's (themes/standard) `[accent.<name>]`).
-    pub accent: &'static str,
+    /// The app's accent, the one colour its app.toml gives, worked out by
+    /// its theme (`Theme::with_accent`); `None` draws the theme's own.
+    pub accent: Option<ark_theme::Rgb>,
     /// The glyphs a path the view reads may name (a play glyph that is
     /// `pause` while playing), painted beside those it names itself.
     pub glyphs: &'static [&'static str],
@@ -491,7 +494,7 @@ impl Em<'_> {
                         Surface::Card => "CONTAINER_LOW".to_string(),
                         Surface::Raised => "CONTAINER_HIGH".to_string(),
                         Surface::Paper => "PAPER".to_string(),
-                        Surface::Accent => format!("{}_ACCENT", screaming(self.s.accent)),
+                        Surface::Accent => self.accent(Role::Accent),
                     };
                     self.build.push(format!("ui.rect({id}, {}, {color}, {corner});", f.frame()));
                 }
@@ -683,11 +686,24 @@ impl Em<'_> {
         match i {
             Ink::Ink => "INK".into(),
             Ink::Quiet => "QUIET".into(),
-            Ink::Accent => format!("{}_ACCENT_TEXT", screaming(self.s.accent)),
+            Ink::Accent => self.accent(Role::AccentText),
             Ink::Tint(t) => self.tint(t, "words"),
             Ink::Figure(t) => self.tint(t, "figure"),
             Ink::OnPaper => "ON_PAPER".into(),
-            Ink::OnAccent => format!("{}_ON_ACCENT", screaming(self.s.accent)),
+            Ink::OnAccent => self.accent(Role::OnAccent),
+        }
+    }
+
+    /// One of the accent's colours: the theme's own by its token, an app's
+    /// as its `GColor8` byte (the watch is drawn on the dark side).
+    fn accent(&self, r: Role) -> String {
+        match self.s.accent {
+            None => screaming(r.name()),
+            Some(c) => {
+                use ark_theme::Theme;
+                let t = ark_theme_standard::Standard.with_accent(c);
+                format!("{:#04x}", crate::theme::pebble::gcolor(t.colors.dark.get(r)))
+            }
         }
     }
 
@@ -696,13 +712,12 @@ impl Em<'_> {
         let Val::Is(name) = t else {
             panic!("Pebble takes a tint by its name, not read from the record ({t:?}), yet")
         };
-        let accent = screaming(self.s.accent);
         match (name.as_str(), as_) {
             ("positive", _) => "POSITIVE".into(),
             ("caution", _) => "CAUTION".into(),
             ("negative", _) => "ERROR".into(),
-            ("accent", "meter") => format!("{accent}_ACCENT"),
-            ("accent", _) => format!("{accent}_ACCENT_TEXT"),
+            ("accent", "meter") => self.accent(Role::Accent),
+            ("accent", _) => self.accent(Role::AccentText),
             (_, "meter") => "POSITIVE".into(),
             (_, "figure") => "INK".into(),
             _ => "QUIET".into(),

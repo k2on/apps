@@ -60,11 +60,11 @@ public object Space {
 @Immutable
 public data class ArkTheme(public val art: List<Pair<Color, Color>> = NeutralLight) {
     public companion object {
-        /** The neutral squares against white: the standard theme's (themes/standard), as `Accent.Blue` draws them. */
-        public val NeutralLight: List<Pair<Color, Color>> = Accent.Blue.art(dark = false)
+        /** The neutral squares against white: the standard theme's (themes/standard), as `Accent.Standard` draws them. */
+        public val NeutralLight: List<Pair<Color, Color>> = Accent.Standard.art(dark = false)
 
         /** …and against a dark page. */
-        public val NeutralDark: List<Pair<Color, Color>> = Accent.Blue.art(dark = true)
+        public val NeutralDark: List<Pair<Color, Color>> = Accent.Standard.art(dark = true)
     }
 }
 

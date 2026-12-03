@@ -12,7 +12,7 @@ path (`/`, `/all/`, `/menu/`) and a `#[view]` in ArkUI's own shell — the
 sidebar of pages by section, each page's toolbar, the search field — drawn
 by arkui-web as HTML (ui/docs/app.md, "The Browser's Modes") and right
 without script at every width (arkui-web writes each size class's draw and
-theme.css shows the one the window is in). With script, the page's module
+the theme's CSS shows the one the window is in). With script, the page's module
 (`docs-web`) takes it over: the sidebar and every link to another page
 walk the pages without a load, the address follows, the search finds
 words on any page, the live parts answer.

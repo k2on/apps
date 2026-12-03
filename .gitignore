@@ -11,3 +11,5 @@ __pycache__/
 /target/
 # The prebuild self-test fixture's generated Kotlin (`prebuild.py fixture`).
 /ui/kotlin/android/fixture/generated/
+# ArkUI's tokens for the showcase (`ark-theme library showcase/.theme`).
+/showcase/.theme/

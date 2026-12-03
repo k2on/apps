@@ -1505,7 +1505,6 @@ app.toml that says it again (`crate`, `scheme`, `[screens]`, `[views]`,
 name = "Money"                 # what the person sees; its phones hold `MoneyHost`
 id = "money"                   # us.koon.<id>: the bundle id, the applicationId, the scheme (money://auth)
 version = "0.1"
-accent = "green"               # a named accent (ui/theme.json)
 platforms = ["iphone", "ipad", "mac", "android", "desktop", "web"]
 
 [icon]
@@ -1723,7 +1722,7 @@ resources in `revelation/native/android`.
   in cents), arkui with `host`, `clipboard` and
   `scanner` (`arkui-host`), the generated
   money-desktop built (`checks.money-desktop`), money-ffi (`--no-default-features`: the session's day).
-- nix: `checks.theme`, `checks.prebuild`, `checks.money-native`,
+- nix: `checks.prebuild`, `checks.money-native`,
   `checks.money-ios-typecheck` (now with the listed modules' Swift, and
   the screens' glue: three name clashes it found are fixed — the UniFFI
   vtable's `open` in the C header (now `openRoute`), ark-ffi's `Reply`
@@ -1797,9 +1796,9 @@ over by script (`ssr`, `hydrate`: "The Browser's Modes", below) — the way
   (`arkui::vim`) reads iced's `Key`, so this is its twin in the DOM's
   words, not the same code: moving the grammar into a toolkit-free crate
   is what is left.
-- **The theme**: `theme.css` is written from the standard theme (`checks.theme` holds it):
-  every role a variable, dark by the system unless the page says
-  (`data-theme`), an app's accent by `data-accent`, the window's measures,
+- **The theme**: the page's CSS is written from the standard theme in the
+  app's accent as the page is (`theme_css`): every role a variable, dark
+  by the system unless the page says (`data-theme`), the window's measures,
   the springs as CSS `linear()` curves sampled from the same stiffness and
   damping as every toolkit's, the size classes' container queries;
   `arkui.css` is the parts' own over those variables. The glyphs are
@@ -1915,7 +1914,7 @@ the keyboard) run only in wasm (`cfg!(target_arch = "wasm32")`).
 window, so a written page is drawn once per band of `[layout]`'s size
 classes — compact (the tab bar at the foot), medium (the tab bar at the
 top, a split view a column at a time), large (its columns side by side)
-and sidebar — each in a `.ark-at-<band>` that theme.css's media queries
+and sidebar — each in a `.ark-at-<band>` that the theme's media queries
 (written from the same tokens) show alone at its widths.
 Each band's controls are the page's, in the order drawn, so a form from
 any band is taken against the same draw made again; an element id is

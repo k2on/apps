@@ -78,7 +78,7 @@ rec {
   # it.
   genMain = pkgs: a:
     let
-      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" ] ++ cargoFiles a;
+      files = [ "ui/prebuild.py" "${a.dir}/app.toml" ] ++ cargoFiles a;
       src = lib.cleanSourceWith {
         src = self;
         filter = path: _:
@@ -102,7 +102,7 @@ rec {
   ffiSrc = pkgs: cargoMetadata: manifest: a:
     let
       members = map (m: normal "rust/${m}") (builtins.fromTOML (builtins.readFile (self + "/rust/Cargo.toml"))).workspace.members;
-      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
+      files = [ "ui/prebuild.py" "${a.dir}/app.toml" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
       src = lib.cleanSourceWith {
         src = self;
         filter = path: _:
@@ -130,7 +130,7 @@ rec {
       members = map (m: normal "rust/${m}") (builtins.fromTOML (builtins.readFile (self + "/rust/Cargo.toml"))).workspace.members;
       w = a.web or { };
       look = map (f: "${a.dir}/${f}") ((w.css or [ ]) ++ (w.files or [ ]) ++ lib.optional (w ? head) w.head);
-      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ]
+      files = [ "ui/prebuild.py" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ]
         ++ look ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
       src = lib.cleanSourceWith {
         src = self;
@@ -155,7 +155,7 @@ rec {
   desktopSrc = pkgs: cargoMetadata: a:
     let
       members = map (m: normal "rust/${m}") (builtins.fromTOML (builtins.readFile (self + "/rust/Cargo.toml"))).workspace.members;
-      files = [ "ui/prebuild.py" "ui/theme.json" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
+      files = [ "ui/prebuild.py" "${a.dir}/app.toml" "${a.dir}/${a.icon.svg or "icon.svg"}" "rust/Cargo.toml" ] ++ cargoFiles a ++ map (m: "${m}/Cargo.toml") members;
       src = lib.cleanSourceWith {
         src = self;
         filter = path: _:
@@ -338,10 +338,15 @@ rec {
       # Every view its manifest names is among them.
       ui = if declared != null then pkgs.runCommand "${a.id}-ui" { nativeBuildInputs = [ pkgs.python3 ]; } ''
         ${gen}/bin/${a.id}-gen write $out --package ${a.android.package or "dev.${a.id}.android"}
-        cd ${only ([ "ui/prebuild.py" "ui/theme.json" "${dir}/app.toml" ] ++ cargoFiles a)}
+        cd ${only ([ "ui/prebuild.py" "${dir}/app.toml" ] ++ cargoFiles a)}
         export ARK_CARGO_METADATA=${cargoMetadata}
         python3 ui/prebuild.py views ${dir} --root . --manifest ${declared} --written $out
       '' else null;
+      # What an app with no crate (no generator) is given in place of its
+      # views: the theme's own colours, which its splash and icon take.
+      views = if ui != null then ui else pkgs.runCommand "${a.id}-theme" { } ''
+        ${build { packageId = "ark-ui-gen"; }}/bin/ark-theme views $out
+      '';
       native = pkgs.runCommand "${a.id}-native" {
         nativeBuildInputs = [ pkgs.python3 pkgs.librsvg ];
         # Of the app's directory, only what ui/prebuild.py's `write` reads:
@@ -349,13 +354,13 @@ rec {
         # resources) and its own modules; not its Rust, its server or its
         # seed, an edit to which would otherwise write the same projects
         # again and build every phone's app over them.
-        src = only ([ "ui/prebuild.py" "ui/theme.json" "modules"
+        src = only ([ "ui/prebuild.py" "modules"
           "${dir}/app.toml" "${dir}/${a.icon.svg or "icon.svg"}" "${dir}/native" "${dir}/modules" ] ++ cargoFiles a);
       } ''
         cd $src
         # Its device modules: its crate's dependencies, in the workspace's metadata.
         export ARK_CARGO_METADATA=${cargoMetadata}
-        python3 ui/prebuild.py write ${dir} ${lib.optionalString (ui != null) "--views ${ui} --manifest ${declared}"} --bundle-prefix ${bundlePrefix} --out $out/${dir}/.native
+        python3 ui/prebuild.py write ${dir} --views ${views} ${lib.optionalString (ui != null) "--manifest ${declared}"} --bundle-prefix ${bundlePrefix} --out $out/${dir}/.native
       '';
     in
     {

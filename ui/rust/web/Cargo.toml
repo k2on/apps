@@ -15,8 +15,11 @@ ark-app = { path = "../app" }
 ark-router = { path = "../router" }
 ark-format = { path = "../../../rust/ark-format" }
 arkui-glyphs = { path = "../glyphs" }
-# What a theme is: a dynamic theme's springs are sampled as the theme samples them.
+# The theme: the page's CSS is written from the standard theme in the app's
+# accent (`theme_css`), and a dynamic theme's springs are sampled as the
+# theme samples them.
 ark-theme = { path = "../theme" }
+ark-theme-standard = { path = "../../../themes/standard" }
 # The DOM. How the page is made is the build's (ui/docs/app.md, "The
 # Browser's Modes"): `csr` draws it in the browser alone (the SPA, the
 # default); `ssr` writes a page's HTML natively (the prerenderer, the
@@ -49,5 +52,3 @@ ssr = ["leptos/ssr"]
 dynamic-theme = ["ark-app/dynamic-theme", "dep:serde_json"]
 
 [dev-dependencies]
-# The standard theme, which theme.css is written from.
-ark-theme-standard = { path = "../../../themes/standard" }

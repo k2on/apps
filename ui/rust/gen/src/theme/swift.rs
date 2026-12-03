@@ -4,7 +4,9 @@
 
 use ark_theme::{Field, Rgb, Role, Value};
 
-use super::{camel, float, pascal, Set, HEADER};
+use ark_theme::Tokens;
+
+use super::{camel, float, pascal, HEADER};
 
 fn hex(c: Rgb) -> String {
     format!("0x{:06X}", c.0)
@@ -20,12 +22,12 @@ fn role(r: Role) -> String {
     }
 }
 
-pub fn core(set: &Set) -> String {
+pub fn core(t: &Tokens) -> String {
     let mut out: Vec<String> = vec![format!("// {HEADER}"), "//".into()];
     out.extend(
         [
             "// The theme's numbers, Foundation alone, so Linux builds them: the colours",
-            "// every app shares, each app's accent and the derived squares, as",
+            "// every app shares, the theme's own accent and its derived squares, as",
             "// `0xRRGGBB` for each side. ArkUI's `Color` tokens are made of these.",
             "",
             "/// A colour for each side, as `0xRRGGBB`.",
@@ -47,7 +49,7 @@ pub fn core(set: &Set) -> String {
         ]
         .map(String::from),
     );
-    let c = &set.base.colors;
+    let c = &t.colors;
     for r in Role::ALL.iter().filter(|r| !r.is_accent()) {
         out.push(format!("    /// {}", r.doc()));
         out.push(format!(
@@ -57,7 +59,7 @@ pub fn core(set: &Set) -> String {
             hex(c.dark.get(*r))
         ));
     }
-    let w = set.base.wash;
+    let w = t.wash;
     out.push("    /// How much of the cover shows through behind the full player.".into());
     out.push(format!(
         "    public static func washOpacity(dark: Bool) -> Double {{ dark ? {} : {} }}",
@@ -74,7 +76,7 @@ pub fn core(set: &Set) -> String {
         ]
         .map(String::from),
     );
-    for (l, d) in set.base.chart(false).iter().zip(set.base.chart(true)) {
+    for (l, d) in t.chart(false).iter().zip(t.chart(true)) {
         out.push(format!("        Sides(light: {}, dark: {}),", hex(*l), hex(*d)));
     }
     out.extend(
@@ -92,35 +94,86 @@ pub fn core(set: &Set) -> String {
         out.push(format!("    /// {}", r.doc()));
         out.push(format!("    public let {}: Sides", r.camel()));
     }
-    out.extend(["    /// The derived squares it draws.", "    public let squares: Squares", ""].map(String::from));
-    for (a, t) in &set.accents {
-        out.push(format!("    public static let {} = AccentSet(", camel(a)));
-        for r in &accent {
-            out.push(format!(
-                "        {}: Sides(light: {}, dark: {}),",
-                r.camel(),
-                hex(t.colors.light.get(*r)),
-                hex(t.colors.dark.get(*r))
-            ));
-        }
-        out.push(format!("        squares: .{}", camel(set.art_name(t, a))));
-        out.push("    )".into());
+    out.extend(
+        [
+            "    /// The derived squares it draws.",
+            "    public let squares: Squares",
+            "",
+            "    public init(",
+        ]
+        .map(String::from),
+    );
+    for r in &accent {
+        out.push(format!("        {}: Sides,", r.camel()));
     }
-    out.extend(["}", "", "extension Squares {"].map(String::from));
-    for (name, sq) in set.arts() {
-        let firsts = |s: [[Rgb; 2]; 3]| s.iter().map(|[a, _]| hex(*a)).collect::<Vec<_>>().join(", ");
-        out.push(format!(
-            "    public static let {} = Squares(light: [{}], dark: [{}])",
-            camel(name),
-            firsts(sq.light),
-            firsts(sq.dark)
-        ));
+    out.push("        squares: Squares".into());
+    out.push("    ) {".into());
+    for r in &accent {
+        out.push(format!("        self.{0} = {0}", r.camel()));
     }
+    out.extend(
+        [
+            "        self.squares = squares",
+            "    }",
+            "",
+            "    /// The theme's own accent: what is drawn until an app names its own.",
+        ]
+        .map(String::from),
+    );
+    out.extend(accent_set("standard", t, "    "));
+    out.extend(["}".into(), String::new(), "extension Squares {".into()]);
+    out.push("    /// The theme's own squares: what is drawn until an app gives its own.".into());
+    out.push("    public static let neutral = AccentSet.standard.squares".into());
     out.push("}".into());
     out.join("\n") + "\n"
 }
 
-pub fn ui(_set: &Set) -> String {
+/// `public static let NAME = AccentSet(…)` of these tokens' accent and squares.
+fn accent_set(name: &str, t: &Tokens, indent: &str) -> Vec<String> {
+    let firsts = |s: [[Rgb; 2]; 3]| s.iter().map(|[a, _]| hex(*a)).collect::<Vec<_>>().join(", ");
+    let mut out = vec![format!("{indent}public static let {name} = AccentSet(")];
+    for r in Role::ALL.iter().filter(|r| r.is_accent()) {
+        out.push(format!(
+            "{indent}    {}: Sides(light: {}, dark: {}),",
+            r.camel(),
+            hex(t.colors.light.get(*r)),
+            hex(t.colors.dark.get(*r))
+        ));
+    }
+    out.push(format!(
+        "{indent}    squares: Squares(light: [{}], dark: [{}])",
+        firsts(t.squares.light),
+        firsts(t.squares.dark)
+    ));
+    out.push(format!("{indent})"));
+    out
+}
+
+/// An app's accent, `AccentSet.app`, beside its views.
+pub fn app(t: &Tokens) -> String {
+    let mut out = vec![
+        format!("// {HEADER}"),
+        "import ArkUICore".into(),
+        String::new(),
+        "extension AccentSet {".into(),
+        "    /// The app's accent, worked out by its theme from the one colour its app.toml gives.".into(),
+    ];
+    out.extend(accent_set("app", t, "    "));
+    out.extend(
+        [
+            "}",
+            "",
+            "extension Squares {",
+            "    /// The app's squares, worked out from its accent.",
+            "    public static let app = AccentSet.app.squares",
+            "}",
+        ]
+        .map(String::from),
+    );
+    out.join("\n") + "\n"
+}
+
+pub fn ui() -> String {
     let mut out: Vec<String> = vec![format!("// {HEADER}"), "//".into()];
     out.extend(
         [
@@ -128,7 +181,7 @@ pub fn ui(_set: &Set) -> String {
             "// and the app's accent (`.accent`, `.accentText`…), each following light",
             "// and dark by itself. They are `ShapeStyle`s where the style is a `Color`,",
             "// so `.foregroundStyle(.quiet)` and `Color.quiet` both read. An app names",
-            "// its accent once, before its first view: `Accent.use(.gold)`.",
+            "// its accent once, before its first view: `Accent.use(.app)`.",
             "import SwiftUI",
             "",
             "extension Color {",
@@ -141,7 +194,7 @@ pub fn ui(_set: &Set) -> String {
             "/// The accent the app is drawn in. Read as each colour is drawn, so naming it",
             "/// before the first view is enough.",
             "public enum Accent {",
-            "    public private(set) static var current: AccentSet = .blue",
+            "    public private(set) static var current: AccentSet = .standard",
             "",
             "    /// Names the app's accent: once, at launch.",
             "    public static func use(_ set: AccentSet) { current = set }",
@@ -265,18 +318,14 @@ fn section(kind: &str, title: &str, fields: &[Field]) -> String {
     out.join("\n") + "\n"
 }
 
-pub fn motion(set: &Set) -> String {
-    section(
-        "motion",
-        "How everything moves (themes/standard, ui/docs/motion.md).",
-        &set.base.motion.fields(),
-    )
+pub fn motion(t: &Tokens) -> String {
+    section("motion", "How everything moves (themes/standard, ui/docs/motion.md).", &t.motion.fields())
 }
 
-pub fn layout(set: &Set) -> String {
+pub fn layout(t: &Tokens) -> String {
     section(
         "layout",
         "How a window is laid out (themes/standard, ui/docs/design.md).",
-        &set.base.layout.fields(),
+        &t.layout.fields(),
     )
 }

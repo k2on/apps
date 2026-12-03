@@ -107,7 +107,7 @@ fn drawn<M: Clone + std::fmt::Debug + 'static>(l: Layout<M>) -> Option<AnyView> 
             }
         }
         // The theme's square for `seed`, picked as every toolkit's
-        // `Art.pick` picks (`.ark-swatch-<n>`, theme.css's).
+        // `Art.pick` picks (`.ark-swatch-<n>`, the theme's CSS's).
         Prim::Swatch { seed } => {
             let c = with(&mut class, format!("ark-swatch ark-square-{}", hash(&seed.get()) % SQUARES));
             html::div().class(c).attr("aria-hidden", "true").into_any()
@@ -208,5 +208,5 @@ fn hash(seed: &str) -> u32 {
     h
 }
 
-/// How many square classes theme.css writes (ark-ui-gen's `theme::css`).
-const SQUARES: u32 = 12;
+/// How many square classes the theme's CSS writes.
+const SQUARES: u32 = crate::theme_css::SQUARES as u32;

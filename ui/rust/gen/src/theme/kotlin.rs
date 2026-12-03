@@ -1,11 +1,11 @@
 //! Compose's theme (ui/kotlin): the neutrals and signals every app shares,
-//! each app's accent, the Material scheme made of the two, and the layout
+//! the theme's own accent and an app's, the Material scheme made of them, and the layout
 //! and motion tokens, static (`const val`s) or dynamic (read from the
 //! current theme).
 
-use ark_theme::{Field, Rgb, Role, Value};
+use ark_theme::{Field, Rgb, Role, Tokens, Value};
 
-use super::{camel, float, pascal, screaming, side, Set, HEADER};
+use super::{camel, float, pascal, screaming, side, HEADER};
 
 fn color(c: Rgb) -> String {
     format!("Color(0xFF{:06X})", c.0)
@@ -54,16 +54,16 @@ fn scheme_args(dark: bool) -> Vec<(&'static str, &'static str)> {
     ]
 }
 
-pub fn colors(set: &Set) -> String {
+pub fn colors(t: &Tokens) -> String {
     let shared: Vec<Role> = Role::ALL.iter().copied().filter(|r| !r.is_accent()).collect();
-    let accent: Vec<Role> = Role::ALL.iter().copied().filter(|r| r.is_accent()).collect();
     let mut out: Vec<String> = vec![format!("// {HEADER}"), "//".into()];
     out.extend(
         [
             "// The theme every app on Android is drawn in: the neutrals and signals all",
-            "// share (`Tokens`), each app's accent (`Accent`), and the Material scheme",
-            "// made of the two (`arkuiScheme`), which is the only scheme an app's",
-            "// screens are drawn in. The roles are ui/README.md's.",
+            "// share (`Tokens`), an accent (`Accent`: the theme's own, `Accent.Standard`,",
+            "// or the app's, its generated `AppAccent`), and the Material scheme made of",
+            "// the two (`arkuiScheme`), which is the only scheme an app's screens are",
+            "// drawn in. The roles are ui/README.md's.",
             "package dev.arkui",
             "",
             "import androidx.compose.material3.ColorScheme",
@@ -84,7 +84,7 @@ pub fn colors(set: &Set) -> String {
     }
     out.extend([")", "", "/** The shared colours, both sides. */", "public object Tokens {"].map(String::from));
     for dark in [false, true] {
-        let s = set.base.colors.side(dark);
+        let s = t.colors.side(dark);
         out.push(format!("    public val {}: Neutrals =", pascal(side(dark))));
         out.push("        Neutrals(".into());
         for r in &shared {
@@ -93,7 +93,6 @@ pub fn colors(set: &Set) -> String {
         out.push("        )".into());
         out.push(String::new());
     }
-    let wash = set.base.wash;
     out.extend([
         "    /** The side asked for. */".into(),
         "    public fun of(dark: Boolean): Neutrals = if (dark) Dark else Light".into(),
@@ -101,8 +100,8 @@ pub fn colors(set: &Set) -> String {
         "    /** How much of the cover shows through behind the full player. */".into(),
         format!(
             "    public fun washOpacity(dark: Boolean): Float = if (dark) {}f else {}f",
-            float(wash.dark),
-            float(wash.light)
+            float(t.wash.dark),
+            float(t.wash.light)
         ),
         "}".into(),
         String::new(),
@@ -112,7 +111,7 @@ pub fn colors(set: &Set) -> String {
     for dark in [false, true] {
         out.push(format!("    public val {}: List<Color> =", pascal(side(dark))));
         out.push("        listOf(".into());
-        for c in set.base.chart(dark) {
+        for c in t.chart(dark) {
             out.push(format!("            {},", color(*c)));
         }
         out.push("        )".into());
@@ -124,13 +123,13 @@ pub fn colors(set: &Set) -> String {
             "    public fun of(dark: Boolean): List<Color> = if (dark) Dark else Light",
             "}",
             "",
-            "/** One side of an app's accent. */",
+            "/** One side of an accent. */",
             "@Immutable",
-            "public class AccentColors internal constructor(",
+            "public class AccentColors(",
         ]
         .map(String::from),
     );
-    for r in &accent {
+    for r in Role::ALL.iter().filter(|r| r.is_accent()) {
         out.push(format!("    /** {} */", r.doc()));
         out.push(format!("    public val {}: Color,", r.camel()));
     }
@@ -138,75 +137,32 @@ pub fn colors(set: &Set) -> String {
         [
             ")",
             "",
-            "/** The derived squares' gradients, as each one's two stops. */",
-            "internal object ArtSets {",
-        ]
-        .map(String::from),
-    );
-    for (name, sq) in set.arts() {
-        for dark in [false, true] {
-            out.push(format!("    val {}{}: List<Pair<Color, Color>> =", pascal(name), pascal(side(dark))));
-            out.push("        listOf(".into());
-            for [a, b] in if dark { sq.dark } else { sq.light } {
-                out.push(format!("            {} to {},", color(a), color(b)));
-            }
-            out.push("        )".into());
-        }
-    }
-    out.extend(
-        [
-            "}",
-            "",
-            "/** An app's accent: the one colour that is the app's own, and the squares it draws. */",
-            "public enum class Accent {",
-        ]
-        .map(String::from),
-    );
-    for (i, (a, _)) in set.accents.iter().enumerate() {
-        out.push(format!("    {}{}", pascal(a), if i < set.accents.len() - 1 { "," } else { ";" }));
-    }
-    out.extend(
-        [
-            "",
+            "/**",
+            " * An accent: the one colour that is an app's own, worked out by its theme for each side, and",
+            " * the derived squares' gradients it draws (each one's two stops). The theme's own is",
+            " * [Accent.Standard]; an app's is its generated `AppAccent`.",
+            " */",
+            "@Immutable",
+            "public class Accent(",
+            "    private val light: AccentColors,",
+            "    private val dark: AccentColors,",
+            "    private val artLight: List<Pair<Color, Color>>,",
+            "    private val artDark: List<Pair<Color, Color>>,",
+            ") {",
             "    /** The accent for the side asked. */",
-            "    public fun colors(dark: Boolean): AccentColors =",
-            "        when (this) {",
-        ]
-        .map(String::from),
-    );
-    for (a, _) in &set.accents {
-        let p = pascal(a);
-        out.push(format!("            {p} -> if (dark) {p}Dark else {p}Light"));
-    }
-    out.extend(
-        [
-            "        }",
+            "    public fun colors(dark: Boolean): AccentColors = if (dark) this.dark else light",
             "",
             "    /** The derived squares' gradients for the side asked. */",
-            "    public fun art(dark: Boolean): List<Pair<Color, Color>> =",
-            "        when (this) {",
+            "    public fun art(dark: Boolean): List<Pair<Color, Color>> = if (dark) artDark else artLight",
+            "",
+            "    public companion object {",
+            "        /** The theme's own accent, and its squares: what is drawn until an app gives its own. */",
+            "        public val Standard: Accent =",
         ]
         .map(String::from),
     );
-    for (a, t) in &set.accents {
-        let art = pascal(set.art_name(t, a));
-        out.push(format!(
-            "            {} -> if (dark) ArtSets.{art}Dark else ArtSets.{art}Light",
-            pascal(a)
-        ));
-    }
-    out.extend(["        }", "}", ""].map(String::from));
-    for (a, t) in &set.accents {
-        for dark in [false, true] {
-            out.push(format!("private val {}{} =", pascal(a), pascal(side(dark))));
-            out.push("    AccentColors(".into());
-            for r in &accent {
-                out.push(format!("        {} = {},", r.camel(), color(t.colors.side(dark).get(*r))));
-            }
-            out.push("    )".into());
-            out.push(String::new());
-        }
-    }
+    out.extend(accent(t, "            "));
+    out.extend(["    }", "}", ""].map(String::from));
     out.extend(
         [
             "/**",
@@ -228,6 +184,44 @@ pub fn colors(set: &Set) -> String {
     out.extend(["        )", "    } else {", "        lightColorScheme("].map(String::from));
     out.extend(scheme_args(false).into_iter().map(|(k, v)| format!("            {k} = {v},")));
     out.extend(["        )", "    }", "}"].map(String::from));
+    out.join("\n") + "\n"
+}
+
+/// `Accent(…)` of these tokens' accent and squares, each line under `indent`.
+fn accent(t: &Tokens, indent: &str) -> Vec<String> {
+    let mut out = vec![format!("{indent}Accent(")];
+    for dark in [false, true] {
+        out.push(format!("{indent}    {} = AccentColors(", side(dark)));
+        for r in Role::ALL.iter().filter(|r| r.is_accent()) {
+            out.push(format!("{indent}        {} = {},", r.camel(), color(t.colors.side(dark).get(*r))));
+        }
+        out.push(format!("{indent}    ),"));
+    }
+    for dark in [false, true] {
+        out.push(format!("{indent}    art{} = listOf(", pascal(side(dark))));
+        for [a, b] in if dark { t.squares.dark } else { t.squares.light } {
+            out.push(format!("{indent}        {} to {},", color(a), color(b)));
+        }
+        out.push(format!("{indent}    ),"));
+    }
+    out.push(format!("{indent})"));
+    out
+}
+
+/// An app's accent, `AppAccent`, in its package.
+pub fn app(t: &Tokens, package: &str) -> String {
+    let mut out = vec![
+        format!("// {HEADER}"),
+        format!("package {package}"),
+        String::new(),
+        "import androidx.compose.ui.graphics.Color".into(),
+        "import dev.arkui.Accent".into(),
+        "import dev.arkui.AccentColors".into(),
+        String::new(),
+        "/** The app's accent, worked out by its theme from the one colour its app.toml gives. */".into(),
+        "public val AppAccent: Accent =".into(),
+    ];
+    out.extend(accent(t, "    "));
     out.join("\n") + "\n"
 }
 
@@ -301,16 +295,16 @@ fn section(kind: &str, title: &str, fields: &[Field], dynamic: bool) -> String {
     out.join("\n") + "\n"
 }
 
-pub fn motion(set: &Set, dynamic: bool) -> String {
-    let fields: Vec<Field> = set.base.motion.fields().into_iter().filter(|f| !f.derived).collect();
+pub fn motion(t: &Tokens, dynamic: bool) -> String {
+    let fields: Vec<Field> = t.motion.fields().into_iter().filter(|f| !f.derived).collect();
     section("motion", "How everything moves (themes/standard, ui/docs/motion.md).", &fields, dynamic)
 }
 
-pub fn layout(set: &Set, dynamic: bool) -> String {
+pub fn layout(t: &Tokens, dynamic: bool) -> String {
     section(
         "layout",
         "How a window is laid out (themes/standard, ui/docs/design.md).",
-        &set.base.layout.fields(),
+        &t.layout.fields(),
         dynamic,
     )
 }

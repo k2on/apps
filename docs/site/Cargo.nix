@@ -761,6 +761,10 @@ rec {
             packageId = "ark-module";
           }
           {
+            name = "ark-theme";
+            packageId = "ark-theme";
+          }
+          {
             name = "arkui-macros";
             packageId = "arkui-macros";
           }
@@ -1257,6 +1261,10 @@ rec {
           {
             name = "ark-theme";
             packageId = "ark-theme";
+          }
+          {
+            name = "ark-theme-standard";
+            packageId = "ark-theme-standard";
           }
           {
             name = "arkui-glyphs";

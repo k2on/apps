@@ -48,14 +48,15 @@ thread_local! {
 
 /// `[layout]`'s compact, expanded and sidebar widths, from the theme's
 /// CSS: the page's computed variables in a browser, and natively the
-/// same variables as `nix run .#update-theme` wrote them into `theme.css`.
+/// theme's own measures.
 pub fn widths() -> (f64, f64, f64) {
     if let Some(t) = TOKENS.with(|t| t.get()) {
         return t;
     }
     let written = |name: &str| -> Option<f64> {
-        let at = crate::THEME_CSS.find(&format!("{name}:"))? + name.len() + 1;
-        let rest = &crate::THEME_CSS[at..];
+        let css = crate::theme_css::css(None);
+        let at = css.find(&format!("{name}:"))? + name.len() + 1;
+        let rest = &css[at..];
         rest[..rest.find(';')?].trim().trim_end_matches("px").parse().ok()
     };
     let read = |name: &str| -> f64 {
@@ -73,7 +74,7 @@ pub fn widths() -> (f64, f64, f64) {
         } else {
             written(name)
         };
-        found.unwrap_or_else(|| panic!("theme.css has no {name}"))
+        found.unwrap_or_else(|| panic!("the theme's CSS has no {name}"))
     };
     let t = (read("--ark-compact-width"), read("--ark-expanded-width"), read("--ark-sidebar-min-width"));
     TOKENS.with(|c| c.set(Some(t)));

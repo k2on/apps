@@ -12,6 +12,8 @@ ark = { path = "../../../rust/ark" }
 # What an update asks of the device: the calls, answers and registry every
 # module shares (each module is a crate of its own, modules/<name>).
 ark-module = { path = "../module" }
+# The app's accent, one colour of a theme's (`HostedApp::ACCENT`).
+ark-theme = { path = "../theme" }
 # `#[view]`.
 arkui-macros = { path = "../arkui-macros" }
 # What a view reads and shows: sources (cells, keyed watches, shared

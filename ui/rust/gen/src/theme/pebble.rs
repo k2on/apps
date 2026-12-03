@@ -1,11 +1,13 @@
-//! The watch's tokens: ui/pebble/host/rust/src/tokens.rs, what a
+//! The watch's tokens (ark-pebble's `tokens`, written by its build script), what a
 //! generated screen is laid out and drawn by, in pixels and `GColor8`
 //! bytes. The colours are the dark side's, each the one of the Time 2's 64
 //! that looks nearest on its display.
 
 use ark_theme::{Rgb, Role, Value};
 
-use super::{screaming, Set, HEADER};
+use ark_theme::Tokens;
+
+use super::{screaming, HEADER};
 
 /// What each of the Time 2's 64 colours (two bits a channel) looks like on
 /// its display, as the SDK's screenshots show it (pebble-tool's colour
@@ -123,14 +125,14 @@ const TYPE: [(&str, bool); 8] = [
 /// The sizes Pebble's system face, Gothic, comes in.
 const GOTHIC: [u32; 5] = [9, 14, 18, 24, 28];
 
-pub fn tokens(set: &Set) -> String {
-    let p = set.base.pebble;
+pub fn tokens(t: &Tokens) -> String {
+    let p = t.pebble;
     let mut out = vec![
-        format!("//! {HEADER}"),
-        "//!".into(),
-        "//! Pebble's tokens (the theme's `pebble`, ui/docs/pebble.md): what a".into(),
-        "//! generated screen is laid out and drawn by, in pixels and `GColor8` bytes. The colours".into(),
-        "//! are the dark side's, each the one of the Time 2's 64 that looks nearest on its display.".into(),
+        format!("// {HEADER}"),
+        "//".into(),
+        "// Pebble's tokens (the theme's `pebble`, ui/docs/pebble.md): what a".into(),
+        "// generated screen is laid out and drawn by, in pixels and `GColor8` bytes. The colours".into(),
+        "// are the dark side's, each the one of the Time 2's 64 that looks nearest on its display.".into(),
         String::new(),
         "use crate::ui::Font;".into(),
         String::new(),
@@ -181,29 +183,14 @@ pub fn tokens(set: &Set) -> String {
         "pub const FONT_HEADER: Font = Font {{ size: {}, bold: true }};",
         size("caption") as i64
     ));
-    let dark = &set.base.colors.dark;
+    let dark = &t.colors.dark;
     for r in Role::ALL.iter().filter(|r| !r.is_accent()) {
         out.push(format!("/// {}", r.doc()));
         out.push(format!("pub const {}: u8 = {:#04x};", screaming(r.name()), gcolor(dark.get(*r))));
     }
-    for (a, t) in &set.accents {
-        for r in Role::ALL.iter().filter(|r| r.is_accent()) {
-            let doc = r.doc();
-            let mut cs = doc.chars();
-            let first = cs.next().map(|c| c.to_lowercase().collect::<String>()).unwrap_or_default();
-            out.push(format!("/// {}'s {first}{}", capitalize(a), cs.as_str()));
-            out.push(format!(
-                "pub const {}_{}: u8 = {:#04x};",
-                screaming(a),
-                screaming(r.name()),
-                gcolor(t.colors.dark.get(*r))
-            ));
-        }
+    for r in Role::ALL.iter().filter(|r| r.is_accent()) {
+        out.push(format!("/// {}", r.doc()));
+        out.push(format!("pub const {}: u8 = {:#04x};", screaming(r.name()), gcolor(dark.get(*r))));
     }
     out.join("\n") + "\n"
-}
-
-fn capitalize(s: &str) -> String {
-    let mut cs = s.chars();
-    cs.next().map(|c| c.to_uppercase().collect::<String>() + cs.as_str()).unwrap_or_default()
 }

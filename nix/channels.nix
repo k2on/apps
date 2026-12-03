@@ -15,10 +15,9 @@
 # both. `ios-unstable` (default false) is the hook for an iPhone app's
 # unstable TestFlight app, `<bundle>.unstable`, which main would send once
 # its App Store Connect record exists (.github/workflows/ios.yaml).
-{ lib, pkgs, self }:
+{ lib, pkgs, self, theme }:
 let
   py = "${pkgs.python3}/bin/python3 -I ${./channel.py}";
-  theme = ../ui/theme.json;
   defaults = { stable = true; unstable = true; ios-unstable = false; };
 in
 rec {

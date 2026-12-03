@@ -163,7 +163,6 @@ impl arkui_web::WebHosted for Web {
     const NAME: &'static str = "Groups";
     const SCHEME: &'static str = "groups";
     const VERSION: &'static str = "0.1";
-    const ACCENT: &'static str = "green";
     const MARK: &'static str = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>";
 
     fn domain() -> Option<Arc<ark::domain::Domain>> {
@@ -187,10 +186,7 @@ fn site() -> Site {
         .with_roles([(money_core::BANK, vec!["bob"])]);
     let auth = Arc::new(auth);
     let config = || ark_peer::Config::of(money_core::shared());
-    let look = Look {
-        accent: "green".into(),
-        ..Look::default()
-    };
+    let look = Look::default();
     let server = ark_peer::Server::new(config())
         .auth(auth.clone())
         .site(arkui_serve::site::<Web>(auth.clone(), Arc::new(config), look, None));

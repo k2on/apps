@@ -137,8 +137,7 @@ the browser's `Part::ActionBar`), so the watch's view is not a dialect.
 ## Tokens
 
 Pebble's values are the theme's `pebble` (themes/standard), written
-by `nix run .#update-theme` into `ui/pebble/host/rust/src/tokens.rs`
-(`checks.theme` holds it):
+into ark-pebble's `tokens` by its build script (never committed):
 
 - the steps, `SPACE_XS` … `SPACE_XXL`, `PAGE_MARGIN`, `SECTION_GAP`, and
   the corners, in pixels: a watch's own rhythm, each the role of the

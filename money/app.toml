@@ -8,8 +8,6 @@ name = "Money"
 # this: us.koon.money.
 id = "money"
 version = "0.1"
-# the `green` accent.
-accent = "green"
 platforms = ["iphone", "ipad", "mac", "android", "desktop", "web"]
 # Everything else is said in its Rust and its Cargo (ui/docs/app.md, "The
 # App's Declaration"): its crate (money), its screens, views and shell

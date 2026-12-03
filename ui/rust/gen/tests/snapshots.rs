@@ -413,7 +413,7 @@ pub fn glance() -> View<ListMsg> {
 const WATCH: ark_ui_gen::pebble::Screen = ark_ui_gen::pebble::Screen {
     source: "ui/rust/gen/tests/snapshots.rs",
     uses: &["things_app::{heading, up_next, ListMsg, SOUND}"],
-    accent: "blue",
+    accent: None,
     glyphs: &["play", "pause"],
 };
 
@@ -436,6 +436,7 @@ fn app() -> App {
     };
     App {
         namespace: "things_app",
+        accent: None,
         screens: vec![
             Generated::view(list::record, names),
             Generated::view(
@@ -615,7 +616,7 @@ fn the_watch_is_its_layers_laid_out_by_tokens() {
     assert!(rs.contains("::ark_kernel::source::item(db, "), "{rs}");
     // A glyph after a row's spacer at its end; the accent is the screen's.
     assert!(rs.contains("ui.glyph(6, Frame { x: PAGE_MARGIN + fill2 + fill2,"), "{rs}");
-    assert!(rs.contains("BLUE_ACCENT"), "{rs}");
+    assert!(rs.contains("ACCENT"), "{rs}");
     // No number but a share's divisor: every measure is a token's.
     for line in rs.lines().filter(|l| l.contains("Frame {")) {
         let frame = line.split("Frame {").nth(1).unwrap().split('}').next().unwrap();

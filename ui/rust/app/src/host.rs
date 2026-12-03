@@ -445,6 +445,9 @@ pub enum Link {
     Address(String),
 }
 
+/// A colour, as an app gives its accent ([`HostedApp::ACCENT`]).
+pub use ark_theme::Rgb;
+
 /// The app's part of its host: written once per app, in its app crate, and
 /// driven by every host through [`Hosting`].
 pub trait HostedApp: Sized + 'static {
@@ -458,6 +461,10 @@ pub trait HostedApp: Sized + 'static {
     /// What it keeps, as a sentence of its first run says it: `your
     /// budget`. An app with no server has no first run, and says none.
     const KEEPS: &'static str = "";
+    /// Its accent: the one colour that is its own, which its theme works
+    /// out for each side (`ark_theme::Theme::with_accent`) and every host
+    /// and generated target draws it in. `None` is the theme's own.
+    const ACCENT: Option<Rgb> = None;
     /// Its words on its first run's pages (`ark_app::welcome`): `scan`
     /// where a camera can read another device's code, `demo` where another
     /// server can be chosen. An app with no server has none.

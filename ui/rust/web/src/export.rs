@@ -131,7 +131,7 @@ pub fn export<W: WebHosted>(out: &Path, o: &Options) -> io::Result<Vec<String>> 
                 base: base.clone(),
                 args: args.clone(),
                 width: None,
-                accent: W::ACCENT.into(),
+                accent: crate::host::accent::<W>(),
                 css: W::CSS.into(),
                 head,
                 ..Written::default()

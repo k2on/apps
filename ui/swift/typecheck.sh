@@ -19,6 +19,9 @@ TYPED="${TYPED:-$HERE/../../rust/ark-ffi/swift/Typed.swift}"
 # ArkUI's Foundation half (ui/swift), which the library imports: built first
 # as a module of its own, as Xcode builds the package.
 CORE="${ARKUI_CORE:-$HERE/Sources/ArkUICore}"
+# Its tokens, the theme's, which are written and never committed:
+# `ark-theme library DIR` (ui/rust/gen), DIR given as ARKUI_THEME.
+THEME="${ARKUI_THEME:?ARKUI_THEME: the theme's tokens, \`ark-theme library DIR\`}"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
@@ -55,7 +58,7 @@ cat "$BINDINGS"/*.modulemap > "$OUT/ffi/module.modulemap"
 SWIFTC="${SWIFT_EXEC:-swiftc}"
 "$SWIFTC" -emit-library -static -emit-module -module-name Combine -parse-as-library "$OUT/Combine.swift" \
   -emit-module-path "$OUT/Combine.swiftmodule" -o "$OUT/libCombine.a"
-"$SWIFTC" -emit-library -static -emit-module -module-name ArkUICore -parse-as-library "$CORE"/*.swift \
+"$SWIFTC" -emit-library -static -emit-module -module-name ArkUICore -parse-as-library "$CORE"/*.swift "$THEME"/swift/ArkUICore/*.swift \
   -emit-module-path "$OUT/ArkUICore.swiftmodule" -o "$OUT/libArkUICore.a"
 "$SWIFTC" -typecheck -parse-as-library -module-name App -I "$OUT" -I "$OUT/ffi" \
   "$BINDINGS"/*.swift "$TYPED" "${SOURCES[@]}"

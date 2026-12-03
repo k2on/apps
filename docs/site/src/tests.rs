@@ -54,7 +54,6 @@ impl arkui_web::WebHosted for Site {
     const NAME: &'static str = "ArkUI";
     const SCHEME: &'static str = "docs";
     const VERSION: &'static str = "0.1";
-    const ACCENT: &'static str = "blue";
     const MARK: &'static str = include_str!("../icon.svg");
     const CSS: &'static str = include_str!("../public/docs.css");
     const HEAD: &'static str = include_str!("../public/head.html");

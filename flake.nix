@@ -77,7 +77,7 @@
       # "Generated, Not Committed"): each its directory with an app.toml.
       arkApp = import ./nix/ark-app.nix { inherit lib self; };
       # The release channels, stable and unstable, every app's alike.
-      channelsOf = pkgs: import ./nix/channels.nix { inherit lib pkgs self; };
+      channelsOf = pkgs: theme: import ./nix/channels.nix { inherit lib pkgs self theme; };
       arkApps = [ "harken" "money" "revelation" ];
 
       rustDirs = [ "rust" "ui/rust" "modules" "themes" ] ++ lib.concatMap (app: map (p: "${app}/${p}") [ "Cargo.toml" "src" "tests" "server" ]) [ "harken" "money" ];
@@ -349,7 +349,7 @@
           # Each Ark app's generated pieces (nix/ark-app.nix): its
           # generator, the SwiftUI and Compose of its #[view]s (`<app>-ui`),
           # its native projects (`<app>-native`) and its prebuild.
-          channels = channelsOf pkgs;
+          channels = channelsOf pkgs themeJson;
           # The apps with a browser page (app.toml's `platforms`), and each
           # page per channel it is in: built from `<app>-web`.
           webApps = lib.filter (n: lib.elem "web" ((arkApp.read n).platforms or [ ])) arkApps;
@@ -765,13 +765,24 @@
               '';
             });
           arkui-kotlin-shots = arkuiKotlin { module = "shots"; dir = "ui/kotlin/shots"; };
-          arkui-kotlin = arkuiKotlin { module = "arkui"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots; extraSrc = [ "ui/kotlin/static" ]; };
+          # The theme's tokens ArkUI is compiled against (`ark-theme
+          # library`): written as it builds, never committed.
+          arkuiTheme = pkgs.runCommand "arkui-theme" { } ''
+            ${themeWriter}/bin/ark-theme library $out
+          '';
+          # The tokens put where ArkUI's gradle module reads them (`../src`,
+          # and `../static` or `../dynamic`, arkui/build.gradle.kts).
+          arkuiKotlinTokens = side: ''
+            cp -r --no-preserve=mode ${arkuiTheme}/kotlin/common/. ../src/
+            mkdir -p ../${side} && cp -r --no-preserve=mode ${arkuiTheme}/kotlin/${side}/. ../${side}/
+          '';
+          arkui-kotlin = arkuiKotlin { module = "arkui"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots; preGradle = arkuiKotlinTokens "static"; };
           # ArkUI built with the dynamic theme (ui/kotlin/dynamic, ui/docs/theme.md),
           # linked into an app that takes it in place of `arkui-kotlin`; no other
           # app's build has it.
           arkui-kotlin-dynamic = arkuiKotlin {
             module = "arkui"; pname = "arkui-kotlin-dynamic"; dir = "ui/kotlin/src"; shots = arkui-kotlin-shots;
-            extraSrc = [ "ui/kotlin/dynamic" ]; flags = [ "-ParkuiTheme=dynamic" ];
+            extraSrc = [ "ui/kotlin/dynamic" ]; flags = [ "-ParkuiTheme=dynamic" ]; preGradle = arkuiKotlinTokens "dynamic";
           };
           # The ArkUI an app links: the dynamic theme's if it takes it.
           arkuiKotlinOf = name: if arkApp.dynamicTheme (arkApp.read name) then arkui-kotlin-dynamic else arkui-kotlin;
@@ -791,7 +802,7 @@
             dir = "ui/kotlin/app";
             shots = arkui-kotlin-shots;
             carryShots = false;
-            extraSrc = [ "rust/ark-ffi/kotlin" "modules" "ui/prebuild.py" "ui/theme.json" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money");
+            extraSrc = [ "rust/ark-ffi/kotlin" "modules" "ui/prebuild.py" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money");
             flags = [ "-ParkuiLib=${arkui-kotlin}" "-ParkBindings=${self.checks.${system}.ffi}/money/kotlin" ];
             # The fixture's generated Kotlin, written where `:fixture` compiles it.
             preGradle = "ARK_CARGO_METADATA=${cargoMetadata} python3 ../../prebuild.py fixture --kotlin fixture/generated";
@@ -944,7 +955,7 @@
           # An Ark app's F-Droid metadata, written from its app.toml's
           # [store] by ui/prebuild.py (nothing of F-Droid's is committed).
           storeYml = dir: pkgs.runCommand "${dir}-fdroid.yml" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            cd ${only [ "ui/prebuild.py" "ui/theme.json" "modules" "${dir}/app.toml" ]}
+            cd ${only [ "ui/prebuild.py" "modules" "${dir}/app.toml" ]}
             python3 ui/prebuild.py fdroid ${dir} --root . --out $out
           '';
 
@@ -1531,13 +1542,13 @@
           arkuiSwiftCoreOf = dynamic: kind: swiftModule {
             name = "arkui-swift-core${lib.optionalString dynamic "-dynamic"}"; module = "ArkUICore"; inherit kind;
             src = only [ "ui/swift/Sources/ArkUICore" ];
-            sources = "ui/swift/Sources/ArkUICore/*.swift";
+            sources = "ui/swift/Sources/ArkUICore/*.swift ${arkuiTheme}/swift/ArkUICore/*.swift";
             defines = lib.optional dynamic "ARK_DYNAMIC_THEME";
           };
           arkuiSwiftUiOf = dynamic: kind: swiftModule {
             name = "arkui-swift-ui${lib.optionalString dynamic "-dynamic"}"; module = "ArkUI"; inherit kind;
             src = only [ "ui/swift/Sources/ArkUI" ];
-            sources = "ui/swift/Sources/ArkUI/*.swift";
+            sources = "ui/swift/Sources/ArkUI/*.swift ${arkuiTheme}/swift/ArkUI/*.swift";
             deps = [ (arkuiSwiftCoreOf dynamic kind) ];
             defines = lib.optional dynamic "ARK_DYNAMIC_THEME";
           };
@@ -1759,7 +1770,7 @@
                 deps = [ app.bindings ];
               };
               written = pkgs.runCommand "ark-app-fixture-swift" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-                cd ${only ([ "ui/prebuild.py" "ui/theme.json" "modules" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money"))}
+                cd ${only ([ "ui/prebuild.py" "modules" "money/app.toml" "money/icon.svg" ] ++ arkApp.cargoFiles (arkApp.read "money"))}
                 ARK_CARGO_METADATA=${cargoMetadata} python3 ui/prebuild.py fixture --swift $out
               '';
             in
@@ -1816,7 +1827,7 @@
               cp ${self.checks.${system}.ffi}/${app}/swift/* bindings/
               chmod u+w bindings/*
               sed -i 's/nonisolated(unsafe) //' bindings/*.swift
-              SWIFT_EXEC=$PWD/bin/swiftc-here TYPED=$PWD/rust/ark-ffi/swift/Typed.swift \
+              SWIFT_EXEC=$PWD/bin/swiftc-here TYPED=$PWD/rust/ark-ffi/swift/Typed.swift ARKUI_THEME=${arkuiTheme} \
                 ARK_MODULES="${lib.concatMapStringsSep " " (m: m.name) (arkApp.modulesOf (arkApp.read app))}" \
                 bash ui/swift/typecheck.sh ${app} bindings
             '';
@@ -2023,14 +2034,11 @@
               done
             '';
           };
-          # `nix run .#update-theme`, from the repository's root: the standard
-          # theme (themes/standard) written out by ark-ui-gen's `ark-theme`
-          # for what cannot read Rust: the Kotlin, the Swift, the browser's
-          # CSS, the watch's tokens and ui/theme.json (ui/README.md).
+          # ark-ui-gen's `ark-theme`: the standard theme (themes/standard)
+          # written out as builds need it (ArkUI's tokens, `arkuiTheme`; the
+          # tokens as JSON, `themeJson`). Nothing it writes is committed.
           themeWriter = crate { packageId = "ark-ui-gen"; };
-          update-theme = pkgs.writeShellScriptBin "update-theme" ''
-            ${themeWriter}/bin/ark-theme write
-          '';
+          themeJson = pkgs.runCommand "theme.json" { } "${themeWriter}/bin/ark-theme json > $out";
           # The catalogue as its repository builds it, and the copy the demo
           # embeds made from it.
           classical = pkgs.writeText "catalogue.json" (import "${inputs.classical}/catalogue.nix");
@@ -2056,9 +2064,6 @@
             # `nix run .#update-catalogue`, from the repository's root: the
             # demo's copy of the catalogue made from the `classical` input.
             inherit classical update-catalogue update-cargo-nix update-covers;
-            # `nix run .#update-theme`: the theme's generated files, from
-            # the standard theme (themes/standard).
-            inherit update-theme;
             # An Ark app's generated pieces (nix/ark-app.nix): its
             # #[view]s as SwiftUI and Compose (`<app>-ui`), its native
             # projects (`<app>-native`), and `nix run .#<app>-prebuild`.
@@ -2122,7 +2127,7 @@
             ci-crates = ciCrates {
               checks = [
                 "fmt" "clippy" "rust" "ffi" "traces" "vectors" "fuzz-smoke" "versions"
-                "harken-domain" "harken-module" "docs" "theme"
+                "harken-domain" "harken-module" "docs"
                 "prebuild" "money-native" "harken-native" "revelation-native" "money-web-sync"
               ];
               # The docs, which on main `page` builds.
@@ -2198,20 +2203,6 @@
                 ++ map (a: a.App) self.publish.${pkgs.system}.ios);
               files = [ ./nix/channel.py ./nix/channels.nix ./.github/channels.sh ./.github/ios-archive.sh ];
             };
-            # What is written from the standard theme is what is committed:
-            # edit themes/standard, then `nix run .#update-theme`.
-            theme = pkgs.runCommand "theme-current" { } ''
-              ${themeWriter}/bin/ark-theme write generated > /dev/null
-              status=0
-              for f in $(${themeWriter}/bin/ark-theme files); do
-                cmp "generated/$f" "${self}/$f" || {
-                  echo "$f is not what the standard theme makes: nix run .#update-theme" >&2
-                  status=1
-                }
-              done
-              if [ $status != 0 ]; then exit 1; fi
-              touch $out
-            '';
             # Each Ark app's native projects are generated: its generator
             # builds and runs over its views, and ui/prebuild.py writes its
             # projects (nix/ark-app.nix). The emitters' own snapshots are
@@ -2228,7 +2219,7 @@
               # app.toml and its crates' manifests (what is derived beside
               # it), ark-ffi's, which registers the phones' devices, and
               # arkui's, whose features are the desktop's.
-              cd ${only ([ "ui/prebuild.py" "ui/theme.json" "modules" "ui/rust/module/src" "rust/ark-ffi/Cargo.toml" "ui/rust/arkui/Cargo.toml" ]
+              cd ${only ([ "ui/prebuild.py" "modules" "ui/rust/module/src" "rust/ark-ffi/Cargo.toml" "ui/rust/arkui/Cargo.toml" ]
                 ++ lib.filter (p: builtins.pathExists (./. + "/${p}"))
                   (lib.concatMap (d: [ "${d}/app.toml" "${d}/icon.svg" ]) arkApps)
                 ++ lib.concatMap (d: arkApp.cargoFiles (arkApp.read d)) arkApps)}

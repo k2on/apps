@@ -9,7 +9,9 @@
 //! generated is committed.
 //!
 //!   <generator> manifest                the app's manifest, as JSON
-//!   <generator> write DIR --package P   every screen's Swift and Kotlin, into DIR
+//!   <generator> write DIR --package P   every screen's Swift and Kotlin, its
+//!                                       accent in its theme and the theme's
+//!                                       tokens (`theme::written`), into DIR
 //!   <generator> files                   the files it writes, one a line
 
 use std::fmt::Debug;
@@ -87,6 +89,8 @@ pub struct Names {
 pub struct App {
     pub namespace: &'static str,
     pub screens: Vec<Generated>,
+    /// Its accent (`HostedApp::ACCENT`; `None`: the theme's own).
+    pub accent: Option<ark_theme::Rgb>,
 }
 
 /// Each screen's two files, under the names they are written as: `(file,
@@ -127,11 +131,13 @@ pub fn main(app: App) {
         ["files"] => files(&app, "app").iter().for_each(|(p, _)| println!("{p}")),
         ["write", dir, "--package", package] => {
             let dir = Path::new(dir);
-            std::fs::create_dir_all(dir).expect("the directory made");
-            for (p, text) in files(&app, package) {
-                std::fs::write(dir.join(&p), text).expect("the file written");
-                println!("{p}");
-            }
+            crate::theme::write(
+                dir,
+                files(&app, package)
+                    .into_iter()
+                    .chain(crate::theme::written(app.accent, Some(package)))
+                    .collect(),
+            );
         }
         _ => {
             eprintln!("write DIR --package P | files");
@@ -148,7 +154,8 @@ pub fn main(app: App) {
 /// repository's root (`money`), which each file's header names.
 ///
 ///   <generator> manifest                the manifest, as JSON
-///   <generator> write DIR --package P   every view's Swift and Kotlin
+///   <generator> write DIR --package P   every view's Swift and Kotlin, and
+///                                       its theme
 ///   <generator> files                   the files it writes
 pub fn run<H: ark_app::manifest::Declared>(namespace: &'static str, dir: &str) {
     use ark_app::manifest::{Decl, Declare, Manifest};
@@ -209,5 +216,9 @@ pub fn run<H: ark_app::manifest::Declared>(namespace: &'static str, dir: &str) {
         },
     ));
     screens.extend(c.further);
-    main(App { namespace, screens })
+    main(App {
+        namespace,
+        screens,
+        accent: <H as ark_app::host::HostedApp>::ACCENT,
+    })
 }

@@ -53,9 +53,8 @@ pub trait WebHosted: 'static {
     /// come back on (`money`).
     const NAME: &'static str;
     const SCHEME: &'static str;
-    /// Its accent (a named accent of the theme (ui/theme.json)) and version.
+    /// Its version. (Its accent is its app's, `HostedApp::ACCENT`.)
     const VERSION: &'static str;
-    const ACCENT: &'static str;
     /// Its icon (icon.svg): the mark its first run's pages show, and the
     /// page's.
     const MARK: &'static str;
@@ -91,6 +90,11 @@ pub trait WebHosted: 'static {
     /// The browser's devices of the modules its crate depends on
     /// (module.toml's `[web]`).
     fn modules(_modules: &mut Modules) {}
+}
+
+/// The app's accent (`HostedApp::ACCENT`), which its page is drawn in.
+pub fn accent<W: WebHosted>() -> Option<ark_app::host::Rgb> {
+    <W::App as HostedApp>::ACCENT
 }
 
 type App<W> = <W as WebHosted>::App;

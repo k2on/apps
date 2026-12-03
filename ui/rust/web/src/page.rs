@@ -99,7 +99,7 @@ thread_local! {
 /// `[layout]`'s size classes, and the sidebar's width within expanded. A
 /// page written as HTML is written once per band, each in a
 /// `.ark-at-<band>` the theme's media queries show at its widths alone
-/// (`nix run .#update-theme`), so the page is right at every width with no script.
+/// (`theme_css`), so the page is right at every width with no script.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Band {
     /// Narrower than `compact-width`: the tab bar at the foot.

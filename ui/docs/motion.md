@@ -123,7 +123,7 @@ so a new iced motion uses those rather than adding another number.
 **The browser** (arkui-web, ui/rust/web) has no spring, so the same springs
 are drawn as CSS `linear()` curves sampled (`ark_theme::spring_samples`) from the
 stiffness and damping above (`--ark-move` and `--ark-move-ms`, `--ark-size`,
-`--ark-fade`, in `theme.css`), with `--ark-enter-scale`, `--ark-press` and
+`--ark-fade`, in the theme's CSS, `theme_css`), with `--ark-enter-scale`, `--ark-press` and
 `--ark-rise`. Reduced motion is `data-motion="reduced"` on the page, which
 puts the fade in every move's place and the travel to nothing; it is set by
 `arkui_web::reduced()`, which, like the others, reads the system only when
@@ -752,13 +752,13 @@ git diff "$base"... -U0 -- '*.kt' '*.swift' '*.rs' > /tmp/motion.diff
 ## One Source for Every Value
 
 Every number in this document is written once, in the standard theme's
-`motion` (themes/standard): Rust reads it as it is, and `nix run
-.#update-theme` writes it into each toolkit that cannot:
+`motion` (themes/standard): Rust reads it as it is, and each build
+writes it into each toolkit that cannot (ark-ui-gen's `theme`, never
+committed):
 `dev.arkui.MotionTokens` (Kotlin), `MotionTokens` in ArkUICore (Swift) and
 `arkui::motion_tokens` (Rust). Kotlin's springs take the stiffness; Swift
 and Rust take the response worked out from it, 2π/√stiffness, so a spring
-is the same spring everywhere. `checks.theme` fails when a generated file
-is not what the TOML makes. The libraries' `Springs` and `arkui::motion`
+is the same spring everywhere. The libraries' `Springs` and `arkui::motion`
 are built on these tokens, and the apps use the libraries, never a number
 of their own: a value an app needs that is not there is added to the TOML,
 and a motion one app has that another could use moves into arkui.

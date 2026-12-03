@@ -9,6 +9,11 @@ description = "The Pebble host for the new kernel: one Node on the watch, its st
 [dependencies]
 ark-kernel = { path = "../../../../rust/kernel", default-features = false }
 
+[build-dependencies]
+ark-theme = { path = "../../../rust/theme" }
+ark-theme-standard = { path = "../../../../themes/standard" }
+ark-ui-gen = { path = "../../../rust/gen" }
+
 [lib]
 test = true
 bench = false

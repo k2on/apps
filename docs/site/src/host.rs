@@ -26,7 +26,7 @@ use crate::views::{doc_page, docs_shell, Hit, PageCard, ShellPage};
 use crate::Route;
 
 /// Below this the page is a phone's, and the pictures the narrow ones
-/// (`[layout]`'s compact width, as theme.css has it).
+/// (`[layout]`'s compact width, as the theme has it).
 pub const PHONE_WIDTH: u32 = 700;
 
 /// Where the phones' captures are read from: the `screens` branch on

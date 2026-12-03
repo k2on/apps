@@ -57,9 +57,10 @@ def fail(why):
 
 def colours(theme):
     """The band's colours: the theme's caution and what is drawn on it
-    (ui/theme.json's standard dark side, the brighter of the two)."""
+    (the standard theme's tokens, `ark-theme json`: its dark side, the
+    brighter of the two)."""
     with open(theme) as f:
-        dark = json.load(f)["standard"]["colors"]["dark"]
+        dark = json.load(f)["colors"]["dark"]
     return dark["caution"], dark["on-caution"]
 
 

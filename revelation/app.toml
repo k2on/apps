@@ -7,8 +7,6 @@ name = "Revelation"
 # us.koon.revelation
 id = "revelation"
 version = "0.1"
-# ArkUI's own, nobody's: revelation draws nothing of ArkUI's.
-accent = "blue"
 platforms = ["android"]
 
 [icon]

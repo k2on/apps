@@ -7,8 +7,6 @@
 name = "ArkUI"
 id = "docs"
 version = "0.1"
-# the `blue` accent.
-accent = "blue"
 platforms = ["web"]
 # Its crate is this directory's (no core, server or demo beside it), and
 # its part of its host is the `App` it declares (src/lib.rs).

@@ -1,12 +1,12 @@
 //! The dynamic theme in the browser, for an app that takes it (ark-app's
 //! `dynamic-theme` feature, ui/docs/theme.md). The page's theme is already
-//! CSS variables (ui/rust/web/theme.css): a theme set writes them on the
+//! CSS variables (`theme_css`): a theme set writes them on the
 //! page's root, and the browser restyles. Without the feature none of this
-//! is built, and the page's variables are theme.css's alone.
+//! is built, and the page's variables are `theme_css`'s alone.
 
 use serde_json::{Map, Value};
 
-/// The measures theme.css writes without a unit.
+/// The measures the theme's CSS writes without a unit.
 const UNITLESS: &[&str] = &["line-height", "scrim-opacity", "wash-opacity"];
 
 /// The page's taker of an app's theme (`ark_app::theme::set`).
@@ -32,7 +32,7 @@ pub(crate) fn take(json: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The page's variables of a theme, as theme.css names and writes them.
+/// The page's variables of a theme, as the theme's CSS names and writes them.
 fn variables(layout: &Map<String, Value>, motion: &Map<String, Value>) -> Result<Vec<(String, String)>, String> {
     let num = |m: &Map<String, Value>, k: &str| m.get(k).and_then(Value::as_f64).ok_or_else(|| format!("a theme says its {k}"));
     let mut out = Vec::new();
@@ -63,7 +63,7 @@ fn variables(layout: &Map<String, Value>, motion: &Map<String, Value>) -> Result
     Ok(out)
 }
 
-/// A spring as CSS has it, as theme.css's are written: its length in ms,
+/// A spring as CSS has it, as the theme's CSS's are written: its length in ms,
 /// and `linear()` through its samples ([`ark_theme::spring_samples`]).
 fn spring_curve(stiffness: f64, damping: f64, rest: f64) -> (i64, String) {
     let (ms, points) = ark_theme::spring_samples(stiffness, damping, rest);
@@ -76,7 +76,7 @@ mod tests {
     use super::*;
 
     /// A theme's spring is the page's own curve when it is the theme's own:
-    /// theme.css's, from the standard theme's springs.
+    /// the theme's CSS's, from the standard theme's springs.
     #[test]
     fn the_theme_own_springs_are_theme_css_curves() {
         let m = ark_theme_standard::Standard::TOKENS.motion;
@@ -90,7 +90,7 @@ mod tests {
             };
             format!("{v:?}").parse::<f64>().unwrap()
         };
-        let css = include_str!("../theme.css");
+        let css = crate::theme_css::css(None);
         let own = |name: &str| {
             css.lines()
                 .find_map(|l| l.trim().strip_prefix(&format!("--ark-{name}: ")))
@@ -109,7 +109,7 @@ mod tests {
         }
     }
 
-    /// A layout's measures are written as theme.css writes them.
+    /// A layout's measures are written as the theme's CSS writes them.
     #[test]
     fn measures_are_written_as_theme_css() {
         let layout: Map<String, Value> = serde_json::from_str(r#"{"space_l": 20.0, "line_height": 1.5}"#).unwrap();

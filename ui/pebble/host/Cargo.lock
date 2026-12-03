@@ -46,6 +46,24 @@ name = "ark-pebble"
 version = "0.1.0"
 dependencies = [
  "ark-kernel",
+ "ark-theme",
+ "ark-theme-standard",
+ "ark-ui-gen",
+]
+
+[[package]]
+name = "ark-theme"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ark-theme-standard"
+version = "0.1.0"
+dependencies = [
+ "ark-theme",
 ]
 
 [[package]]
@@ -53,7 +71,10 @@ name = "ark-ui-gen"
 version = "0.1.0"
 dependencies = [
  "ark-app",
+ "ark-theme",
+ "ark-theme-standard",
  "arkui-glyphs",
+ "serde_json",
 ]
 
 [[package]]
@@ -246,6 +267,7 @@ version = "0.1.0"
 dependencies = [
  "ark-app",
  "ark-kernel",
+ "ark-theme",
  "ark-ui-gen",
  "now-playing",
 ]

@@ -230,6 +230,7 @@ dependencies = [
  "ark",
  "ark-kernel",
  "ark-module",
+ "ark-theme",
  "arkui-macros",
 ]
 
@@ -370,6 +371,7 @@ dependencies = [
  "ark-peer",
  "ark-router",
  "ark-theme",
+ "ark-theme-standard",
  "arkui-glyphs",
  "leptos",
  "wasm-bindgen",

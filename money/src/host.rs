@@ -190,6 +190,7 @@ impl HostedApp for Money {
     type Route = Route;
     type Request = MoneyRequest;
     const KEEPS: &'static str = "your budget";
+    const ACCENT: Option<ark_app::host::Rgb> = Some(ark_app::host::Rgb(0x17734A));
 
     fn welcome(scan: bool, demo: bool) -> ark_app::welcome::WelcomeCopy {
         crate::welcome::copy(scan, demo)
