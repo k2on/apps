@@ -354,7 +354,9 @@ rec {
         # resources) and its own modules; not its Rust, its server or its
         # seed, an edit to which would otherwise write the same projects
         # again and build every phone's app over them.
-        src = only ([ "ui/prebuild.py" "modules"
+        # ui/swift's sources, which the app's local ArkUI package links
+        # (`write_swift_package`).
+        src = only ([ "ui/prebuild.py" "ui/swift/Sources/ArkUICore" "ui/swift/Sources/ArkUI" "modules"
           "${dir}/app.toml" "${dir}/${a.icon.svg or "icon.svg"}" "${dir}/native" "${dir}/modules" ] ++ cargoFiles a);
       } ''
         cd $src
