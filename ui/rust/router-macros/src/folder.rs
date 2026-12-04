@@ -85,6 +85,10 @@ struct RouteFile {
     shows: Option<String>,
     tab: Option<String>,
     params: bool,
+    /// Whether its file has the struct (`From` it), or is named by its path.
+    own: bool,
+    /// Whether it has a `fn view`: its page, where its app has no host.
+    view: bool,
 }
 
 /// A layout's screen.
@@ -145,17 +149,89 @@ fn read_route(rel: &Path, module: Vec<Ident>, file: &syn::File, span: Span) -> s
                     .is_ok_and(|ps| ps.iter().any(|p| p.segments.last().is_some_and(|s| s.ident == "Route")))
         })
     };
-    let Some(s) = file.items.iter().find_map(|i| match i {
+    let parts: Vec<String> = rel.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let view = file.items.iter().any(|i| matches!(i, Item::Fn(f) if f.sig.ident == "view"));
+    let found = file.items.iter().find_map(|i| match i {
         Item::Struct(s) if derives_route(s) => Some(s),
         _ => None,
-    }) else {
-        return Err(err(
-            span,
-            format!(
-                "{} is a route: it says so with `#[derive(ark_router::Route)] pub struct …`",
-                rel.display()
-            ),
-        ));
+    });
+    let Some(s) = found else {
+        // No struct: the route is named by its file, and each `[x]` in its
+        // path is a field `x`, a `String`.
+        if !view {
+            return Err(err(
+                span,
+                format!(
+                    "{} is a route: it has a `pub fn view`, or says what it carries with `#[derive(ark_router::Route)] pub struct …`",
+                    rel.display()
+                ),
+            ));
+        }
+        let words: Vec<String> = parts
+            .iter()
+            .enumerate()
+            .filter_map(|(n, p)| {
+                let p = match n + 1 == parts.len() {
+                    true => p.strip_suffix(".rs").unwrap_or(p),
+                    false => p.as_str(),
+                };
+                (!is_group(p) && !(n + 1 == parts.len() && p == "index")).then(|| module_name(p))
+            })
+            .collect();
+        let camel = |w: &str| -> String {
+            w.split('_')
+                .map(|x| {
+                    let mut c = x.chars();
+                    c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
+                })
+                .collect()
+        };
+        let ident = match words.is_empty() {
+            true => format_ident!("Index", span = span),
+            false => format_ident!("{}", words.iter().map(|w| camel(w)).collect::<String>(), span = span),
+        };
+        let fields: Vec<Field> = parts
+            .iter()
+            .filter_map(|p| param_of(p.strip_suffix(".rs").unwrap_or(p)))
+            .map(|p| Field {
+                ident: format_ident!("{}", p.replace('-', "_"), span = span),
+                ty: syn::parse_quote!(::std::string::String),
+                hex: false,
+                slug: false,
+                query: None,
+            })
+            .collect();
+        let segs: Vec<String> = parts
+            .iter()
+            .enumerate()
+            .filter_map(|(n, p)| {
+                let p = match n + 1 == parts.len() {
+                    true => p.strip_suffix(".rs").unwrap_or(p),
+                    false => p.as_str(),
+                };
+                if is_group(p) || (n + 1 == parts.len() && p == "index") {
+                    return None;
+                }
+                Some(match param_of(p) {
+                    Some(x) => format!(":{}", x.replace('-', "_")),
+                    None => p.to_string(),
+                })
+            })
+            .collect();
+        return Ok(RouteFile {
+            rel: rel.to_path_buf(),
+            module,
+            ident,
+            docs: vec![],
+            unit: fields.is_empty(),
+            fields,
+            pattern: format!("/{}", segs.join("/")),
+            shows: None,
+            tab: None,
+            params: false,
+            own: false,
+            view,
+        });
     };
     let mut shows = None;
     let mut tab = None;
@@ -209,7 +285,6 @@ fn read_route(rel: &Path, module: Vec<Ident>, file: &syn::File, span: Span) -> s
     // The path: each folder but a group, the file but an index; `[x]` the
     // field `x`, a row's id where it is `#[hex]`.
     let mut segs = vec![];
-    let parts: Vec<String> = rel.iter().map(|p| p.to_string_lossy().into_owned()).collect();
     for (n, part) in parts.iter().enumerate() {
         let last = n + 1 == parts.len();
         let part = match last {
@@ -262,6 +337,8 @@ fn read_route(rel: &Path, module: Vec<Ident>, file: &syn::File, span: Span) -> s
         shows,
         tab,
         params,
+        own: true,
+        view,
     })
 }
 
@@ -496,7 +573,7 @@ pub fn routes(input: Input) -> syn::Result<TokenStream> {
             #ident #body,
         }
     });
-    let froms = w.routes.iter().map(|r| {
+    let froms = w.routes.iter().filter(|r| r.own).map(|r| {
         let ident = &r.ident;
         let ty = path_of(&r.module);
         match r.unit {
@@ -529,11 +606,27 @@ pub fn routes(input: Input) -> syn::Result<TokenStream> {
         }
     });
 
+    // `Clone` and `Debug`, unless the app derives them itself.
+    let derived = |t: &str| {
+        attrs.iter().any(|a| {
+            attr_is(a, "derive")
+                && a.parse_args_with(Punctuated::<syn::Path, Token![,]>::parse_terminated)
+                    .is_ok_and(|ps| ps.iter().any(|p| p.segments.last().is_some_and(|s| s.ident == t)))
+        })
+    };
+    let own_derives: Vec<TokenStream> = [("Clone", quote!(::core::clone::Clone)), ("Debug", quote!(::core::fmt::Debug))]
+        .into_iter()
+        .filter(|(t, _)| !derived(t))
+        .map(|(_, p)| p)
+        .collect();
+    let own_derive = (!own_derives.is_empty()).then(|| quote!(#[derive(#(#own_derives),*)]));
+
     let mut out = quote! {
         #[path = #from_root]
         pub mod #top_ident { #tree }
 
         #(#attrs)*
+        #own_derive
         #[derive(::ark_router::Routes)]
         #vis enum #name { #(#variants)* }
 
@@ -550,6 +643,30 @@ pub fn routes(input: Input) -> syn::Result<TokenStream> {
             }
         }
     };
+
+    // With no host of its own, each route's `fn view` is its page:
+    // `Route::view` calls the one the route names, its fields by reference.
+    if input.app.is_none() && w.routes.iter().all(|r| r.view) {
+        let arms = w.routes.iter().map(|r| {
+            let ident = &r.ident;
+            let module = path_of(&r.module);
+            let fs: Vec<&Ident> = r.fields.iter().map(|f| &f.ident).collect();
+            match r.unit {
+                true => quote!(#name::#ident => #module::view(),),
+                false => quote!(#name::#ident { #(#fs,)* } => #module::view(#(#fs,)*),),
+            }
+        });
+        out.extend(quote! {
+            impl #name {
+                /// The page this route shows: its file's `view`.
+                pub fn view(&self) -> ::ark_app::view::View<()> {
+                    match self {
+                        #(#arms)*
+                    }
+                }
+            }
+        });
+    }
 
     let Some((app_attrs, app_vis, alias, host)) = &input.app else {
         if !w.screens.is_empty() {

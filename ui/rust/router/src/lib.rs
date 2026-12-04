@@ -75,6 +75,12 @@
 //!   export writes of it with `fn params() -> Vec<Self>` (Next.js's
 //!   `generateStaticParams`): `Route::statics()` is those and every route
 //!   that carries nothing.
+//!   A file with no struct is named by its path (`index.rs` at the root
+//!   `Index`, `contact/[id].rs` `ContactId`, each `[x]` a `String` field)
+//!   and has a `pub fn view`. Where the app has no host (`routes!` with no
+//!   `type App`) and every route has one, `Route::view` draws the route's
+//!   page with it, its fields by reference: what a platform's `run` takes
+//!   (`ark_platform_iced::run(Route::view)`).
 //! - **`_layout.rs`** is a screen that lays out its folder: its runtime
 //!   marked `#[ark_router::screen(view = view::budget)]` (its further views
 //!   beside, `settings = view::settings`; `name = "…"` where its folder's

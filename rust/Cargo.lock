@@ -456,6 +456,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ark-platform-iced"
+version = "0.1.0"
+dependencies = [
+ "ark-app",
+ "ark-router",
+ "arkui",
+ "iced",
+]
+
+[[package]]
 name = "ark-push"
 version = "0.1.0"
 dependencies = [

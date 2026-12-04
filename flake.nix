@@ -2482,12 +2482,15 @@
           devShells = let
             cargoJobs = { CARGO_BUILD_JOBS = "4"; }
               // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux { shellHook = "source ${gpuEnv}"; };
+            # What a `cargo run` of a window links on Linux (iced's winit
+            # shell reads the keyboard through xkbcommon).
+            window = lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.libxkbcommon;
           in {
             rust = pkgs.mkShell ({
-              packages = [ (rust.override { extensions = [ "rust-src" "rust-analyzer" ]; }) pkgs.pkg-config ];
+              packages = [ (rust.override { extensions = [ "rust-src" "rust-analyzer" ]; }) pkgs.pkg-config ] ++ window;
             } // cargoJobs);
             default = pkgs.mkShell ({
-              packages = [ rust pkgs.pkg-config ];
+              packages = [ rust pkgs.pkg-config ] ++ window;
             } // cargoJobs);
           };
         };

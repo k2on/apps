@@ -89,7 +89,11 @@ its `ark_app::host::HostedApp`, a device feature in an `ark-*` module
 behind an `ark-module` port, domain rules in `src/core/`, and anything of
 a shell another app could share in ArkApp, ark-app-android or arkui. An
 app takes a module on by depending on its crate from its `Cargo.toml`;
-nothing lists modules anywhere else. No app has a `main.rs` or names a
+nothing lists modules anywhere else. An app runs on a platform by
+depending on its crate and calling it from its `main.rs`
+(`ark_platform_iced::run(Route::view)`): a platform is its own crate,
+never a change to ark-app (`ui/rust/platform-iced`, the first). Apps
+hosted the older way (money, harken) have no `main.rs` and name no
 toolkit crate (`arkui_web`, `arkui`, `leptos`): its page and its web
 export are generated from app.toml (`nix run .#<id>-export-web`), and what
 its pages load besides is its `public/`, named by `[web]`. A static app

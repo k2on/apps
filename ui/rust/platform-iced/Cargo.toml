@@ -1,0 +1,17 @@
+[package]
+name = "ark-platform-iced"
+workspace = "../../../rust"
+version = "0.1.0"
+description = "An Ark app in a desktop window, drawn by iced: what an app's `main` calls."
+edition.workspace = true
+license.workspace = true
+
+# A platform is a crate an app depends on and calls from its `main`
+# (`ark_platform_iced::run(Route::view)`): ark-app knows nothing of it, so
+# another platform is another crate, never a change to ark-app.
+
+[dependencies]
+ark-app = { path = "../app" }
+ark-router = { path = "../router" }
+arkui = { path = "../arkui", features = ["app"] }
+iced = { workspace = true }

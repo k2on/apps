@@ -197,6 +197,16 @@ rec {
       # File a bug if you depend on any for non-debug work!
       debug = internal.debugCrate { inherit packageId; };
     };
+    "ark-platform-iced" = rec {
+      packageId = "ark-platform-iced";
+      build = internal.buildRustCrateWithFeatures {
+        packageId = "ark-platform-iced";
+      };
+
+      # Debug support which might change between releases.
+      # File a bug if you depend on any for non-debug work!
+      debug = internal.debugCrate { inherit packageId; };
+    };
     "ark-push" = rec {
       packageId = "ark-push";
       build = internal.buildRustCrateWithFeatures {
@@ -1986,6 +1996,35 @@ rec {
           "server" = [ "ark-auth/server" "dep:anyhow" "dep:axum" "dep:tokio" "dep:tower-http" ];
         };
         resolvedDefaultFeatures = [ "default" "push" "server" ];
+      };
+      "ark-platform-iced" = rec {
+        crateName = "ark-platform-iced";
+        version = "0.1.0";
+        edition = "2021";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ../ui/rust/platform-iced; };
+        libName = "ark_platform_iced";
+        dependencies = [
+          {
+            name = "ark-app";
+            packageId = "ark-app";
+          }
+          {
+            name = "ark-router";
+            packageId = "ark-router";
+          }
+          {
+            name = "arkui";
+            packageId = "arkui";
+            features = [ "app" ];
+          }
+          {
+            name = "iced";
+            packageId = "iced";
+            usesDefaultFeatures = false;
+            features = [ "winit" "wgpu" "tiny-skia" "crisp" "web-colors" "thread-pool" "linux-theme-detection" "x11" "wayland" "a11y" "smol" "svg" "image" "advanced" "fira-sans" ];
+          }
+        ];
+
       };
       "ark-push" = rec {
         crateName = "ark-push";
